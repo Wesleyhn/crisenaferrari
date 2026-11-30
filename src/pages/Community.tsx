@@ -1,7 +1,8 @@
-import { useEffect, useState, type CSSProperties } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router-dom'
 import Footer from '../components/Footer'
 import Header from '../components/Header'
+import usePageTitle from '../hooks/usePageTitle'
 
 const WHATSAPP_URL = 'https://chat.whatsapp.com/JF7Le0SvI3JBr0jhqOwIGj'
 
@@ -36,14 +37,7 @@ const rules = [
 export default function Community() {
   const [accepted, setAccepted] = useState(false)
 
-  useEffect(() => {
-    const previousTitle = document.title
-    document.title = 'Comunidade e regras · Crise na Ferrari'
-    window.scrollTo(0, 0)
-    return () => {
-      document.title = previousTitle
-    }
-  }, [])
+  usePageTitle('Comunidade e regras · Crise na Ferrari')
 
   return (
     <div className="flex min-h-dvh flex-col bg-b1">

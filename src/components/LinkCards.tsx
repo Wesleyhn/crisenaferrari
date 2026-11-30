@@ -16,10 +16,39 @@ const featured = {
 }
 
 // Cards da lista: a numeração (01, 02...) é gerada automaticamente.
+// href começando com "/" abre uma página do próprio site.
 const links: LinkItem[] = [
+  { title: 'Análises da temporada', description: 'Tudo o que analisamos, GP por GP', href: '/analises' },
   { title: 'Race Quizz', description: 'Desafio de conhecimento sobre F1 no geral', href: 'https://race-quiz-beta.netlify.app' },
   { title: 'Botão inútil', description: 'Um dia vai ter alguma coisa funcionando aqui', href: '#' },
 ]
+
+const cardClass =
+  'group flex items-center gap-6 rounded-xl border border-b3 bg-b2 px-6 py-5 transition-colors hover:border-b4 hover:bg-b3'
+
+const cardContent = (link: LinkItem, i: number) => (
+  <>
+    <span className="font-mono text-xs text-c5">
+      {String(i + 1).padStart(2, '0')}
+    </span>
+    <span className="flex flex-1 flex-col gap-1">
+      <span className="font-display text-2xl font-semibold text-c1">{link.title}</span>
+      <span className="font-sans text-sm text-c5">{link.description}</span>
+    </span>
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className="size-4 text-c1 transition-transform group-hover:translate-x-1"
+      aria-hidden="true"
+    >
+      <path d="m9 6 6 6-6 6" />
+    </svg>
+  </>
+)
 
 export default function LinkCards() {
   return (
@@ -61,30 +90,11 @@ export default function LinkCards() {
             // cada card entra um pouco depois do anterior
             style={{ '--stagger': i + 4 } as CSSProperties}
           >
-            <a
-              href={link.href}
-              className="group flex items-center gap-6 rounded-xl border border-b3 bg-b2 px-6 py-5 transition-colors hover:border-b4 hover:bg-b3"
-            >
-              <span className="font-mono text-xs text-c5">
-                {String(i + 1).padStart(2, '0')}
-              </span>
-              <span className="flex flex-1 flex-col gap-1">
-                <span className="font-display text-2xl font-semibold text-c1">{link.title}</span>
-                <span className="font-sans text-sm text-c5">{link.description}</span>
-              </span>
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                className="size-4 text-c1 transition-transform group-hover:translate-x-1"
-                aria-hidden="true"
-              >
-                <path d="m9 6 6 6-6 6" />
-              </svg>
-            </a>
+            {link.href.startsWith('/') ? (
+              <Link to={link.href} className={cardClass}>{cardContent(link, i)}</Link>
+            ) : (
+              <a href={link.href} className={cardClass}>{cardContent(link, i)}</a>
+            )}
           </li>
         ))}
       </ul>
