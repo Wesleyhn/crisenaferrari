@@ -9,6 +9,7 @@ import sharp from 'sharp'
 
 import { Media } from './collections/Media'
 import { Posts } from './collections/Posts'
+import { Drivers, DriverStandings, Races, Results, Teams, TeamStandings } from './collections/f1'
 import { Users } from './collections/Users'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -28,7 +29,7 @@ export default buildConfig({
     fallbackLanguage: 'pt',
   },
 
-  collections: [Posts, Media, Users],
+  collections: [Posts, Media, Users, Races, Results, Drivers, Teams, DriverStandings, TeamStandings],
   editor: lexicalEditor(),
 
   db: postgresAdapter({

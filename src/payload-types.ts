@@ -70,6 +70,12 @@ export interface Config {
     posts: Post;
     media: Media;
     users: User;
+    races: Race;
+    results: Result;
+    drivers: Driver;
+    teams: Team;
+    'driver-standings': DriverStanding;
+    'team-standings': TeamStanding;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -80,6 +86,12 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    races: RacesSelect<false> | RacesSelect<true>;
+    results: ResultsSelect<false> | ResultsSelect<true>;
+    drivers: DriversSelect<false> | DriversSelect<true>;
+    teams: TeamsSelect<false> | TeamsSelect<true>;
+    'driver-standings': DriverStandingsSelect<false> | DriverStandingsSelect<true>;
+    'team-standings': TeamStandingsSelect<false> | TeamStandingsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -235,6 +247,173 @@ export interface User {
   collection: 'users';
 }
 /**
+ * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "races".
+ */
+export interface Race {
+  id: number;
+  /**
+   * Temporada-etapa, ex.: 2026-20.
+   */
+  apiId: string;
+  /**
+   * Ex.: 2026-sao-paulo.
+   */
+  slug: string;
+  season: number;
+  round: number;
+  /**
+   * Ex.: GP de São Paulo.
+   */
+  name: string;
+  apiName?: string | null;
+  circuitName?: string | null;
+  locality?: string | null;
+  country?: string | null;
+  hasSprint?: boolean | null;
+  raceStart: string;
+  sessions?: {
+    fp1?: string | null;
+    fp2?: string | null;
+    fp3?: string | null;
+    sprintQualifying?: string | null;
+    sprint?: string | null;
+    qualifying?: string | null;
+  };
+  resultsSyncedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "results".
+ */
+export interface Result {
+  id: number;
+  /**
+   * Temporada-etapa-tipo-piloto, ex.: 2026-20-race-leclerc.
+   */
+  apiId: string;
+  race: number | Race;
+  driver: number | Driver;
+  team: number | Team;
+  type: 'race' | 'sprint';
+  /**
+   * Posição final; pode ficar vazia se o piloto foi desclassificado.
+   */
+  position?: number | null;
+  /**
+   * "R" = abandonou, "D" = desclassificado.
+   */
+  positionText?: string | null;
+  points: number;
+  grid?: number | null;
+  laps?: number | null;
+  /**
+   * Ex.: Finished, +1 Lap, Engine.
+   */
+  status?: string | null;
+  time?: string | null;
+  fastestLapRank?: number | null;
+  fastestLapTime?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "drivers".
+ */
+export interface Driver {
+  id: number;
+  apiId: string;
+  /**
+   * Usado na URL.
+   */
+  slug: string;
+  fullName: string;
+  firstName: string;
+  lastName: string;
+  /**
+   * Ex.: LEC, HAM.
+   */
+  code?: string | null;
+  number?: number | null;
+  nationality?: string | null;
+  dateOfBirth?: string | null;
+  team?: (number | null) | Team;
+  /**
+   * Vem da OpenF1.
+   */
+  headshotUrl?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teams".
+ */
+export interface Team {
+  id: number;
+  apiId: string;
+  /**
+   * Usado na URL.
+   */
+  slug: string;
+  name: string;
+  nationality?: string | null;
+  /**
+   * Hexadecimal sem #, vindo da OpenF1 (ex.: E8002D).
+   */
+  color?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "driver-standings".
+ */
+export interface DriverStanding {
+  id: number;
+  apiId: string;
+  season: number;
+  afterRound: number;
+  position: number;
+  points: number;
+  wins: number;
+  driver: number | Driver;
+  team?: (number | null) | Team;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-standings".
+ */
+export interface TeamStanding {
+  id: number;
+  apiId: string;
+  season: number;
+  afterRound: number;
+  position: number;
+  points: number;
+  wins: number;
+  team: number | Team;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -269,6 +448,30 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'races';
+        value: number | Race;
+      } | null)
+    | ({
+        relationTo: 'results';
+        value: number | Result;
+      } | null)
+    | ({
+        relationTo: 'drivers';
+        value: number | Driver;
+      } | null)
+    | ({
+        relationTo: 'teams';
+        value: number | Team;
+      } | null)
+    | ({
+        relationTo: 'driver-standings';
+        value: number | DriverStanding;
+      } | null)
+    | ({
+        relationTo: 'team-standings';
+        value: number | TeamStanding;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -398,6 +601,121 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "races_select".
+ */
+export interface RacesSelect<T extends boolean = true> {
+  apiId?: T;
+  slug?: T;
+  season?: T;
+  round?: T;
+  name?: T;
+  apiName?: T;
+  circuitName?: T;
+  locality?: T;
+  country?: T;
+  hasSprint?: T;
+  raceStart?: T;
+  sessions?:
+    | T
+    | {
+        fp1?: T;
+        fp2?: T;
+        fp3?: T;
+        sprintQualifying?: T;
+        sprint?: T;
+        qualifying?: T;
+      };
+  resultsSyncedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "results_select".
+ */
+export interface ResultsSelect<T extends boolean = true> {
+  apiId?: T;
+  race?: T;
+  driver?: T;
+  team?: T;
+  type?: T;
+  position?: T;
+  positionText?: T;
+  points?: T;
+  grid?: T;
+  laps?: T;
+  status?: T;
+  time?: T;
+  fastestLapRank?: T;
+  fastestLapTime?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "drivers_select".
+ */
+export interface DriversSelect<T extends boolean = true> {
+  apiId?: T;
+  slug?: T;
+  fullName?: T;
+  firstName?: T;
+  lastName?: T;
+  code?: T;
+  number?: T;
+  nationality?: T;
+  dateOfBirth?: T;
+  team?: T;
+  headshotUrl?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teams_select".
+ */
+export interface TeamsSelect<T extends boolean = true> {
+  apiId?: T;
+  slug?: T;
+  name?: T;
+  nationality?: T;
+  color?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "driver-standings_select".
+ */
+export interface DriverStandingsSelect<T extends boolean = true> {
+  apiId?: T;
+  season?: T;
+  afterRound?: T;
+  position?: T;
+  points?: T;
+  wins?: T;
+  driver?: T;
+  team?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "team-standings_select".
+ */
+export interface TeamStandingsSelect<T extends boolean = true> {
+  apiId?: T;
+  season?: T;
+  afterRound?: T;
+  position?: T;
+  points?: T;
+  wins?: T;
+  team?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

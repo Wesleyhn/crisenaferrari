@@ -13,7 +13,8 @@
     "generate:importmap": "cross-env NODE_OPTIONS=--no-deprecation payload generate:importmap",
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
-    "ci": "npm run migrate && npm run build"
+    "ci": "npm run migrate && npm run build",
+    "f1:sync": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/sync-f1.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.96.0",

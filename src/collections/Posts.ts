@@ -2,20 +2,8 @@ import { revalidatePath } from 'next/cache'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 import { loggedIn, publishedOrLoggedIn } from '../access'
+import { slugifyPtBr } from '../lib/slugify'
 import type { Post } from '../payload-types'
-
-// "Análise do GP de São Paulo!" → "analise-do-gp-de-sao-paulo"
-// (o slugify padrão do Payload apagaria as letras acentuadas)
-const slugifyPtBr = (value: unknown) =>
-  typeof value === 'string'
-    ? value
-        .normalize('NFD')
-        .replace(/[̀-ͯ]/g, '') // remove acentos
-        .toLowerCase()
-        .trim()
-        .replace(/[^a-z0-9]+/g, '-')
-        .replace(/^-+|-+$/g, '')
-    : undefined
 
 // O blog é gerado como página estática. Quando um post muda no painel,
 // estes hooks pedem ao Next para refazer as páginas afetadas na hora.

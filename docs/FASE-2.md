@@ -12,22 +12,19 @@ e os dados no Postgres da Supabase. Os ADMs escrevem sem mexer em código.
 - [x] Banco: tabelas criadas pelas migrações em `src/migrations/`, com RLS ligado
       (a chave pública da Supabase não acessa nada).
 
-## Falta (você, nos painéis)
-### 1. Seu usuário admin
-- [ ] Rode `npm run dev`, abra http://localhost:3000/admin e crie **o seu** usuário.
-      Ele vai direto para o banco da Supabase, então já vale para o site no ar.
+- [x] Seu usuário admin criado; variáveis na Vercel (`DATABASE_URL`, `PAYLOAD_SECRET`,
+      `NEXT_PUBLIC_SERVER_URL`, `BLOB_READ_WRITE_TOKEN`).
+- [x] Vercel Blob **público** (o plugin do Payload não funciona com store privado).
+      As imagens saem direto da CDN do Blob (`disablePayloadAccessControl`).
+- [x] Seção "Últimos do blog" na home e "Posts relacionados" no fim de cada post
+      (escolhidos no painel ou, na falta, os mais recentes).
+- [x] Primeiro post publicado pelo painel, com capa.
 
-### 2. Vercel → Settings → Environment Variables
-- [ ] `DATABASE_URL`: o mesmo do seu `.env` (Production e Preview).
-- [ ] `PAYLOAD_SECRET`: gere um **novo** com `openssl rand -hex 32` (Production e Preview).
-- [ ] `NEXT_PUBLIC_SERVER_URL`: `https://crisenaferrari.com.br` (**só** Production).
+**Fase 2 concluída.**
 
-### 3. Vercel → Storage → Create → Blob
-- [ ] Crie um Blob Store e conecte ao projeto `crisenaferrari`. A Vercel cria o
-      `BLOB_READ_WRITE_TOKEN` sozinha. Sem ele, as imagens enviadas no site no ar se perdem.
-
-### 4. Publicar
-- [ ] Me avise para enviar o branch `fase-2-blog` e conferir a prévia antes de ir para a `main`.
+## Pendências pequenas (na Vercel, quando der)
+- [ ] Editar a `BLOB_READ_WRITE_TOKEN` de **Preview** com o token do store público.
+- [ ] Desconectar o store privado antigo (Storage → store antigo → Projects).
 
 ## Fluxo de trabalho com o banco
 ```bash
@@ -46,7 +43,8 @@ Na Vercel, `npm run ci` roda `migrate` antes de cada build (ver `vercel.json`).
 | Controle de acesso (quem pode o quê) | `src/access/index.ts` |
 | Hooks (código que roda ao salvar) | `hooks` em `Posts.ts` (revalidação) e `Users.ts` (primeiro admin) |
 | Rascunhos e versões | `versions: { drafts: true }` em `Posts.ts` |
-| Relações entre dados | `author` (→ usuários) e `coverImage` (→ imagens) em `Posts.ts` |
+| Relações entre dados | `author`, `coverImage` e `relatedPosts` em `Posts.ts` |
+| Componentes reaproveitáveis | `src/components/PostCard.tsx` e `PostsSection.tsx` |
 | Migrações de banco (SQL versionado) | `src/migrations/` |
 | Variáveis de ambiente e segredos | `.env.example` (o `.env` real nunca vai para o Git) |
 | Buscar dados no servidor (Local API) | `src/lib/payload.ts` |
