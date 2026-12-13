@@ -63,7 +63,7 @@ export default async function Pilotos() {
                       {nationalityFlag(driver.nationality)} {driver.firstName}
                     </span>
                     <span className="font-display text-2xl leading-none font-bold text-c1 uppercase">{driver.lastName}</span>
-                    <span className="mt-2 flex justify-between font-sans text-xs text-c5">
+                    <span className="mt-2 flex flex-wrap justify-between gap-x-2 font-sans text-xs text-c5">
                       <span>{t?.name}</span>
                       <span className="font-mono">
                         P{position} · {formatPoints(points)} pts
