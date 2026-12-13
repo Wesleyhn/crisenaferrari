@@ -4,6 +4,8 @@ import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import ImageCarousel, { type Slide } from '@/components/ImageCarousel'
 import LinkCards from '@/components/LinkCards'
+import PostsSection from '@/components/PostsSection'
+import { getRecentPosts } from '@/lib/payload'
 
 // Server Component: roda no servidor (aqui, na hora do build), então pode ler arquivos do disco.
 // Para trocar as fotos do carrossel, basta adicionar/remover arquivos em public/carrossel/.
@@ -23,8 +25,11 @@ function getSlides(): Slide[] {
     }))
 }
 
-export default function Home() {
+// async: a home também busca os posts mais recentes no banco. Continua sendo uma
+// página estática; o hook de src/collections/Posts.ts a refaz quando um post é publicado.
+export default async function Home() {
   const slides = getSlides()
+  const recentPosts = await getRecentPosts(3)
 
   return (
     <main className="bg-b1">
@@ -50,6 +55,12 @@ export default function Home() {
           <LinkCards />
         </div>
       </section>
+      <PostsSection
+        eyebrow="Direto do box"
+        title="Últimos do blog"
+        posts={recentPosts}
+        className="fade-in stagger-6 container m-auto mb-16 px-4"
+      />
       <Footer className="fade-in stagger-7" />
     </main>
   )

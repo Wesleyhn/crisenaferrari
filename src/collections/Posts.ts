@@ -19,23 +19,26 @@ const slugifyPtBr = (value: unknown) =>
 
 // O blog é gerado como página estática. Quando um post muda no painel,
 // estes hooks pedem ao Next para refazer as páginas afetadas na hora.
-const revalidate = (doc: Post, previousDoc?: Post) => {
+// Um post aparece em vários lugares (home, /blog e "relacionados" dos outros posts),
+// então refazemos todos eles: o segundo argumento 'page' com o caminho do arquivo
+// ('/(site)/blog/[slug]', com o grupo de rotas) vale para todas as páginas de post de uma vez.
+const revalidate = () => {
   try {
+    revalidatePath('/')
     revalidatePath('/blog')
-    revalidatePath(`/blog/${doc.slug}`)
-    if (previousDoc?.slug && previousDoc.slug !== doc.slug) revalidatePath(`/blog/${previousDoc.slug}`)
+    revalidatePath('/(site)/blog/[slug]', 'page')
   } catch {
     // Fora do Next (ex.: rodando migrações pelo terminal) não há páginas para refazer.
   }
 }
 
-const revalidateAfterChange: CollectionAfterChangeHook<Post> = ({ doc, previousDoc, context }) => {
-  if (!context.disableRevalidate) revalidate(doc, previousDoc)
+const revalidateAfterChange: CollectionAfterChangeHook<Post> = ({ doc, context }) => {
+  if (!context.disableRevalidate) revalidate()
   return doc
 }
 
 const revalidateAfterDelete: CollectionAfterDeleteHook<Post> = ({ doc }) => {
-  revalidate(doc)
+  revalidate()
   return doc
 }
 
@@ -103,6 +106,20 @@ export const Posts: CollectionConfig<'posts'> = {
       admin: { position: 'sidebar' },
       // Já vem preenchido com quem está escrevendo.
       defaultValue: ({ user }) => user?.id,
+    },
+    {
+      name: 'relatedPosts',
+      label: 'Posts relacionados',
+      type: 'relationship',
+      relationTo: 'posts',
+      hasMany: true,
+      maxRows: 3,
+      admin: {
+        position: 'sidebar',
+        description: 'Opcional. Até 3; as vagas que sobrarem são preenchidas com os posts mais recentes.',
+      },
+      // Não deixa escolher o próprio post como relacionado.
+      filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
     },
     {
       name: 'publishedAt',

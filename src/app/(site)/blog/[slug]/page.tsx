@@ -5,7 +5,15 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
-import { asMedia, authorName, formatDate, getPostBySlug, getPublishedPosts } from '@/lib/payload'
+import PostsSection from '@/components/PostsSection'
+import {
+  asMedia,
+  authorName,
+  formatDate,
+  getPostBySlug,
+  getPublishedPosts,
+  getRelatedPosts,
+} from '@/lib/payload'
 
 // [slug] entre colchetes é uma rota dinâmica: /blog/qualquer-coisa cai aqui,
 // e o valor chega em `params.slug`.
@@ -45,6 +53,7 @@ export default async function PostPage({ params }: Props) {
   if (!post) notFound() // mostra src/app/(site)/not-found.tsx
 
   const cover = asMedia(post.coverImage)
+  const related = await getRelatedPosts(post)
 
   return (
     <div className="flex min-h-dvh flex-col bg-b1">
@@ -83,6 +92,13 @@ export default async function PostPage({ params }: Props) {
             className="fade-in stagger-5 prose prose-lg prose-crise mt-10 max-w-none font-sans"
           />
         </article>
+
+        <PostsSection
+          eyebrow="Continue lendo"
+          title="Posts relacionados"
+          posts={related}
+          className="mt-20 border-t border-b3 pt-12"
+        />
       </main>
 
       <Footer />

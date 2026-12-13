@@ -153,6 +153,10 @@ export interface Post {
   slug: string;
   author: number | User;
   /**
+   * Opcional. Até 3; as vagas que sobrarem são preenchidas com os posts mais recentes.
+   */
+  relatedPosts?: (number | Post)[] | null;
+  /**
    * Preenchida sozinha ao publicar, se ficar vazia.
    */
   publishedAt?: string | null;
@@ -320,6 +324,7 @@ export interface PostsSelect<T extends boolean = true> {
   generateSlug?: T;
   slug?: T;
   author?: T;
+  relatedPosts?: T;
   publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;

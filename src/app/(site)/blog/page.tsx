@@ -1,10 +1,9 @@
 import type { Metadata } from 'next'
-import Image from 'next/image'
 import Link from 'next/link'
-import type { CSSProperties } from 'react'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
-import { asMedia, authorName, formatDate, getPublishedPosts } from '@/lib/payload'
+import PostCard from '@/components/PostCard'
+import { getPublishedPosts } from '@/lib/payload'
 
 export const metadata: Metadata = {
   title: 'Blog',
@@ -37,45 +36,9 @@ export default async function Blog() {
         )}
 
         <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post, i) => {
-            const cover = asMedia(post.coverImage)
-            const coverSrc = cover?.sizes?.card?.url ?? cover?.url
-            return (
-              <li
-                key={post.id}
-                className="fade-in"
-                style={{ '--stagger': Math.min(i + 3, 8) } as CSSProperties}
-              >
-                <Link
-                  href={`/blog/${post.slug}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-xl border border-b3 bg-b2 transition-colors hover:border-b4 hover:bg-b3"
-                >
-                  {coverSrc && (
-                    <div className="relative aspect-video w-full bg-b3">
-                      <Image
-                        src={coverSrc}
-                        alt={cover?.alt ?? ''}
-                        fill
-                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                        className="object-cover"
-                      />
-                    </div>
-                  )}
-                  <div className="flex flex-1 flex-col gap-3 p-6">
-                    <span className="font-mono text-xs text-c5">
-                      {formatDate(post.publishedAt)}
-                      {authorName(post.author) && ` · ${authorName(post.author)}`}
-                    </span>
-                    <h2 className="font-display text-3xl font-semibold text-c1">{post.title}</h2>
-                    <p className="flex-1 font-sans text-sm leading-relaxed text-c5">{post.excerpt}</p>
-                    <span className="font-sans text-sm font-medium text-c1 transition-colors group-hover:text-P4">
-                      Ler →
-                    </span>
-                  </div>
-                </Link>
-              </li>
-            )
-          })}
+          {posts.map((post, i) => (
+            <PostCard key={post.id} post={post} index={i} />
+          ))}
         </ul>
       </main>
 
