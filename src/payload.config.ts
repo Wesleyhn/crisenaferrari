@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
+import { Fans } from './collections/Fans'
 import { Media } from './collections/Media'
 import { Posts } from './collections/Posts'
 import { Drivers, DriverStandings, Races, Results, Teams, TeamStandings } from './collections/f1'
@@ -29,7 +30,7 @@ export default buildConfig({
     fallbackLanguage: 'pt',
   },
 
-  collections: [Posts, Media, Users, Races, Results, Drivers, Teams, DriverStandings, TeamStandings],
+  collections: [Posts, Media, Users, Fans, Races, Results, Drivers, Teams, DriverStandings, TeamStandings],
   editor: lexicalEditor(),
 
   db: postgresAdapter({

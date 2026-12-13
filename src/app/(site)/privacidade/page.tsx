@@ -1,0 +1,134 @@
+import type { Metadata } from 'next'
+import Link from 'next/link'
+import Footer from '@/components/Footer'
+import Header from '@/components/Header'
+import PageIntro from '@/components/PageIntro'
+
+export const metadata: Metadata = {
+  title: 'Política de privacidade',
+  description: 'Quais dados o Crise na Ferrari guarda, para quê, e como apagar sua conta.',
+}
+
+// Atualize a data sempre que mudar o texto (a LGPD pede transparência sobre mudanças).
+const UPDATED_AT = '13 de dezembro de 2026'
+// Canal para pedidos sobre dados pessoais (LGPD, art. 18).
+const CONTACT = { label: 'mensagem direta no Instagram @criseferrari', href: 'https://www.instagram.com/criseferrari/' }
+
+const sections: { title: string; body: React.ReactNode }[] = [
+  {
+    title: 'Quem somos',
+    body: (
+      <p>
+        O Crise na Ferrari é o site dos Burrinhos de Maranello, um grupo de torcedores da Ferrari. Somos os
+        responsáveis (controladores) pelos dados descritos aqui.
+      </p>
+    ),
+  },
+  {
+    title: 'O que guardamos',
+    body: (
+      <>
+        <p>Ler o site não exige conta e não coletamos nada de quem só visita. Se você criar uma conta, guardamos:</p>
+        <ul>
+          <li>
+            <strong>Seu e-mail</strong>, para você conseguir entrar. Fica só no sistema de login e não aparece para
+            ninguém.
+          </li>
+          <li>
+            <strong>Nome de exibição</strong> e <strong>piloto favorito</strong>, que você escolhe e pode mudar quando
+            quiser.
+          </li>
+          <li>
+            <strong>Data em que aceitou esta política.</strong>
+          </li>
+        </ul>
+        <p>
+          Se entrar com o Google, ele nos informa seu nome e e-mail. Usamos o primeiro nome só como sugestão de nome de
+          exibição. Não guardamos sua foto, telefone nem contatos.
+        </p>
+      </>
+    ),
+  },
+  {
+    title: 'Para que usamos',
+    body: (
+      <p>
+        Só para manter sua conta funcionando e mostrar seu perfil nas áreas da comunidade (como bolão e comentários,
+        quando existirem). Não vendemos dados, não mandamos propaganda e não usamos seus dados para anúncios. A base
+        legal é o seu consentimento (LGPD, art. 7º, I), que você pode retirar a qualquer momento apagando a conta.
+      </p>
+    ),
+  },
+  {
+    title: 'Cookies',
+    body: (
+      <p>
+        Usamos apenas os cookies necessários para manter você logado. Não usamos cookies de análise, rastreamento ou
+        publicidade.
+      </p>
+    ),
+  },
+  {
+    title: 'Com quem compartilhamos',
+    body: (
+      <>
+        <p>Usamos serviços de terceiros para o site funcionar, que tratam os dados só em nosso nome:</p>
+        <ul>
+          <li>Supabase (banco de dados e login)</li>
+          <li>Vercel (hospedagem do site)</li>
+          <li>Resend (envio do e-mail com o link de acesso)</li>
+          <li>Google (apenas se você escolher entrar com o Google)</li>
+        </ul>
+        <p>Esses serviços podem guardar os dados fora do Brasil, com proteções de segurança próprias.</p>
+      </>
+    ),
+  },
+  {
+    title: 'Por quanto tempo',
+    body: <p>Enquanto sua conta existir. Quando você apaga a conta, os dados são apagados na hora.</p>,
+  },
+  {
+    title: 'Seus direitos',
+    body: (
+      <>
+        <p>
+          Pela LGPD (art. 18) você pode ver, corrigir e apagar seus dados. Em <Link href="/conta">Minha conta</Link> você
+          muda o nome e o piloto favorito e apaga a conta sozinho, sem precisar pedir a ninguém.
+        </p>
+        <p>
+          Para qualquer outro pedido ou dúvida, fale com a gente por{' '}
+          <a href={CONTACT.href} target="_blank" rel="noopener noreferrer">
+            {CONTACT.label}
+          </a>
+          .
+        </p>
+      </>
+    ),
+  },
+  {
+    title: 'Menores de idade',
+    body: <p>Se você tem menos de 18 anos, crie a conta com o conhecimento de um responsável.</p>,
+  },
+]
+
+export default function PrivacyPage() {
+  return (
+    <>
+      <Header />
+      <main className="container m-auto max-w-2xl px-4 py-12">
+        <PageIntro eyebrow={`Atualizada em ${UPDATED_AT}`} title="Privacidade.">
+          A versão curta: guardamos o mínimo, não vendemos nada e você apaga tudo com um clique.
+        </PageIntro>
+        <div className="fade-in stagger-3 prose prose-crise max-w-none font-sans">
+          {sections.map((s) => (
+            <section key={s.title}>
+              <h2>{s.title}</h2>
+              {s.body}
+            </section>
+          ))}
+        </div>
+      </main>
+      <Footer />
+    </>
+  )
+}

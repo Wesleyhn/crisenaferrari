@@ -70,6 +70,7 @@ export interface Config {
     posts: Post;
     media: Media;
     users: User;
+    fans: Fan;
     races: Race;
     results: Result;
     drivers: Driver;
@@ -86,6 +87,7 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
+    fans: FansSelect<false> | FansSelect<true>;
     races: RacesSelect<false> | RacesSelect<true>;
     results: ResultsSelect<false> | ResultsSelect<true>;
     drivers: DriversSelect<false> | DriversSelect<true>;
@@ -349,6 +351,25 @@ export interface Race {
   createdAt: string;
 }
 /**
+ * Contas criadas no site. Para apagar a conta de alguém (pedido LGPD), use a página /conta do próprio torcedor ou peça ao admin.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fans".
+ */
+export interface Fan {
+  id: number;
+  authId: string;
+  displayName: string;
+  favoriteDriver?: (number | null) | Driver;
+  /**
+   * Torcedor bloqueado não consegue editar o perfil (e, na Fase 5, não comenta nem participa do bolão).
+   */
+  blocked?: boolean | null;
+  termsAcceptedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -457,6 +478,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: number | User;
+      } | null)
+    | ({
+        relationTo: 'fans';
+        value: number | Fan;
       } | null)
     | ({
         relationTo: 'races';
@@ -612,6 +637,19 @@ export interface UsersSelect<T extends boolean = true> {
         createdAt?: T;
         expiresAt?: T;
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "fans_select".
+ */
+export interface FansSelect<T extends boolean = true> {
+  authId?: T;
+  displayName?: T;
+  favoriteDriver?: T;
+  blocked?: T;
+  termsAcceptedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

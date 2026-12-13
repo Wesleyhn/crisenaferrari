@@ -1,0 +1,47 @@
+import type { Metadata } from 'next'
+import { redirect } from 'next/navigation'
+import Footer from '@/components/Footer'
+import Header from '@/components/Header'
+import PageIntro from '@/components/PageIntro'
+import { getAuthUser, safeNext } from '@/lib/fans'
+import LoginForm from './LoginForm'
+
+export const metadata: Metadata = {
+  title: 'Entrar',
+  description: 'Crie sua conta de torcedor no Crise na Ferrari com o Google ou com um link no e-mail.',
+  robots: { index: false }, // página de login não precisa aparecer no Google
+}
+
+const errors: Record<string, string> = {
+  link: 'Esse link expirou ou já foi usado. Peça um novo abaixo.',
+}
+
+type Props = { searchParams: Promise<{ next?: string; erro?: string }> }
+
+export default async function LoginPage({ searchParams }: Props) {
+  const { next: rawNext, erro } = await searchParams
+  const next = safeNext(rawNext)
+
+  // Já está logado? Vai direto.
+  if (await getAuthUser()) redirect(next)
+
+  return (
+    <>
+      <Header />
+      <main className="container m-auto max-w-lg px-4 py-12">
+        <PageIntro eyebrow="Conta de torcedor" title="Entrar.">
+          Uma conta só para você guardar seu piloto favorito. Em breve: bolão, comentários e enquetes.
+        </PageIntro>
+        {erro && errors[erro] && (
+          <p role="alert" className="mb-6 rounded-xl border border-P4/50 bg-P4/10 px-4 py-3 font-sans text-sm text-c1">
+            {errors[erro]}
+          </p>
+        )}
+        <div className="fade-in stagger-3">
+          <LoginForm next={next} />
+        </div>
+      </main>
+      <Footer />
+    </>
+  )
+}

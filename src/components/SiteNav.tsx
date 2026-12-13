@@ -2,7 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 
 const nav = [
@@ -11,6 +11,14 @@ const nav = [
   { href: '/pilotos', label: 'Pilotos' },
   { href: '/blog', label: 'Blog' },
 ]
+
+// Tem sessão do Supabase neste navegador? As páginas públicas são estáticas (o servidor
+// não sabe quem está logado), então quem decide entre "Entrar" e "Minha conta" é o
+// navegador, olhando se o cookie de login existe. Isso é só para o menu: quem protege
+// a conta de verdade é a página /conta, que confere o token no servidor.
+const hasSessionCookie = () => /(?:^|;\s*)sb-[^=]*-auth-token/.test(document.cookie)
+const noSubscribe = () => () => {}
+const useSignedIn = () => useSyncExternalStore(noSubscribe, hasSessionCookie, () => false)
 
 const iconClass = 'size-5'
 const MenuIcon = () => (
@@ -30,6 +38,8 @@ export default function SiteNav() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
   const openButton = useRef<HTMLButtonElement>(null)
+  const signedIn = useSignedIn()
+  const account = signedIn ? { href: '/conta', label: 'Minha conta' } : { href: '/entrar', label: 'Entrar' }
 
   // A página atual (ou uma "filha" dela: /pilotos/leclerc conta como Pilotos).
   const isCurrent = (href: string) => pathname === href || pathname.startsWith(`${href}/`)
@@ -62,7 +72,7 @@ export default function SiteNav() {
   return (
     <nav aria-label="Principal">
       {/* Desktop */}
-      <ul className="flex gap-6 font-sans text-sm max-md:hidden">
+      <ul className="flex items-center gap-6 font-sans text-sm max-md:hidden">
         {nav.map((item) => (
           <li key={item.href}>
             <Link
@@ -74,6 +84,15 @@ export default function SiteNav() {
             </Link>
           </li>
         ))}
+        <li>
+          <Link
+            href={account.href}
+            aria-current={isCurrent(account.href) ? 'page' : undefined}
+            className="rounded-full border border-b4 px-4 py-1.5 whitespace-nowrap text-c1 transition-colors hover:border-c5 aria-[current=page]:border-P4"
+          >
+            {account.label}
+          </Link>
+        </li>
       </ul>
 
       {/* Celular: botão que abre o menu */}
@@ -130,6 +149,19 @@ export default function SiteNav() {
                   </Link>
                 </li>
               ))}
+              <li className="mt-6">
+                <Link
+                  href={account.href}
+                  onClick={(e) => {
+                    e.stopPropagation()
+                    setOpen(false)
+                  }}
+                  aria-current={isCurrent(account.href) ? 'page' : undefined}
+                  className="block rounded-full border border-b4 bg-b1/60 px-8 py-3 font-sans text-lg text-c1 aria-[current=page]:border-P4"
+                >
+                  {account.label}
+                </Link>
+              </li>
             </ul>
           </div>,
           document.body,

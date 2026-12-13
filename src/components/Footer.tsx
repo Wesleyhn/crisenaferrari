@@ -1,3 +1,4 @@
+import Link from 'next/link'
 import type { ReactNode } from 'react'
 
 type Social = {
@@ -45,9 +46,14 @@ export default function Footer({ className = '' }: { className?: string }) {
           </div>
         </div>
 
-        <p className="font-sans text-xs tracking-widest text-c5 uppercase">
-          Página não oficial · Feita por tifosi
-        </p>
+        <div className="flex flex-col gap-2 max-md:items-center">
+          <p className="font-sans text-xs tracking-widest text-c5 uppercase">
+            Página não oficial · Feita por tifosi
+          </p>
+          <Link href="/privacidade" className="font-sans text-xs text-c5 underline transition-colors hover:text-c1">
+            Política de privacidade
+          </Link>
+        </div>
 
         <ul className="flex gap-4">
           {socials.map((s) => (

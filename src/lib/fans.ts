@@ -1,0 +1,74 @@
+import 'server-only'
+import { cache } from 'react'
+import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
+import { payload } from '@/lib/payload'
+import { createClient } from '@/lib/supabase/server'
+import type { Fan } from '@/payload-types'
+
+export type AuthUser = { id: string; email?: string; name?: string }
+
+// O Google manda o nome em user_metadata (full_name ou name); o link mágico não manda.
+const nameFrom = (meta: unknown) => {
+  const m = (meta ?? {}) as Record<string, unknown>
+  return [m.full_name, m.name].find((v): v is string => typeof v === 'string' && v.trim() !== '')
+}
+
+// Converte o usuário que o Supabase devolve logo após o login.
+export const toAuthUser = (u: { id: string; email?: string; user_metadata?: unknown }): AuthUser => ({
+  id: u.id,
+  email: u.email,
+  name: nameFrom(u.user_metadata),
+})
+
+// Quem está logado? Use isto para PROTEGER páginas e dados.
+// getClaims confere a assinatura do token: um cookie forjado não passa.
+// (getSession só lê o cookie, sem conferir, então nunca serve para dar acesso.)
+export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
+  const supabase = await createClient()
+  const { data, error } = await supabase.auth.getClaims()
+  if (error || !data?.claims?.sub) return null
+  const { claims } = data
+  return { id: claims.sub, email: claims.email as string | undefined, name: nameFrom(claims.user_metadata) }
+})
+
+// Nome inicial: o primeiro nome que veio do Google; sem isso, "Tifoso 1234".
+// Nunca usamos o começo do e-mail: o nome pode aparecer em público (comentários, bolão).
+const defaultName = (user: AuthUser) =>
+  user.name?.split(/\s+/)[0]?.slice(0, 30) || `Tifoso ${Math.floor(1000 + Math.random() * 9000)}`
+
+// Busca o perfil do torcedor; no primeiro login, cria.
+export async function ensureFan(user: AuthUser): Promise<Fan> {
+  const p = await payload()
+  const { docs } = await p.find({ collection: 'fans', where: { authId: { equals: user.id } }, limit: 1, depth: 1 })
+  if (docs[0]) return docs[0]
+  try {
+    return await p.create({
+      collection: 'fans',
+      data: { authId: user.id, displayName: defaultName(user), termsAcceptedAt: new Date().toISOString() },
+      depth: 1,
+    })
+  } catch (err) {
+    // Duas abas abrindo ao mesmo tempo: a outra já criou (authId é único). Busca de novo.
+    const again = await p.find({ collection: 'fans', where: { authId: { equals: user.id } }, limit: 1, depth: 1 })
+    if (again.docs[0]) return again.docs[0]
+    throw err
+  }
+}
+
+// Apaga TUDO do torcedor (direito de exclusão da LGPD): o perfil no Payload e o
+// usuário no Supabase Auth. Apagar de auth.users apaga junto as sessões e os vínculos
+// com o Google. O Payload conecta como "postgres", que tem permissão para isso,
+// então não precisamos da chave secreta do Supabase no site.
+export async function deleteFanAccount(authId: string) {
+  const p = await payload()
+  await p.delete({ collection: 'fans', where: { authId: { equals: authId } } })
+  await (p.db as unknown as PostgresAdapter).drizzle.execute(sql`delete from auth.users where id = ${authId}::uuid`)
+}
+
+// Para onde voltar depois do login. Só aceita caminhos DESTE site ("/conta"),
+// nunca "https://outro-site" ou "//outro-site": isso evita o golpe do "open redirect",
+// em que um link nosso levaria a vítima para uma página falsa.
+export function safeNext(next: string | null | undefined, fallback = '/conta') {
+  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return fallback
+  return next
+}
