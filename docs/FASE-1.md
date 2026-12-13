@@ -1,7 +1,6 @@
 # Fase 1: migrar para Next.js
 
-O site inteiro já roda em Next.js neste branch (`fase-1-nextjs`).
-**O site no ar não muda** até o domínio ser apontado para a Vercel (passo 8).
+O site roda em Next.js na Vercel, publicado a cada push na `main`.
 
 ## Feito
 - [x] Projeto fora do iCloud (`~/Sites/crisenaferrari`). O build agora leva segundos.
@@ -13,14 +12,12 @@ O site inteiro já roda em Next.js neste branch (`fase-1-nextjs`).
 - [x] Limpeza: `legacy/`, `.htaccess` e o workflow de deploy da Hostinger removidos.
 - [x] `npm run build` e `npm run lint` sem erros.
 
-## Falta
-### 8. Vercel (você, no navegador)
-- [ ] Em vercel.com → **Add New → Project**, importe `Wesleyhn/crisenaferrari`.
-      A Vercel reconhece o Next sozinha; não precisa mudar nenhuma configuração.
-- [ ] Em **Settings → Git**, deixe `main` como branch de produção.
-- [ ] Abra o link de prévia do branch `fase-1-nextjs` e compare com o site atual.
-- [ ] Depois: apontar `crisenaferrari.com.br` para a Vercel (DNS na Hostinger, fazemos juntos).
-      O e-mail do domínio continua na Hostinger.
+- [x] Vercel: projeto importado; `vercel.json` corrige o preset Vite que veio da importação.
+- [x] `fase-1-nextjs` juntado na `main`. Cada push na `main` publica na Vercel.
+- [x] Domínio: `crisenaferrari.com.br` (A → `216.198.79.1` e `64.29.17.1`) e
+      `www` (CNAME → Vercel, redireciona para o domínio sem www). DNS continua na Hostinger.
+
+**Fase 1 concluída.**
 
 ## Guia de estudo: onde cada conceito aparece no código
 Use esta lista junto com as aulas da Alura: estude o conceito e depois abra o arquivo.
