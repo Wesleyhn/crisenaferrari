@@ -2,8 +2,9 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { useSignedIn } from '@/lib/use-signed-in'
 
 const nav = [
   { href: '/calendario', label: 'Calendário' },
@@ -11,14 +12,6 @@ const nav = [
   { href: '/pilotos', label: 'Pilotos' },
   { href: '/blog', label: 'Blog' },
 ]
-
-// Tem sessão do Supabase neste navegador? As páginas públicas são estáticas (o servidor
-// não sabe quem está logado), então quem decide entre "Entrar" e "Minha conta" é o
-// navegador, olhando se o cookie de login existe. Isso é só para o menu: quem protege
-// a conta de verdade é a página /conta, que confere o token no servidor.
-const hasSessionCookie = () => /(?:^|;\s*)sb-[^=]*-auth-token/.test(document.cookie)
-const noSubscribe = () => () => {}
-const useSignedIn = () => useSyncExternalStore(noSubscribe, hasSessionCookie, () => false)
 
 const iconClass = 'size-5'
 const MenuIcon = () => (

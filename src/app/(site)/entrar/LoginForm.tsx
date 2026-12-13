@@ -18,7 +18,9 @@ export default function LoginForm({ next }: { next: string }) {
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
 
   // O endereço de volta precisa estar na lista "Redirect URLs" do Supabase.
-  const callbackUrl = () => `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`
+  // Sempre com "?" no endereço: o modelo do e-mail emenda "&token_hash=..." no fim.
+  const callbackUrl = () =>
+    `${window.location.origin}/auth/callback?${next ? `next=${encodeURIComponent(next)}` : 'from=login'}`
 
   async function signInWithGoogle() {
     setStatus({ kind: 'sending' })

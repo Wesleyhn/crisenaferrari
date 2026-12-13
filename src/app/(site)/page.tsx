@@ -1,6 +1,7 @@
 import { readdirSync } from 'node:fs'
 import path from 'node:path'
 import Footer from '@/components/Footer'
+import MyDriverCard from '@/components/f1/MyDriverCard'
 import Header from '@/components/Header'
 import ImageCarousel, { type Slide } from '@/components/ImageCarousel'
 import LinkCards from '@/components/LinkCards'
@@ -34,6 +35,8 @@ export default async function Home() {
   return (
     <main className="bg-b1">
       <Header />
+      {/* Só aparece para torcedores logados; a página continua estática para todos. */}
+      <MyDriverCard />
       <section className="container m-auto my-12 flex justify-around gap-4 px-4 py-6 max-md:flex-col max-md:py-4">
         <div className="flex flex-col gap-4 max-md:flex-col-reverse">
           <div className="text-balance">

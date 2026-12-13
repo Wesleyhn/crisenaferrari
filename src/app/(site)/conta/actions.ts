@@ -37,7 +37,9 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   }
 
   await (await payload()).update({ collection: 'fans', id: fan.id, data: { displayName, favoriteDriver } })
-  return { ok: true }
+  // Perfil salvo: volta para a home, que mostra o cartão do piloto escolhido.
+  // (redirect lança um "erro" especial que o Next transforma em navegação; nada roda depois dele.)
+  redirect('/')
 }
 
 export async function signOut() {

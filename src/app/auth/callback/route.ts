@@ -17,7 +17,7 @@ export async function GET(request: NextRequest) {
   const code = searchParams.get('code')
   const tokenHash = searchParams.get('token_hash')
   const type = searchParams.get('type') as EmailOtpType | null
-  const next = safeNext(searchParams.get('next'))
+  const requestedNext = searchParams.get('next')
 
   const supabase = await createClient()
   const { data, error } = code
@@ -28,6 +28,10 @@ export async function GET(request: NextRequest) {
 
   if (error || !data.user) return NextResponse.redirect(new URL('/entrar?erro=link', request.url))
 
-  await ensureFan(toAuthUser(data.user)) // primeiro login: cria o perfil
+  const fan = await ensureFan(toAuthUser(data.user)) // primeiro login: cria o perfil
+
+  // Pediu uma página específica? Vai para ela. Se não: quem ainda não escolheu o
+  // piloto completa o perfil em /conta; quem já escolheu vai direto para a home.
+  const next = requestedNext ? safeNext(requestedNext) : fan.favoriteDriver ? '/' : '/conta'
   return NextResponse.redirect(new URL(next, request.url))
 }

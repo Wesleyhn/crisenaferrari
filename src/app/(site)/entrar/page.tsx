@@ -20,10 +20,11 @@ type Props = { searchParams: Promise<{ next?: string; erro?: string }> }
 
 export default async function LoginPage({ searchParams }: Props) {
   const { next: rawNext, erro } = await searchParams
-  const next = safeNext(rawNext)
+  // Sem ?next na URL, quem decide o destino é o /auth/callback (perfil completo → home).
+  const next = rawNext ? safeNext(rawNext) : ''
 
   // Já está logado? Vai direto.
-  if (await getAuthUser()) redirect(next)
+  if (await getAuthUser()) redirect(next || '/')
 
   return (
     <>
