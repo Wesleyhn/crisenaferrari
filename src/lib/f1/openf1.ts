@@ -7,6 +7,11 @@ type OpenF1Driver = {
   headshot_url: string | null
 }
 
+// A OpenF1 manda a foto na versão "1col" (93×93 px), que fica borrada nos cards.
+// O site da F1 gera a mesma foto em vários tamanhos só trocando esse trecho do
+// endereço; "6col" tem 658×658 px. O next/image depois reduz para o tamanho de cada tela.
+export const hiResHeadshot = (url: string) => url.replace(/\.transform\/\d+col\//, '.transform/6col/')
+
 // Pilotos da sessão mais recente, indexados pela sigla (LEC, HAM...), que é a mesma da Jolpica.
 // Se a OpenF1 estiver fora do ar, devolve vazio: foto e cor são "enfeite", não podem
 // derrubar a sincronização dos resultados.

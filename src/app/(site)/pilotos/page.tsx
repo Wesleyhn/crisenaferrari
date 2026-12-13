@@ -37,6 +37,16 @@ export default async function Pilotos() {
                     style={{ background: `linear-gradient(160deg, ${teamColor(t?.color)}55, transparent 70%)` }}
                   >
                     <span className="absolute top-3 left-4 font-display text-5xl font-bold text-c1/20">{driver.number}</span>
+                    {!driver.headshotUrl && (
+                      // Sem foto (piloto reserva, por exemplo): a sigla grande ocupa o lugar.
+                      <span
+                        className="absolute inset-0 flex items-center justify-center font-display text-6xl font-bold"
+                        style={{ color: teamColor(t?.color) }}
+                        aria-hidden="true"
+                      >
+                        {driver.code}
+                      </span>
+                    )}
                     {driver.headshotUrl && (
                       <Image
                         src={driver.headshotUrl}

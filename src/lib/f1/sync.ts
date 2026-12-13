@@ -12,7 +12,7 @@ import {
   toIso,
 } from './jolpica'
 import { apiIdToSlug, gpNamePt, raceSlug } from './names'
-import { fetchDriverExtras } from './openf1'
+import { fetchDriverExtras, hiResHeadshot } from './openf1'
 
 // Robô de sincronização (um pequeno ETL):
 //   Extract   → busca os dados nas APIs (jolpica.ts e openf1.ts)
@@ -188,7 +188,7 @@ export async function syncF1(payload: Payload, options: SyncOptions = {}): Promi
       const driverId = await upsert('drivers', standing.Driver.driverId, {
         ...driverData(standing.Driver),
         team: teamId,
-        ...(extra?.headshot_url && { headshotUrl: extra.headshot_url }),
+        ...(extra?.headshot_url && { headshotUrl: hiResHeadshot(extra.headshot_url) }),
       })
       await upsert('driver-standings', `${season}-${standing.Driver.driverId}`, {
         season,
