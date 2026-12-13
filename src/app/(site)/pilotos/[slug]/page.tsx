@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
+import PostsSection from '@/components/PostsSection'
 import TeamStripe from '@/components/f1/TeamStripe'
 import {
   ageFrom,
@@ -24,6 +25,7 @@ import {
   getDriverBySlug,
   getDriverSeason,
 } from '@/lib/f1/queries'
+import { getPostsAbout } from '@/lib/payload'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -48,7 +50,10 @@ export default async function PilotoPage({ params }: Props) {
 
   const season = await getCurrentSeason()
   const team = asTeam(driver.team)
-  const { results, standing, stats } = await getDriverSeason(driver.id, season)
+  const [{ results, standing, stats }, posts] = await Promise.all([
+    getDriverSeason(driver.id, season),
+    getPostsAbout('drivers', driver.id),
+  ])
   const color = teamColor(team?.color)
   const age = ageFrom(driver.dateOfBirth)
 
@@ -157,6 +162,13 @@ export default async function PilotoPage({ params }: Props) {
             </div>
           )}
         </section>
+
+        <PostsSection
+          eyebrow="No blog"
+          title={`Posts sobre ${driver.lastName}`}
+          posts={posts}
+          className="mt-16 border-t border-b3 pt-12"
+        />
       </main>
 
       <Footer />

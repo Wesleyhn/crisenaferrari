@@ -15,8 +15,8 @@ export const Races: CollectionConfig = {
   access: f1Access,
   admin: {
     group: f1Group,
-    useAsTitle: 'name',
-    defaultColumns: ['name', 'season', 'round', 'raceStart'],
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'round', 'raceStart'],
     description: syncedNote,
   },
   defaultSort: '-raceStart',
@@ -34,6 +34,18 @@ export const Races: CollectionConfig = {
     { name: 'season', label: 'Temporada', type: 'number', required: true, index: true },
     { name: 'round', label: 'Etapa', type: 'number', required: true },
     { name: 'name', label: 'Nome', type: 'text', required: true, admin: { description: 'Ex.: GP de São Paulo.' } },
+    {
+      // "GP do Brasil 2026": o nome se repete todo ano, então o painel mostra
+      // este título (com o ano) nas listas e na escolha de GPs de um post.
+      name: 'title',
+      label: 'Título',
+      type: 'text',
+      admin: { hidden: true },
+      hooks: {
+        beforeChange: [({ siblingData, value }) =>
+          siblingData.name && siblingData.season ? `${siblingData.name} ${siblingData.season}` : value],
+      },
+    },
     { name: 'apiName', label: 'Nome na API', type: 'text' },
     { name: 'circuitName', label: 'Circuito', type: 'text' },
     { name: 'locality', label: 'Cidade', type: 'text' },

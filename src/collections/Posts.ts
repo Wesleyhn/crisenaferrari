@@ -15,6 +15,9 @@ const revalidate = () => {
     revalidatePath('/')
     revalidatePath('/blog')
     revalidatePath('/(site)/blog/[slug]', 'page')
+    // Posts também aparecem nas páginas dos pilotos e dos GPs marcados neles.
+    revalidatePath('/(site)/pilotos/[slug]', 'page')
+    revalidatePath('/(site)/gp/[slug]', 'page')
   } catch {
     // Fora do Next (ex.: rodando migrações pelo terminal) não há páginas para refazer.
   }
@@ -108,6 +111,33 @@ export const Posts: CollectionConfig<'posts'> = {
       },
       // Não deixa escolher o próprio post como relacionado.
       filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
+    },
+    // Assuntos do post: ligam o texto às páginas de F1 do site.
+    // Um post sobre a corrida de Interlagos marca "GP do Brasil 2026" e os pilotos citados;
+    // ele passa a aparecer na página de cada um, e o post ganha links para elas.
+    {
+      name: 'drivers',
+      label: 'Pilotos',
+      type: 'relationship',
+      relationTo: 'drivers',
+      hasMany: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Opcional. O post aparece na página de cada piloto marcado.',
+        sortOptions: 'lastName',
+      },
+    },
+    {
+      name: 'races',
+      label: 'GPs',
+      type: 'relationship',
+      relationTo: 'races',
+      hasMany: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Opcional. O post aparece na página de cada GP marcado.',
+        sortOptions: '-raceStart',
+      },
     },
     {
       name: 'publishedAt',

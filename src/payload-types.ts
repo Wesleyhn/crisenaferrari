@@ -169,6 +169,14 @@ export interface Post {
    */
   relatedPosts?: (number | Post)[] | null;
   /**
+   * Opcional. O post aparece na página de cada piloto marcado.
+   */
+  drivers?: (number | Driver)[] | null;
+  /**
+   * Opcional. O post aparece na página de cada GP marcado.
+   */
+  races?: (number | Race)[] | null;
+  /**
    * Preenchida sozinha ao publicar, se ficar vazia.
    */
   publishedAt?: string | null;
@@ -250,6 +258,59 @@ export interface User {
  * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
  *
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "drivers".
+ */
+export interface Driver {
+  id: number;
+  apiId: string;
+  /**
+   * Usado na URL.
+   */
+  slug: string;
+  fullName: string;
+  firstName: string;
+  lastName: string;
+  /**
+   * Ex.: LEC, HAM.
+   */
+  code?: string | null;
+  number?: number | null;
+  nationality?: string | null;
+  dateOfBirth?: string | null;
+  team?: (number | null) | Team;
+  /**
+   * Vem da OpenF1.
+   */
+  headshotUrl?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "teams".
+ */
+export interface Team {
+  id: number;
+  apiId: string;
+  /**
+   * Usado na URL.
+   */
+  slug: string;
+  name: string;
+  nationality?: string | null;
+  /**
+   * Hexadecimal sem #, vindo da OpenF1 (ex.: E8002D).
+   */
+  color?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "races".
  */
 export interface Race {
@@ -268,6 +329,7 @@ export interface Race {
    * Ex.: GP de São Paulo.
    */
   name: string;
+  title?: string | null;
   apiName?: string | null;
   circuitName?: string | null;
   locality?: string | null;
@@ -320,59 +382,6 @@ export interface Result {
   time?: string | null;
   fastestLapRank?: number | null;
   fastestLapTime?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "drivers".
- */
-export interface Driver {
-  id: number;
-  apiId: string;
-  /**
-   * Usado na URL.
-   */
-  slug: string;
-  fullName: string;
-  firstName: string;
-  lastName: string;
-  /**
-   * Ex.: LEC, HAM.
-   */
-  code?: string | null;
-  number?: number | null;
-  nationality?: string | null;
-  dateOfBirth?: string | null;
-  team?: (number | null) | Team;
-  /**
-   * Vem da OpenF1.
-   */
-  headshotUrl?: string | null;
-  updatedAt: string;
-  createdAt: string;
-}
-/**
- * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
- *
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "teams".
- */
-export interface Team {
-  id: number;
-  apiId: string;
-  /**
-   * Usado na URL.
-   */
-  slug: string;
-  name: string;
-  nationality?: string | null;
-  /**
-   * Hexadecimal sem #, vindo da OpenF1 (ex.: E8002D).
-   */
-  color?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -528,6 +537,8 @@ export interface PostsSelect<T extends boolean = true> {
   slug?: T;
   author?: T;
   relatedPosts?: T;
+  drivers?: T;
+  races?: T;
   publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -612,6 +623,7 @@ export interface RacesSelect<T extends boolean = true> {
   season?: T;
   round?: T;
   name?: T;
+  title?: T;
   apiName?: T;
   circuitName?: T;
   locality?: T;

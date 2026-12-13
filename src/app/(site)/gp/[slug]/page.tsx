@@ -4,10 +4,12 @@ import { notFound } from 'next/navigation'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
+import PostsSection from '@/components/PostsSection'
 import Countdown from '@/components/f1/Countdown'
 import ResultsTable from '@/components/f1/ResultsTable'
 import { countryFlag, countryPt, formatDayLong, formatTime } from '@/lib/f1/format'
 import { findNextRace, getAllRaceSlugs, getRaceBySlug, getRaceResults, getSeasonRaces } from '@/lib/f1/queries'
+import { getPostsAbout } from '@/lib/payload'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -31,7 +33,11 @@ export default async function GpPage({ params }: Props) {
   const race = await getRaceBySlug((await params).slug)
   if (!race) notFound()
 
-  const [results, seasonRaces] = await Promise.all([getRaceResults(race.id), getSeasonRaces(race.season)])
+  const [results, seasonRaces, posts] = await Promise.all([
+    getRaceResults(race.id),
+    getSeasonRaces(race.season),
+    getPostsAbout('races', race.id),
+  ])
   const index = seasonRaces.findIndex((r) => r.id === race.id)
   const prev = seasonRaces[index - 1]
   const next = seasonRaces[index + 1]
@@ -120,6 +126,13 @@ export default async function GpPage({ params }: Props) {
             )}
           </div>
         </div>
+
+        <PostsSection
+          eyebrow="No blog"
+          title={`Posts sobre o ${race.name}`}
+          posts={posts}
+          className="mt-16 border-t border-b3 pt-12"
+        />
 
         <nav aria-label="Outros GPs" className="mt-16 flex justify-between gap-4 border-t border-b3 pt-8 font-sans text-sm">
           {prev ? (

@@ -44,6 +44,19 @@ export async function getRecentPosts(limit: number, excludeIds: number[] = []) {
   return docs
 }
 
+// Posts publicados que marcaram um piloto ou um GP (campos "Pilotos" e "GPs" do painel).
+// `in` num campo hasMany: "algum dos itens marcados é este id".
+export async function getPostsAbout(field: 'drivers' | 'races', id: number, limit = 6) {
+  const { docs } = await (await payload()).find({
+    collection: 'posts',
+    where: { _status: { equals: 'published' }, [field]: { in: [id] } },
+    sort: '-publishedAt',
+    depth: 1,
+    limit,
+  })
+  return docs
+}
+
 // Posts relacionados: primeiro os escolhidos à mão no painel (campo "Posts relacionados"),
 // depois completa com os mais recentes até chegar em `limit`. Nunca repete o próprio post.
 export async function getRelatedPosts(post: Post, limit = 3) {

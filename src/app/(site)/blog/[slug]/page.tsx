@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PostsSection from '@/components/PostsSection'
+import PostTopics from '@/components/f1/PostTopics'
 import {
   asMedia,
   authorName,
@@ -91,6 +92,8 @@ export default async function PostPage({ params }: Props) {
             data={post.content}
             className="fade-in stagger-5 prose prose-lg prose-crise mt-10 max-w-none font-sans"
           />
+
+          <PostTopics post={post} className="fade-in stagger-6 mt-12 border-t border-b3 pt-8" />
         </article>
 
         <PostsSection

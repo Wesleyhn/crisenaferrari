@@ -48,9 +48,19 @@ O site **nunca** chama as APIs quando alguém abre uma página: elas têm limite
 
 - [x] Menu no topo do site (Calendário, Classificação, Pilotos, Blog).
 
-## Falta
-- [ ] Ligar posts a pilotos e GPs ("posts sobre Leclerc" na página do piloto).
-- [ ] Opcional: gráficos de ritmo com Python + FastF1.
+- [x] Posts ligados a pilotos e GPs: campos **Pilotos** e **GPs** na barra lateral do post.
+      O post aparece em "Posts sobre…" na página de cada piloto/GP marcado, e ganha o bloco
+      "Neste post" com links para eles.
+
+**Fase 3 concluída.**
+
+## Opcional (depois)
+- [ ] Gráficos de ritmo com Python + FastF1.
+
+## Como marcar um post (ADMs)
+1. No painel, abra o post → barra lateral → **Pilotos** e/ou **GPs**.
+2. Escolha quantos quiser (os GPs aparecem com o ano: "GP do Brasil 2026").
+3. Publique. As páginas do piloto e do GP se atualizam na hora.
 
 ## Comandos
 ```bash
@@ -72,6 +82,12 @@ join drivers d on d.id = ds.driver_id
 left join teams t on t.id = ds.team_id
 where ds.season = 2026
 order by ds.position;
+
+-- Posts e os pilotos marcados neles (tabela N:N posts_rels no meio)
+select p.title, d.full_name
+from posts p
+join posts_rels pr on pr.parent_id = p.id and pr.path = 'drivers'
+join drivers d on d.id = pr.drivers_id;
 
 -- Vitórias de cada piloto da Ferrari (GROUP BY agrupa, COUNT conta)
 select d.full_name, count(*) as vitorias
@@ -104,6 +120,9 @@ group by d.full_name;
 | Tabelas acessíveis (`caption`, `scope`) | `src/components/f1/ResultsTable.tsx` |
 | Tradução e fuso horário (`Intl`, `toLocaleString`) | `src/lib/f1/format.ts` |
 | Componente reaproveitável | `src/components/PageIntro.tsx` (topo de todas as páginas novas) |
+| Relação muitos-para-muitos (N:N) | campos `drivers`/`races` em `Posts.ts` → linhas na tabela `posts_rels` |
+| Consultar pela relação | `getPostsAbout` em `src/lib/payload.ts` (`{ drivers: { in: [id] } }`) |
+| Migração com ajuste de dados | `UPDATE races SET title = ...` em `src/migrations/*posts_pilotos_gps.ts` |
 
 Cursos da Alura que ajudam: SQL com PostgreSQL (JOIN, GROUP BY), consumo de APIs REST
 com JavaScript/TypeScript e Node.js.
