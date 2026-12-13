@@ -1,8 +1,40 @@
+import { withPayload } from '@payloadcms/next/withPayload'
 import type { NextConfig } from 'next'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
 
 const nextConfig: NextConfig = {
   // Mesmo React Compiler que usávamos no Vite: otimiza os componentes sozinho.
   reactCompiler: true,
+  experimental: {
+    // O site tem dois layouts raiz (site e painel /admin); o 404 global fica em
+    // src/app/global-not-found.tsx.
+    globalNotFound: true,
+  },
+  images: {
+    // Imagens locais que o next/image pode otimizar.
+    localPatterns: [
+      { pathname: '/carrossel/**' },
+      { pathname: '/analises/**' },
+      { pathname: '/api/media/file/**' }, // uploads do painel em desenvolvimento
+    ],
+    // Uploads do painel em produção ficam no Vercel Blob.
+    remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
+  },
+  webpack: (webpackConfig) => {
+    webpackConfig.resolve.extensionAlias = {
+      '.cjs': ['.cts', '.cjs'],
+      '.js': ['.ts', '.tsx', '.js', '.jsx'],
+      '.mjs': ['.mts', '.mjs'],
+    }
+    return webpackConfig
+  },
+  turbopack: {
+    root: path.resolve(dirname),
+  },
 }
 
-export default nextConfig
+// withPayload ajusta o Next para rodar o Payload (painel + API) dentro do mesmo projeto.
+export default withPayload(nextConfig, { devBundleServerPackages: false })

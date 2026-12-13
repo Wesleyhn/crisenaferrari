@@ -1,25 +1,6 @@
 import type { Metadata, Viewport } from 'next'
-import { JetBrains_Mono, Roboto, Saira_Condensed } from 'next/font/google'
+import { fontVariables } from '../fonts'
 import './globals.css'
-
-// next/font baixa as fontes no build e serve do próprio site:
-// mais rápido que o link do Google Fonts e sem "pulo" de layout.
-const saira = Saira_Condensed({
-  subsets: ['latin'],
-  weight: ['400', '500', '600', '700', '800', '900'],
-  variable: '--font-saira',
-})
-const roboto = Roboto({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  style: ['normal', 'italic'],
-  variable: '--font-roboto',
-})
-const jetbrains = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['400', '500', '700'],
-  variable: '--font-jetbrains',
-})
 
 const description =
   'A casa dos Burrinhos de Maranello: resenha, paixão e sofrimento com a Scuderia Ferrari. Entre no grupo e sofra junto com os tifosi.'
@@ -63,10 +44,11 @@ export const viewport: Viewport = {
   themeColor: '#0b0b0c',
 }
 
-// O layout envolve TODAS as páginas: é o lugar do <html> e do <body>.
+// Layout raiz do site público. O painel (/admin) tem o próprio layout em src/app/(payload)/.
+// Pastas entre parênteses, como (site), organizam rotas sem aparecer no endereço.
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="pt-BR" className={`${saira.variable} ${roboto.variable} ${jetbrains.variable}`}>
+    <html lang="pt-BR" className={fontVariables}>
       <body>{children}</body>
     </html>
   )

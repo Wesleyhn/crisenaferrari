@@ -1,4 +1,6 @@
 @import 'tailwindcss';
+/* Estilos prontos para texto longo (classe "prose"), usados no conteúdo dos posts. */
+@plugin '@tailwindcss/typography';
 
 /* As fontes são carregadas pelo next/font em layout.tsx, que cria as variáveis
    --font-saira, --font-roboto e --font-jetbrains. "inline" faz o Tailwind usar
@@ -58,4 +60,25 @@
     color-scheme: dark;
     @apply bg-b1;
   }
+}
+
+/* Cores do texto dos posts (classe prose) seguindo a paleta do site. */
+.prose-crise {
+  --tw-prose-body: var(--color-c1);
+  --tw-prose-headings: var(--color-c1);
+  --tw-prose-lead: var(--color-c5);
+  --tw-prose-links: var(--color-P4);
+  --tw-prose-bold: var(--color-c1);
+  --tw-prose-counters: var(--color-c5);
+  --tw-prose-bullets: var(--color-P1);
+  --tw-prose-hr: var(--color-b3);
+  --tw-prose-quotes: var(--color-c1);
+  --tw-prose-quote-borders: var(--color-P1);
+  --tw-prose-captions: var(--color-c5);
+  --tw-prose-code: var(--color-c1);
+  --tw-prose-th-borders: var(--color-b4);
+  --tw-prose-td-borders: var(--color-b3);
+}
+.prose-crise :is(h2, h3, h4) {
+  font-family: var(--font-display);
 }

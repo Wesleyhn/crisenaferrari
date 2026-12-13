@@ -38,3 +38,6 @@ Thumbs.db
 out
 next-env.d.ts
 *.tsbuildinfo
+
+# Uploads do painel em desenvolvimento (em produção ficam no Vercel Blob)
+/media

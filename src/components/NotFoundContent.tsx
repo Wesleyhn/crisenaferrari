@@ -1,12 +1,11 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 
-// Arquivo especial do App Router: aparece para qualquer endereço que não existe.
-export const metadata: Metadata = { title: 'Página não encontrada' }
-
-export default function NotFound() {
+// Conteúdo da página 404, usado em dois lugares:
+// - src/app/(site)/not-found.tsx: quando uma página do site chama notFound() (ex.: post inexistente)
+// - src/app/global-not-found.tsx: quando o endereço não existe em lugar nenhum
+export default function NotFoundContent() {
   return (
     <div className="flex min-h-dvh flex-col bg-b1">
       <Header />
