@@ -45,7 +45,9 @@ export default buildConfig({
       enabled: Boolean(process.env.BLOB_READ_WRITE_TOKEN),
       // Mantém as mesmas colunas no banco com ou sem o token, para as migrações baterem.
       alwaysInsertFields: true,
-      collections: { media: true },
+      // As imagens são públicas: o endereço aponta direto para a CDN do Blob
+      // (*.public.blob.vercel-storage.com), sem passar por /api/media/file no site.
+      collections: { media: { disablePayloadAccessControl: true } },
       token: process.env.BLOB_READ_WRITE_TOKEN,
     }),
   ],
