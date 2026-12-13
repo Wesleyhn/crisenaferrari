@@ -33,7 +33,8 @@ export default async function Pilotos() {
                   className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-b3 bg-b2 transition-colors hover:border-b4"
                 >
                   <div
-                    className="relative aspect-square"
+                    // overflow-hidden: no hover a foto cresce (scale-105) só dentro desta área
+                    className="relative aspect-square overflow-hidden"
                     style={{ background: `linear-gradient(160deg, ${teamColor(t?.color)}55, transparent 70%)` }}
                   >
                     <span className="absolute top-3 left-4 font-display text-5xl font-bold text-c1/20">{driver.number}</span>
