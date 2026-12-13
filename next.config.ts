@@ -17,7 +17,6 @@ const nextConfig: NextConfig = {
     // Imagens locais que o next/image pode otimizar.
     localPatterns: [
       { pathname: '/carrossel/**' },
-      { pathname: '/analises/**' },
       { pathname: '/api/media/file/**' }, // uploads do painel em desenvolvimento
     ],
     remotePatterns: [
@@ -26,6 +25,14 @@ const nextConfig: NextConfig = {
       // Fotos dos pilotos (vêm da OpenF1, hospedadas pela F1).
       { protocol: 'https', hostname: 'media.formula1.com', pathname: '/**' },
     ],
+  },
+  // Endereços antigos que mudaram de lugar. permanent: true responde 308, e o Google
+  // passa a indexar o endereço novo.
+  async redirects() {
+    return [
+      // As análises da temporada viraram posts do blog.
+      { source: '/analises', destination: '/blog', permanent: true },
+    ]
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

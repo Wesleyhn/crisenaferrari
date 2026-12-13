@@ -15,10 +15,8 @@ const featured = {
 }
 
 const links: LinkItem[] = [
-  { title: 'Análises da temporada', description: 'Tudo o que analisamos, GP por GP', href: '/analises' },
   { title: 'Blog', description: 'Textos dos ADMs sobre a Ferrari e a F1', href: '/blog' },
   { title: 'Race Quizz', description: 'Desafio de conhecimento sobre F1 no geral', href: 'https://race-quiz-beta.netlify.app' },
-  { title: 'Botão inútil', description: 'Um dia vai ter alguma coisa funcionando aqui', href: '#' },
 ]
 
 const cardClass =

@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   metadataBase: new URL('https://crisenaferrari.com.br'),
   title: {
     default: 'Crise na Ferrari · Burrinhos de Maranello',
-    template: '%s · Crise na Ferrari', // páginas internas: "Análises · Crise na Ferrari"
+    template: '%s · Crise na Ferrari', // páginas internas: "Blog · Crise na Ferrari"
   },
   description,
   icons: {
