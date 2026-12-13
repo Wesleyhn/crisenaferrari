@@ -37,6 +37,15 @@
       transform: translateY(12px);
     }
   }
+
+  /* Menu do celular: o fundo aparece suave (uso: motion-safe:animate-menu-in) */
+  --animate-menu-in: menu-in 200ms ease-out both;
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+    }
+  }
 }
 
 /* Fade in na entrada da página.
