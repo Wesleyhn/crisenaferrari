@@ -20,8 +20,12 @@ const nextConfig: NextConfig = {
       { pathname: '/analises/**' },
       { pathname: '/api/media/file/**' }, // uploads do painel em desenvolvimento
     ],
-    // Uploads do painel em produção ficam no Vercel Blob.
-    remotePatterns: [{ protocol: 'https', hostname: '*.public.blob.vercel-storage.com' }],
+    remotePatterns: [
+      // Uploads do painel em produção ficam no Vercel Blob.
+      { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
+      // Fotos dos pilotos (vêm da OpenF1, hospedadas pela F1).
+      { protocol: 'https', hostname: 'media.formula1.com', pathname: '/**' },
+    ],
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

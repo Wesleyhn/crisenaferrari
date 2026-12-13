@@ -1,0 +1,72 @@
+import type { Metadata } from 'next'
+import Image from 'next/image'
+import Link from 'next/link'
+import Footer from '@/components/Footer'
+import Header from '@/components/Header'
+import PageIntro from '@/components/PageIntro'
+import { formatPoints, nationalityFlag, teamColor } from '@/lib/f1/format'
+import { getCurrentSeason, getDriverStandings } from '@/lib/f1/queries'
+
+export const metadata: Metadata = {
+  title: 'Pilotos da F1',
+  description: 'Todos os pilotos da temporada de Fórmula 1.',
+}
+
+export default async function Pilotos() {
+  const season = await getCurrentSeason()
+  const standings = await getDriverStandings(season)
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-b1">
+      <Header />
+
+      <main className="container m-auto flex-1 px-4 py-12 max-md:py-8">
+        <PageIntro eyebrow={`Temporada ${season}`} title="Pilotos." />
+
+        <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+          {standings.map(({ id, driver, team, points, position }, i) => {
+            const t = typeof team === 'object' ? team : null
+            return (
+              <li key={id} className="fade-in" style={{ '--stagger': Math.min(i + 3, 10) } as React.CSSProperties}>
+                <Link
+                  href={`/pilotos/${driver.slug}`}
+                  className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-b3 bg-b2 transition-colors hover:border-b4"
+                >
+                  <div
+                    className="relative aspect-square"
+                    style={{ background: `linear-gradient(160deg, ${teamColor(t?.color)}55, transparent 70%)` }}
+                  >
+                    <span className="absolute top-3 left-4 font-display text-5xl font-bold text-c1/20">{driver.number}</span>
+                    {driver.headshotUrl && (
+                      <Image
+                        src={driver.headshotUrl}
+                        alt=""
+                        fill
+                        sizes="(max-width: 768px) 50vw, 25vw"
+                        className="object-contain object-bottom transition-transform group-hover:scale-105"
+                      />
+                    )}
+                  </div>
+                  <div className="flex flex-1 flex-col gap-1 border-t-2 p-4" style={{ borderColor: teamColor(t?.color) }}>
+                    <span className="font-sans text-sm text-c5">
+                      {nationalityFlag(driver.nationality)} {driver.firstName}
+                    </span>
+                    <span className="font-display text-2xl leading-none font-bold text-c1 uppercase">{driver.lastName}</span>
+                    <span className="mt-2 flex justify-between font-sans text-xs text-c5">
+                      <span>{t?.name}</span>
+                      <span className="font-mono">
+                        P{position} · {formatPoints(points)} pts
+                      </span>
+                    </span>
+                  </div>
+                </Link>
+              </li>
+            )
+          })}
+        </ul>
+      </main>
+
+      <Footer />
+    </div>
+  )
+}

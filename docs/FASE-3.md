@@ -35,14 +35,21 @@ O site **nunca** chama as APIs quando alguém abre uma página: elas têm limite
       Rodar de novo: 0 criados, 0 alterados (idempotente ✔).
 - [x] Conferência em SQL: soma dos pontos da Ferrari nos resultados = classificação oficial (545).
 
-## Falta
-### Você, na Vercel (antes de enviar o branch)
-- [ ] **Settings → Environment Variables → `CRON_SECRET`**: gere com `openssl rand -hex 32`,
-      marque **Sensitive** e só **Production** (o cron só roda em produção).
+- [x] `CRON_SECRET` em Production na Vercel; robô em produção desde 13/12/2026.
+- [x] Páginas (todas estáticas, lidas do nosso banco):
 
-### Próximos passos (código)
-- [ ] Páginas `/calendario` (com contagem regressiva), `/classificacao`, `/pilotos/[slug]`, `/gp/[slug]`.
-- [ ] Ligar posts a pilotos e GPs ("posts sobre Leclerc").
+  | Página | O que mostra |
+  | --- | --- |
+  | `/calendario` | GPs da temporada, vencedor de cada um, próximo GP com contagem regressiva |
+  | `/classificacao` | Mundial de pilotos (com diferença para o líder) e de construtores |
+  | `/pilotos` | Cards de todos os pilotos, com foto e cor da equipe |
+  | `/pilotos/[slug]` | Números do piloto na temporada e resultado em cada GP |
+  | `/gp/[slug]` | Programação em horário de Brasília, resultado da corrida e da sprint |
+
+- [x] Menu no topo do site (Calendário, Classificação, Pilotos, Blog).
+
+## Falta
+- [ ] Ligar posts a pilotos e GPs ("posts sobre Leclerc" na página do piloto).
 - [ ] Opcional: gráficos de ritmo com Python + FastF1.
 
 ## Comandos
@@ -89,6 +96,14 @@ group by d.full_name;
 | Autenticação por chave secreta | `isAuthorized` na rota (comparação em tempo constante) |
 | Cron job | `crons` em `vercel.json` (formato `minuto hora dia mês dia-da-semana`) |
 | Falhar com elegância | `fetchDriverExtras` em `openf1.ts` (sem foto não derruba o robô) |
+| Camada de consultas (separar banco da tela) | `src/lib/f1/queries.ts` |
+| `cache` do React (uma consulta por página) | `getDriverBySlug` usado em `generateMetadata` e na página |
+| Rotas dinâmicas + `generateStaticParams` | `src/app/(site)/pilotos/[slug]/page.tsx` e `gp/[slug]` |
+| Revalidação por tempo (`revalidate = 3600`) | `/calendario` e `/gp/[slug]` (o "próximo GP" vira sozinho) |
+| Componente de cliente e relógio | `src/components/f1/Countdown.tsx` (`'use client'` + `useSyncExternalStore`) |
+| Tabelas acessíveis (`caption`, `scope`) | `src/components/f1/ResultsTable.tsx` |
+| Tradução e fuso horário (`Intl`, `toLocaleString`) | `src/lib/f1/format.ts` |
+| Componente reaproveitável | `src/components/PageIntro.tsx` (topo de todas as páginas novas) |
 
 Cursos da Alura que ajudam: SQL com PostgreSQL (JOIN, GROUP BY), consumo de APIs REST
 com JavaScript/TypeScript e Node.js.
