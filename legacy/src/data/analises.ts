@@ -11,21 +11,19 @@
 //  url    → link do tweet (no X: "Compartilhar" → "Copiar link")
 //  image  → opcional: coloque a imagem em src/assets/analises/,
 //           importe no topo deste arquivo e use aqui.
-//
-//  ⚠️ Os itens abaixo são EXEMPLOS: troque pelos tweets reais.
 // ============================================================
 
 export type Analise = {
-  round: number
-  gp: string
-  date: string
-  tag?: string
-  text: string
-  url: string
-  image?: string
-}
+  round: number;
+  gp: string;
+  date: string;
+  tag?: string;
+  text: string;
+  url: string;
+  image?: string;
+};
 
-export const SEASON = 2026
+export const SEASON = 2026;
 
 export const analises: Analise[] = [
   {
@@ -92,6 +90,12 @@ export const analises: Analise[] = [
     text: '🇦🇹 | Panorama da Áustria. \n\n A realidade do circuito pesou. As três retas longas expuseram o déficit do nosso motor. \n\n O salto real de potência só vem com o ADUO 2, depois do verão europeu.',
     url: 'https://x.com/criseferrari_/status/2071244570986152342?a=p29A3_SSOnkeODZ7jPM&s=20',
   },
-  
-
-]
+  {
+    round: 9,
+    gp: 'GP da Grã-Bretanha',
+    date: '2026-07-02',
+    tag: 'Pré-corrida',
+    text: '🇬🇧 | Silverstone é a chance de provar que a Áustria foi apenas uma exceção. \n\n O que ainda pesa contra, o formato Sprint dá uma única sessão de treino para acertar o carro. E a gestão de energia em Silverstone é brutal, as sequências de alta drenam a bateria com poucas frenagens para recuperar.  \n\n Hamilton em casa, dono do recorde de vitórias no circuito, com o carro de Barcelona mas agora com o ADUO 1. \n\n Leclerc precisa se recuperar nessa corrida.',
+    url: 'https://x.com/criseferrari_/status/2072610633112080879?a=vlPzZwvndlCtdggGLA0&s=20',
+  },
+];
