@@ -1,63 +1,50 @@
 # Fase 1: migrar para Next.js
 
-A base está pronta neste branch (`fase-1-nextjs`): Next.js 16, Tailwind, fontes
-via `next/font`, metadados e tema. O site antigo está em `legacy/`, como referência.
-**O site no ar não muda** até este branch entrar no `main`.
+O site inteiro já roda em Next.js neste branch (`fase-1-nextjs`).
+**O site no ar não muda** até o domínio ser apontado para a Vercel (passo 8).
 
-Marque cada tarefa com `[x]` quando terminar e me chame para revisar.
+## Feito
+- [x] Projeto fora do iCloud (`~/Sites/crisenaferrari`). O build agora leva segundos.
+- [x] Footer, Header e LinkCards portados (você fez os três).
+- [x] Home com carrossel lendo as fotos de `public/carrossel/` no servidor.
+- [x] `/comunidade` com `metadata` e o checkbox separado em `JoinGroup`.
+- [x] `/analises` com os dados em `src/data/analises.ts`.
+- [x] Página 404 (`src/app/not-found.tsx`), que substitui o redirecionamento do site antigo.
+- [x] Limpeza: `legacy/`, `.htaccess` e o workflow de deploy da Hostinger removidos.
+- [x] `npm run build` e `npm run lint` sem erros.
 
-## Antes de tudo
-- [ ] **Tirar o projeto do iCloud.** Dentro do iCloud Drive o build trava (mais de 10 min)
-      porque o iCloud baixa/sincroniza arquivos sob demanda. Fora dele, leva 6 segundos.
-      Sugestão: `~/Developer/crisenaferrari`. Depois de mover, abra a sessão na pasta nova
-      e rode `npm install`.
-
-## Tarefas (na ordem)
-
-### 1. Footer
-- [ ] Copie `legacy/src/components/Footer.tsx` para `src/components/Footer.tsx`.
-- 💡 Não muda nada! Ele não tem estado nem cliques, então é um **Server Component**:
-  roda só no servidor e não manda JavaScript para o navegador.
-
-### 2. Header
-- [ ] Copie para `src/components/Header.tsx` e troque o `Link` do React Router
-      pelo do Next: `import Link from 'next/link'` e `to="/"` vira `href="/"`.
-
-### 3. Home
-- [ ] Transforme `legacy/src/pages/Welcome.tsx` em `src/app/page.tsx`.
-- [ ] Porte `LinkCards` (mesma troca de `Link` da tarefa 2).
-- 💡 Use o atalho `@/` nos imports: `import Footer from '@/components/Footer'`.
-
-### 4. Carrossel (o desafio 🏆)
-- [ ] O carrossel tem estado e timer, então precisa de `'use client'` na primeira linha.
-- [ ] `import.meta.glob` é do Vite e **não existe no Next**. Resolva assim:
-  1. mova as fotos para `public/carrossel/`;
-  2. na `page.tsx` (Server Component), leia a pasta com `fs.readdirSync`;
-  3. passe a lista para o carrossel como prop: `<ImageCarousel images={...} />`.
-- 💡 Lição: o servidor pode ler arquivos; o navegador não. O servidor busca os dados
-  e entrega para o componente interativo.
-
-### 5. Página /comunidade
-- [ ] Crie `src/app/comunidade/page.tsx`. Pasta = endereço.
-- [ ] Troque o `usePageTitle` por `export const metadata = { title: 'Comunidade e regras' }`
-      (o layout completa com "· Crise na Ferrari").
-- [ ] Só o checkbox + botão precisa ser Client: separe em `src/components/JoinGroup.tsx`
-      com `'use client'`. O resto da página continua no servidor.
-- 💡 Por que separar? `metadata` só funciona em Server Components.
-
-### 6. Página /analises
-- [ ] Mova `legacy/src/data/analises.ts` para `src/data/` (inclui suas edições não commitadas).
-- [ ] Crie `src/app/analises/page.tsx` com `metadata` próprio.
-
-### 7. Limpeza
-- [ ] Apague `legacy/`, `src/hooks/` (não precisa mais), `public/.htaccess`, `public/assets/`
-      e `.github/workflows/deploy.yml`. A Vercel cuida de HTTPS, cache e deploy.
-- [ ] `npm run build` e `npm run lint` sem erros.
-
-### 8. Vercel
+## Falta
+### 8. Vercel (você, no navegador)
 - [ ] Em vercel.com → **Add New → Project**, importe `Wesleyhn/crisenaferrari`.
-- [ ] Abra o link de prévia do branch e compare com o site atual.
-- [ ] Só depois: apontar o domínio (fazemos juntos).
+      A Vercel reconhece o Next sozinha; não precisa mudar nenhuma configuração.
+- [ ] Em **Settings → Git**, deixe `main` como branch de produção.
+- [ ] Abra o link de prévia do branch `fase-1-nextjs` e compare com o site atual.
+- [ ] Depois: apontar `crisenaferrari.com.br` para a Vercel (DNS na Hostinger, fazemos juntos).
+      O e-mail do domínio continua na Hostinger.
+
+## Guia de estudo: onde cada conceito aparece no código
+Use esta lista junto com as aulas da Alura: estude o conceito e depois abra o arquivo.
+
+| Conceito | Onde ver |
+| --- | --- |
+| Roteamento por pastas (App Router) | `src/app/comunidade/page.tsx` → `/comunidade` |
+| Layout compartilhado | `src/app/layout.tsx` (envolve todas as páginas) |
+| Metadata API (título, descrição, Open Graph) | `metadata` em `layout.tsx` e em cada `page.tsx` |
+| Server Components (padrão) | `Footer.tsx`, `Header.tsx`, todas as `page.tsx` |
+| Client Components (`'use client'`) | `ImageCarousel.tsx`, `JoinGroup.tsx` |
+| Servidor busca dados → passa por props | `getSlides()` em `src/app/page.tsx` → `<ImageCarousel slides={...} />` |
+| Ler arquivos com Node (`fs`, `path`) | `src/app/page.tsx` |
+| `next/link` (navegação sem recarregar) | `Header.tsx`, `LinkCards.tsx` |
+| `next/image` (otimização de imagem) | `ImageCarousel.tsx`, `src/app/analises/page.tsx` |
+| `next/font` (fontes sem pular layout) | `src/app/layout.tsx` + `@theme inline` em `globals.css` |
+| Página 404 | `src/app/not-found.tsx` |
+| Geração estática | `npm run build` mostra `○ (Static)` em cada rota |
+| Hooks `useState` / `useEffect` | `ImageCarousel.tsx` (timer) e `JoinGroup.tsx` (checkbox) |
+| TypeScript: tipos e props | `type Slide`, `type Analise`, props com `{ className?: string }` |
+| Tailwind v4 com tokens próprios | `@theme` em `globals.css` (cores `b1`, `c1`, `P1`...) |
+
+Cursos da Alura que cobrem isso: React (componentes, props, hooks), TypeScript,
+Next.js App Router e Tailwind CSS.
 
 ## Comandos
 ```bash

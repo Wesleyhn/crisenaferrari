@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react'
-import { Link } from 'react-router-dom'
+import Link from 'next/link'
 
 type LinkItem = {
   title: string
@@ -7,7 +7,6 @@ type LinkItem = {
   href: string
 }
 
-// Card de destaque (vermelho). Troque textos e href à vontade.
 const featured = {
   eyebrow: 'Seja um burrinho de Maranello',
   title: 'Faça parte da resenha',
@@ -15,8 +14,6 @@ const featured = {
   to: '/comunidade',
 }
 
-// Cards da lista: a numeração (01, 02...) é gerada automaticamente.
-// href começando com "/" abre uma página do próprio site.
 const links: LinkItem[] = [
   { title: 'Análises da temporada', description: 'Tudo o que analisamos, GP por GP', href: '/analises' },
   { title: 'Race Quizz', description: 'Desafio de conhecimento sobre F1 no geral', href: 'https://race-quiz-beta.netlify.app' },
@@ -58,7 +55,7 @@ export default function LinkCards() {
       </span>
 
       <Link
-        to={featured.to}
+        href={featured.to}
         className="fade-in stagger-3 group flex flex-col rounded-xl bg-P1 p-6 text-c1 transition-colors hover:bg-P2"
       >
         <span className="flex items-center justify-between font-sans text-xs tracking-widest uppercase">
@@ -91,7 +88,7 @@ export default function LinkCards() {
             style={{ '--stagger': i + 4 } as CSSProperties}
           >
             {link.href.startsWith('/') ? (
-              <Link to={link.href} className={cardClass}>{cardContent(link, i)}</Link>
+              <Link href={link.href} className={cardClass}>{cardContent(link, i)}</Link>
             ) : (
               <a href={link.href} className={cardClass}>{cardContent(link, i)}</a>
             )}

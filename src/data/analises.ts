@@ -9,8 +9,8 @@
 //  tag    → opcional: 'Pré-corrida', 'Classificação', 'Corrida', 'Pós-corrida'...
 //  text   → o texto (ou um resumo) da análise
 //  url    → link do tweet (no X: "Compartilhar" → "Copiar link")
-//  image  → opcional: coloque a imagem em src/assets/analises/,
-//           importe no topo deste arquivo e use aqui.
+//  image  → opcional: coloque a imagem em public/analises/
+//           e use o caminho a partir de public, ex.: '/analises/monaco.jpg'
 // ============================================================
 
 export type Analise = {

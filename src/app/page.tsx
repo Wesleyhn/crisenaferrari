@@ -1,14 +1,56 @@
-// Página temporária: sua primeira tarefa é trocar isto pela home de verdade
-// (veja legacy/src/pages/Welcome.tsx).
+import { readdirSync } from 'node:fs'
+import path from 'node:path'
+import Footer from '@/components/Footer'
+import Header from '@/components/Header'
+import ImageCarousel, { type Slide } from '@/components/ImageCarousel'
+import LinkCards from '@/components/LinkCards'
+
+// Server Component: roda no servidor (aqui, na hora do build), então pode ler arquivos do disco.
+// Para trocar as fotos do carrossel, basta adicionar/remover arquivos em public/carrossel/.
+// A ordem segue o nome do arquivo (01-, 02-...) e o texto alternativo vem do nome:
+// "02-podio-monza.jpg" → "podio monza"
+function getSlides(): Slide[] {
+  const dir = path.join(process.cwd(), 'public', 'carrossel')
+  return readdirSync(dir)
+    .filter((file) => /\.(jpe?g|png|webp|avif)$/i.test(file))
+    .sort((a, b) => a.localeCompare(b))
+    .map((file) => ({
+      src: `/carrossel/${file}`,
+      alt: file
+        .replace(/\.[^.]+$/, '')
+        .replace(/^\d+[-_ ]*/, '')
+        .replace(/[-_]+/g, ' '),
+    }))
+}
+
 export default function Home() {
+  const slides = getSlides()
+
   return (
-    <main className="container m-auto px-4 py-24">
-      <span className="flex items-center gap-3 font-sans text-xs tracking-widest text-c5 uppercase">
-        <span className="size-2 rounded-full bg-P4" aria-hidden="true" />
-        Fase 1 · Next.js
-      </span>
-      <h1 className="mt-2 font-display text-8xl font-bold text-c1 max-md:text-5xl">Base pronta.</h1>
-      <p className="mt-4 font-mono text-sm text-c5">Agora é com você: porte as páginas de legacy/ para src/app/.</p>
+    <main className="bg-b1">
+      <Header />
+      <section className="container m-auto my-12 flex justify-around gap-4 px-4 py-6 max-md:flex-col max-md:py-4">
+        <div className="flex flex-col gap-4 max-md:flex-col-reverse">
+          <div className="text-balance">
+            <span className="fade-in stagger-1 flex items-center gap-3 font-sans text-xs tracking-widest text-c5 uppercase">
+              <span className="size-2 rounded-full bg-P4" aria-hidden="true" />
+              Passione senza fine
+            </span>
+            <h1 className="fade-in stagger-2 mt-2 mb-4 font-display text-8xl font-bold text-c1 max-md:text-4xl">
+              A paixão nos move.
+            </h1>
+            <p className="fade-in stagger-3 font-sans text-sm text-c5">
+              O corno do ADM 2 ainda está desenvolvendo esse site. Aguardem novidades.
+            </p>
+          </div>
+          <ImageCarousel slides={slides} className="fade-in stagger-4" />
+        </div>
+
+        <div className="flex flex-col justify-center min-lg:m-auto">
+          <LinkCards />
+        </div>
+      </section>
+      <Footer className="fade-in stagger-7" />
     </main>
   )
 }

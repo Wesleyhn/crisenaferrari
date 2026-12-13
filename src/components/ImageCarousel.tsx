@@ -1,26 +1,23 @@
+'use client'
+
+// Client Component: usa estado (useState) e timer (useEffect), que só existem no navegador.
+// A lista de imagens não é lida aqui: ela chega pronta pela prop `slides`,
+// montada no servidor pela página (src/app/page.tsx).
+
+import Image from 'next/image'
 import { useEffect, useState } from 'react'
 
-
-
-const files = import.meta.glob<string>('../assets/carrossel/*.{jpg,jpeg,png,webp,avif}', {
-  eager: true,
-  import: 'default',
-})
-
-const slides = Object.entries(files)
-  .sort(([a], [b]) => a.localeCompare(b))
-  .map(([path, src]) => ({
-    src,
-    // texto alternativo gerado a partir do nome do arquivo: "02-podio-monza.jpg" → "podio monza"
-    alt: decodeURIComponent(path.split('/').pop() ?? '')
-      .replace(/\.[^.]+$/, '')
-      .replace(/^\d+[-_ ]*/, '')
-      .replace(/[-_]+/g, ' '),
-  }))
+export type Slide = { src: string; alt: string }
 
 const INTERVAL_MS = 5000
 
-export default function ImageCarousel({ className = '' }: { className?: string }) {
+export default function ImageCarousel({
+  slides,
+  className = '',
+}: {
+  slides: Slide[]
+  className?: string
+}) {
   const [current, setCurrent] = useState(0)
   const [paused, setPaused] = useState(false)
 
@@ -30,7 +27,7 @@ export default function ImageCarousel({ className = '' }: { className?: string }
 
     const id = setTimeout(() => setCurrent((i) => (i + 1) % slides.length), INTERVAL_MS)
     return () => clearTimeout(id)
-  }, [current, paused])
+  }, [current, paused, slides.length])
 
   if (slides.length === 0) return null
 
@@ -48,12 +45,17 @@ export default function ImageCarousel({ className = '' }: { className?: string }
       onBlur={() => setPaused(false)}
     >
       {slides.map((slide, i) => (
-        <img
+        // next/image gera versões menores e em formato moderno de cada foto.
+        // `fill` ocupa o container (que precisa ser relative); `sizes` diz a largura exibida.
+        <Image
           key={slide.src}
           src={slide.src}
           alt={slide.alt}
+          fill
+          sizes="(max-width: 768px) 100vw, 656px"
+          priority={i === 0}
           aria-hidden={i !== current}
-          className={`absolute inset-0 size-full object-cover transition-opacity duration-700 ${
+          className={`object-cover transition-opacity duration-700 ${
             i === current ? 'opacity-100' : 'opacity-0'
           }`}
         />
