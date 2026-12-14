@@ -23,7 +23,12 @@ export default buildConfig({
 
   admin: {
     user: Users.slug,
-    meta: { titleSuffix: ' · Painel Crise na Ferrari' },
+    meta: {
+      titleSuffix: ' · Painel Crise na Ferrari',
+      // Sem imagem de pré-visualização para links do /admin (painel interno, ninguém compartilha).
+      // A imagem automática do Payload tentava desenhar o ícone personalizado e quebrava.
+      defaultOGImageType: 'off',
+    },
     importMap: { baseDir: path.resolve(dirname) },
     // Números da comunidade, do blog e do robô da F1 no topo da página inicial do painel.
     components: {
