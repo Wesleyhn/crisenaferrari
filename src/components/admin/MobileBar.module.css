@@ -1,0 +1,65 @@
+/* Escondida no computador; aparece até 1024px (celular e iPad em pé). */
+.bar { display: none; }
+
+@media (max-width: 1024px) {
+  .bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    /* Acima da página (30), abaixo do menu aberto (40) e das janelas do Payload (50). */
+    z-index: 35;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    max-width: 640px;
+    margin: 0 auto;
+    /* Respeita a barrinha do iPhone (área segura). */
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    background: var(--theme-elevation-0);
+    border-top: 1px solid var(--theme-elevation-150);
+  }
+}
+
+/* iPad: a barra não ocupa a largura toda, então vira uma "doca" com cantos arredondados. */
+@media (min-width: 641px) and (max-width: 1024px) {
+  .bar {
+    border: 1px solid var(--theme-elevation-150);
+    border-bottom: 0;
+    border-radius: 14px 14px 0 0;
+  }
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 48px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--theme-elevation-600);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.item:active { background: var(--theme-elevation-100); }
+.item:focus-visible { outline: 2px solid #d91720; outline-offset: -2px; }
+
+.icon { font-size: 18px; line-height: 1; }
+.label { font-size: 11px; line-height: 1.2; white-space: nowrap; }
+
+.active { color: var(--theme-text); }
+.active .icon { color: #d91720; }
+
+.primary .icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 26px;
+  border-radius: 13px;
+  background: #d91720;
+  color: #f5f5ee;
+}
+.primary.active .icon { color: #f5f5ee; }
+

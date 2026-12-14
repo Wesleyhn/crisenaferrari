@@ -26,3 +26,97 @@
 :focus-visible {
   outline-color: #d91720;
 }
+
+// ---------------------------------------------------------------------------
+// Celular e iPad
+// O CSS do Payload fica numa "camada" (@layer payload-default); estas regras
+// ficam fora dela, por isso ganham sem precisar de !important.
+// ---------------------------------------------------------------------------
+
+// Telas com toque (celular, iPad): letra de 16px nos campos. Abaixo disso o
+// Safari do iPhone/iPad dá zoom sozinho na página ao tocar no campo.
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select,
+  .rs__input-container,
+  .rs__single-value,
+  .rs__placeholder {
+    font-size: 16px;
+  }
+
+  // Alvos maiores para o dedo (o ideal é ~44px de altura).
+  .btn {
+    min-height: 40px;
+  }
+
+  .nav__link,
+  .nav-group__toggle {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+
+  .paginator__page,
+  .per-page__base-button {
+    min-width: 36px;
+    min-height: 36px;
+  }
+
+  .checkbox-input__input {
+    width: 24px;
+    height: 24px;
+  }
+}
+
+// Até 1024px aparece a barra de atalhos no rodapé (components/admin/MobileBar).
+// Espaço no fim da página para ela não cobrir a paginação nem o último campo.
+@media (max-width: 1024px) {
+  .template-default__wrap {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom));
+  }
+
+  // Digitando, o teclado já ocupa a tela: a barra some até sair do campo.
+  body:has(input:focus, textarea:focus, [contenteditable='true']:focus) .cf-mobile-bar {
+    display: none;
+  }
+}
+
+// Listas no celular: a tabela rola para o lado, mas a primeira coluna
+// (título do post, nome do torcedor…) fica presa à esquerda, para não perder
+// de vista de quem é cada linha.
+@media (max-width: 768px) {
+  .table {
+    th,
+    td {
+      padding-inline: 10px;
+    }
+
+    td:nth-child(2),
+    th:nth-child(2) {
+      position: sticky;
+      left: 0;
+      // O Payload já põe z-index 1 em todas as células; com 2 esta fica por cima.
+      z-index: 2;
+      max-width: 55vw;
+      --sticky-bg: var(--theme-bg);
+      background: var(--sticky-bg);
+      border-right: 1px solid var(--theme-elevation-150);
+
+      // A tabela tem uma margem interna (--gutter-h) à esquerda. Esta faixa
+      // pinta essa margem com a cor da linha, para o conteúdo que rola por
+      // baixo não aparecer espremido ali.
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0 100% 0 auto;
+        width: var(--gutter-h);
+        background: var(--sticky-bg);
+      }
+    }
+
+    tbody tr:nth-child(odd) td:nth-child(2) {
+      --sticky-bg: var(--theme-elevation-50);
+    }
+  }
+}

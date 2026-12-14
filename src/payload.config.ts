@@ -35,6 +35,8 @@ export default buildConfig({
       beforeDashboard: ['/components/admin/Dashboard#Dashboard'],
       // Atalhos no topo do menu lateral (Visão geral, Novo post, Ver o site).
       beforeNavLinks: ['/components/admin/NavShortcuts#NavShortcuts'],
+      // Barra de atalhos no rodapé, só no celular e no iPad (aparece em todas as telas).
+      header: ['/components/admin/MobileBar#MobileBar'],
       // Marca do site no lugar do logo do Payload (tela de login e topo do painel).
       graphics: {
         Logo: '/components/admin/Brand#Logo',

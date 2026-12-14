@@ -144,3 +144,34 @@ ADMs não precisam mexer em nada.
 | Consulta por campo de relação (`'team.slug'`) | pódios da Ferrari em `getHomeF1` |
 | Componentes puros: nada de `Date.now()` ao desenhar (regra `react-hooks/purity`) | `listUpcoming` recebe `now` como parâmetro |
 | Estado "ainda não sei" (`null`) além de sim/não | `useSessionState` |
+
+## Painel no celular e no iPad
+
+O painel (`/admin`) agora funciona melhor no toque:
+
+| Mudança | Por quê |
+| --- | --- |
+| Barra de atalhos no rodapé (Início, Posts, Novo, Torcedores, Menu) até 1024px | No celular e no iPad em pé, o menu lateral fica escondido atrás do ☰; os atalhos ficam a um toque |
+| A barra some enquanto você digita | O teclado já ocupa metade da tela |
+| Campos com letra de 16px em telas de toque | Abaixo de 16px, o Safari do iPhone/iPad dá zoom sozinho ao tocar no campo |
+| Botões, itens do menu, paginação e caixas de seleção maiores no toque | Alvo confortável para o dedo (~44px) |
+| Nas listas, a coluna do nome fica presa à esquerda ao rolar para o lado | Não perder de vista de quem é cada linha |
+| Visão geral: rótulos quebram linha, botões do topo dividem a largura | Nada cortado com "…" na tela estreita |
+
+No computador, nada mudou.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/components/admin/MobileBar.tsx` (+ `.module.css`) | A barra; entra em `admin.components.header` no `payload.config.ts` |
+| `src/app/(payload)/custom.scss` | Regras de toque, espaço para a barra e coluna presa nas listas |
+
+### Conceitos
+
+| Conceito | Onde ver |
+| --- | --- |
+| `@media (pointer: coarse)`: "a tela é de toque", diferente de "a tela é pequena" | `custom.scss` (um iPad é largo, mas é de toque) |
+| `position: sticky` + `z-index` dentro de uma tabela que rola | coluna presa nas listas |
+| `:has()`: o pai reage ao estado de um filho (campo em foco → barra some) | `custom.scss` |
+| `env(safe-area-inset-bottom)`: espaço da barrinha do iPhone | `MobileBar.module.css` |
+| Camadas do CSS (`@layer`): o CSS do Payload fica numa camada, o nosso ganha sem `!important` | comentário no `custom.scss` |
+| `useNav()` do `@payloadcms/ui`: abrir o menu do Payload pelo nosso botão | `MobileBar.tsx` |
