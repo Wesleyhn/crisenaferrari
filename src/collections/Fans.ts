@@ -14,7 +14,7 @@ export const Fans: CollectionConfig = {
   admin: {
     group: 'Comunidade',
     useAsTitle: 'displayName',
-    defaultColumns: ['displayName', 'favoriteDriver', 'blocked', 'createdAt'],
+    defaultColumns: ['displayName', 'favoriteDriver', 'newsletter', 'blocked', 'createdAt'],
     description: 'Contas criadas no site. Para apagar a conta de alguém (pedido LGPD), use a página /conta do próprio torcedor ou peça ao admin.',
   },
   access: {
@@ -55,6 +55,19 @@ export const Fans: CollectionConfig = {
         position: 'sidebar',
         description: 'Torcedor bloqueado não consegue editar o perfil (e, na Fase 5, não comenta nem participa do bolão).',
       },
+    },
+    {
+      name: 'newsletter',
+      label: 'Recebe a newsletter',
+      type: 'checkbox',
+      defaultValue: false, // LGPD: só recebe quem ativar (opt-in), nunca marcado de fábrica
+      admin: { position: 'sidebar', readOnly: true, description: 'Só o próprio torcedor liga ou desliga, em /conta.' },
+    },
+    {
+      name: 'newsletterConsentAt',
+      label: 'Ativou a newsletter em',
+      type: 'date',
+      admin: { readOnly: true, position: 'sidebar', date: { pickerAppearance: 'dayAndTime' } },
     },
     {
       name: 'termsAcceptedAt',

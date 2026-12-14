@@ -29,7 +29,7 @@ export default function MyDriverCard() {
   // Logado, mas sem piloto escolhido: convite para completar o perfil.
   if (!me.driver) {
     return (
-      <section className="fade-in container m-auto mt-8 px-4">
+      <section className="fade-in container m-auto mb-12 px-4">
         <Link
           href="/conta"
           className="flex items-center justify-between gap-4 rounded-2xl border border-b4 bg-b2 p-6 font-sans transition-colors hover:border-c5"
@@ -56,7 +56,7 @@ export default function MyDriverCard() {
   ]
 
   return (
-    <section className="fade-in container m-auto mt-8 px-4" aria-labelledby="seu-piloto">
+    <section className="fade-in container m-auto mb-12 px-4" aria-labelledby="seu-piloto">
       <div
         className="relative overflow-hidden rounded-2xl border border-b4 bg-b2"
         style={{ borderTopColor: d.color, borderTopWidth: 4 }}

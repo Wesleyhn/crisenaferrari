@@ -69,7 +69,6 @@ export interface Config {
   collections: {
     posts: Post;
     media: Media;
-    users: User;
     fans: Fan;
     races: Race;
     results: Result;
@@ -77,6 +76,7 @@ export interface Config {
     teams: Team;
     'driver-standings': DriverStanding;
     'team-standings': TeamStanding;
+    users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -86,7 +86,6 @@ export interface Config {
   collectionsSelect: {
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
-    users: UsersSelect<false> | UsersSelect<true>;
     fans: FansSelect<false> | FansSelect<true>;
     races: RacesSelect<false> | RacesSelect<true>;
     results: ResultsSelect<false> | ResultsSelect<true>;
@@ -94,6 +93,7 @@ export interface Config {
     teams: TeamsSelect<false> | TeamsSelect<true>;
     'driver-standings': DriverStandingsSelect<false> | DriverStandingsSelect<true>;
     'team-standings': TeamStandingsSelect<false> | TeamStandingsSelect<true>;
+    users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -178,6 +178,11 @@ export interface Post {
    * Opcional. O post aparece na página de cada GP marcado.
    */
   races?: (number | Race)[] | null;
+  /**
+   * Desmarque para notas rápidas ou correções que não merecem e-mail.
+   */
+  sendNewsletter?: boolean | null;
+  newsletterSentAt?: string | null;
   /**
    * Preenchida sozinha ao publicar, se ficar vazia.
    */
@@ -365,6 +370,11 @@ export interface Fan {
    * Torcedor bloqueado não consegue editar o perfil (e, na Fase 5, não comenta nem participa do bolão).
    */
   blocked?: boolean | null;
+  /**
+   * Só o próprio torcedor liga ou desliga, em /conta.
+   */
+  newsletter?: boolean | null;
+  newsletterConsentAt?: string | null;
   termsAcceptedAt?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -476,10 +486,6 @@ export interface PayloadLockedDocument {
         value: number | Media;
       } | null)
     | ({
-        relationTo: 'users';
-        value: number | User;
-      } | null)
-    | ({
         relationTo: 'fans';
         value: number | Fan;
       } | null)
@@ -506,6 +512,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'team-standings';
         value: number | TeamStanding;
+      } | null)
+    | ({
+        relationTo: 'users';
+        value: number | User;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -564,6 +574,8 @@ export interface PostsSelect<T extends boolean = true> {
   relatedPosts?: T;
   drivers?: T;
   races?: T;
+  sendNewsletter?: T;
+  newsletterSentAt?: T;
   publishedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -615,31 +627,6 @@ export interface MediaSelect<T extends boolean = true> {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "users_select".
- */
-export interface UsersSelect<T extends boolean = true> {
-  name?: T;
-  role?: T;
-  updatedAt?: T;
-  createdAt?: T;
-  email?: T;
-  resetPasswordToken?: T;
-  resetPasswordExpiration?: T;
-  salt?: T;
-  hash?: T;
-  resetPasswordRequestedAt?: T;
-  loginAttempts?: T;
-  lockUntil?: T;
-  sessions?:
-    | T
-    | {
-        id?: T;
-        createdAt?: T;
-        expiresAt?: T;
-      };
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "fans_select".
  */
 export interface FansSelect<T extends boolean = true> {
@@ -647,6 +634,8 @@ export interface FansSelect<T extends boolean = true> {
   displayName?: T;
   favoriteDriver?: T;
   blocked?: T;
+  newsletter?: T;
+  newsletterConsentAt?: T;
   termsAcceptedAt?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -766,6 +755,31 @@ export interface TeamStandingsSelect<T extends boolean = true> {
   team?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "users_select".
+ */
+export interface UsersSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  email?: T;
+  resetPasswordToken?: T;
+  resetPasswordExpiration?: T;
+  salt?: T;
+  hash?: T;
+  resetPasswordRequestedAt?: T;
+  loginAttempts?: T;
+  lockUntil?: T;
+  sessions?:
+    | T
+    | {
+        id?: T;
+        createdAt?: T;
+        expiresAt?: T;
+      };
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

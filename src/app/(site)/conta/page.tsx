@@ -40,7 +40,12 @@ export default async function AccountPage() {
 
         <section className="fade-in stagger-3 rounded-2xl border border-b4 bg-b1 p-6">
           <h2 className="mb-5 font-display text-2xl font-bold text-c1 uppercase">Perfil</h2>
-          <ProfileForm displayName={fan.displayName} favoriteDriver={favorite?.id ?? null} drivers={drivers} />
+          <ProfileForm
+            displayName={fan.displayName}
+            favoriteDriver={favorite?.id ?? null}
+            newsletter={Boolean(fan.newsletter)}
+            drivers={drivers}
+          />
         </section>
 
         <form action={signOut} className="mt-6">

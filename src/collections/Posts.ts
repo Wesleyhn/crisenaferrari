@@ -2,6 +2,7 @@ import { revalidatePath } from 'next/cache'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionConfig } from 'payload'
 import { slugField } from 'payload'
 import { loggedIn, publishedOrLoggedIn } from '../access'
+import { sendPostNewsletter } from '../lib/newsletter/send'
 import { slugifyPtBr } from '../lib/slugify'
 import type { Post } from '../payload-types'
 
@@ -28,6 +29,33 @@ const revalidateAfterChange: CollectionAfterChangeHook<Post> = ({ doc, context }
   return doc
 }
 
+// Newsletter: manda o post por e-mail na PRIMEIRA publicação.
+// Condições, todas obrigatórias:
+//  - o post acabou de passar de rascunho para publicado (salvar um post já publicado não conta);
+//  - "Enviar por e-mail ao publicar" está marcado;
+//  - ainda não foi enviado (newsletterSentAt vazio), então despublicar e publicar de novo não reenvia.
+// Se o e-mail falhar, o post continua publicado: o erro só vai para o log.
+const sendNewsletterAfterChange: CollectionAfterChangeHook<Post> = async ({ doc, previousDoc, req, context }) => {
+  const justPublished = doc._status === 'published' && previousDoc?._status !== 'published'
+  if (context.skipNewsletter || !justPublished || !doc.sendNewsletter || doc.newsletterSentAt) return doc
+
+  try {
+    const count = await sendPostNewsletter(req.payload, doc)
+    // Registra o envio. skipNewsletter evita que este update dispare o hook de novo.
+    await req.payload.update({
+      collection: 'posts',
+      id: doc.id,
+      data: { newsletterSentAt: new Date().toISOString() },
+      context: { skipNewsletter: true, disableRevalidate: true },
+      req,
+    })
+    req.payload.logger.info(`Newsletter: "${doc.title}" enviado para ${count} torcedor(es)`)
+  } catch (err) {
+    req.payload.logger.error({ err }, `Newsletter: falha ao enviar "${doc.title}"`)
+  }
+  return doc
+}
+
 const revalidateAfterDelete: CollectionAfterDeleteHook<Post> = ({ doc }) => {
   revalidate()
   return doc
@@ -37,6 +65,7 @@ export const Posts: CollectionConfig<'posts'> = {
   slug: 'posts',
   labels: { singular: 'Post', plural: 'Posts' },
   admin: {
+    group: 'Blog',
     useAsTitle: 'title',
     defaultColumns: ['title', 'author', '_status', 'publishedAt'],
     // Botão "Ver no site" dentro do painel.
@@ -139,6 +168,30 @@ export const Posts: CollectionConfig<'posts'> = {
         sortOptions: '-raceStart',
       },
     },
+    // Newsletter: na PRIMEIRA vez que o post é publicado, vai por e-mail para quem
+    // ativou a newsletter. O envio fica registrado e nunca se repete (nem ao editar).
+    {
+      name: 'sendNewsletter',
+      label: 'Enviar por e-mail ao publicar',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Desmarque para notas rápidas ou correções que não merecem e-mail.',
+        condition: (data) => !data?.newsletterSentAt,
+      },
+    },
+    {
+      name: 'newsletterSentAt',
+      label: 'Enviado por e-mail em',
+      type: 'date',
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        date: { pickerAppearance: 'dayAndTime', displayFormat: 'dd/MM/yyyy HH:mm' },
+        condition: (data) => Boolean(data?.newsletterSentAt),
+      },
+    },
     {
       name: 'publishedAt',
       label: 'Data de publicação',
@@ -159,7 +212,7 @@ export const Posts: CollectionConfig<'posts'> = {
     },
   ],
   hooks: {
-    afterChange: [revalidateAfterChange],
+    afterChange: [revalidateAfterChange, sendNewsletterAfterChange],
     afterDelete: [revalidateAfterDelete],
   },
 }

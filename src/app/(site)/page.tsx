@@ -35,8 +35,6 @@ export default async function Home() {
   return (
     <main className="bg-b1">
       <Header />
-      {/* Só aparece para torcedores logados; a página continua estática para todos. */}
-      <MyDriverCard />
       <section className="container m-auto my-12 flex justify-around gap-4 px-4 py-6 max-md:flex-col max-md:py-4">
         <div className="flex flex-col gap-4 max-md:flex-col-reverse">
           <div className="text-balance">
@@ -58,6 +56,9 @@ export default async function Home() {
           <LinkCards />
         </div>
       </section>
+      {/* Só aparece para torcedores logados; a página continua estática para todos.
+          Fica depois do destaque: os dados chegam pelo /api/me enquanto a pessoa lê o topo. */}
+      <MyDriverCard />
       <PostsSection
         eyebrow="Direto do box"
         title="Últimos do blog"

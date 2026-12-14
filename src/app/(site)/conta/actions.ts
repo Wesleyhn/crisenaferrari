@@ -36,7 +36,16 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     favoriteDriver = id
   }
 
-  await (await payload()).update({ collection: 'fans', id: fan.id, data: { displayName, favoriteDriver } })
+  // Newsletter: checkbox marcado chega como "on"; desmarcado nem chega no formulário.
+  // Guardamos QUANDO a pessoa ativou (prova do consentimento, pedida pela LGPD).
+  const newsletter = formData.get('newsletter') === 'on'
+  const newsletterConsentAt = newsletter ? (fan.newsletter ? fan.newsletterConsentAt : new Date().toISOString()) : null
+
+  await (await payload()).update({
+    collection: 'fans',
+    id: fan.id,
+    data: { displayName, favoriteDriver, newsletter, newsletterConsentAt },
+  })
   // Perfil salvo: volta para a home, que mostra o cartão do piloto escolhido.
   // (redirect lança um "erro" especial que o Next transforma em navegação; nada roda depois dele.)
   redirect('/')

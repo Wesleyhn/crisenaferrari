@@ -1,3 +1,4 @@
+import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
 import { fontVariables } from '../fonts'
 import './globals.css'
@@ -49,7 +50,14 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={fontVariables}>
-      <body>{children}</body>
+      <body>
+        {children}
+        {/* Contagem de visitas da Vercel: sem cookies e sem identificar ninguém
+            (cada visitante vira um código que muda todo dia). Só funciona no site
+            publicado; no seu computador não conta nada. Os números ficam na aba
+            Analytics do projeto na Vercel. O painel (/admin) fica de fora. */}
+        <Analytics />
+      </body>
     </html>
   )
 }

@@ -4,6 +4,7 @@ import * as migration_20261213_211748_posts_relacionados from './20261213_211748
 import * as migration_20261213_212622_dados_f1 from './20261213_212622_dados_f1';
 import * as migration_20261213_220036_posts_pilotos_gps from './20261213_220036_posts_pilotos_gps';
 import * as migration_20261213_224031_torcedores from './20261213_224031_torcedores';
+import * as migration_20261214_001143_newsletter from './20261214_001143_newsletter';
 
 export const migrations = [
   {
@@ -34,6 +35,11 @@ export const migrations = [
   {
     up: migration_20261213_224031_torcedores.up,
     down: migration_20261213_224031_torcedores.down,
-    name: '20261213_224031_torcedores'
+    name: '20261213_224031_torcedores',
+  },
+  {
+    up: migration_20261214_001143_newsletter.up,
+    down: migration_20261214_001143_newsletter.down,
+    name: '20261214_001143_newsletter'
   },
 ];

@@ -14,7 +14,8 @@
     "migrate:create": "cross-env NODE_OPTIONS=--no-deprecation payload migrate:create",
     "migrate": "cross-env NODE_OPTIONS=--no-deprecation payload migrate",
     "ci": "npm run migrate && npm run build",
-    "f1:sync": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/sync-f1.ts"
+    "f1:sync": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/sync-f1.ts",
+    "newsletter:teste": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/newsletter-teste.ts"
   },
   "dependencies": {
     "@payloadcms/db-postgres": "^3.96.0",
@@ -25,6 +26,7 @@
     "@payloadcms/ui": "^3.96.0",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
+    "@vercel/analytics": "^2.0.1",
     "cross-env": "^10.1.0",
     "graphql": "^16.15.0",
     "next": "^16.5.1",

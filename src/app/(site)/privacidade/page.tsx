@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 // Atualize a data sempre que mudar o texto (a LGPD pede transparência sobre mudanças).
-const UPDATED_AT = '13 de dezembro de 2026'
+const UPDATED_AT = '14 de dezembro de 2026'
 // Canal para pedidos sobre dados pessoais (LGPD, art. 18).
 const CONTACT = { label: 'mensagem direta no Instagram @criseferrari', href: 'https://www.instagram.com/criseferrari/' }
 
@@ -41,6 +41,9 @@ const sections: { title: string; body: React.ReactNode }[] = [
           <li>
             <strong>Data em que aceitou esta política.</strong>
           </li>
+          <li>
+            <strong>Se quer receber a newsletter</strong> (desligada até você ativar) e quando ativou.
+          </li>
         </ul>
         <p>
           Se entrar com o Google, ele nos informa seu nome e e-mail. Usamos o primeiro nome só como sugestão de nome de
@@ -53,8 +56,9 @@ const sections: { title: string; body: React.ReactNode }[] = [
     title: 'Para que usamos',
     body: (
       <p>
-        Só para manter sua conta funcionando e mostrar seu perfil nas áreas da comunidade (como bolão e comentários,
-        quando existirem). Não vendemos dados, não mandamos propaganda e não usamos seus dados para anúncios. A base
+        Para manter sua conta funcionando, mostrar seu perfil nas áreas da comunidade (como bolão e comentários,
+        quando existirem) e, só se você ativar, mandar a newsletter com os posts novos. Todo e-mail da newsletter tem um
+        link para sair com um clique. Não vendemos dados, não mandamos propaganda e não usamos seus dados para anúncios. A base
         legal é o seu consentimento (LGPD, art. 7º, I), que você pode retirar a qualquer momento apagando a conta.
       </p>
     ),
@@ -64,7 +68,8 @@ const sections: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         Usamos apenas os cookies necessários para manter você logado. Não usamos cookies de análise, rastreamento ou
-        publicidade.
+        publicidade. Para saber quais páginas são mais lidas, contamos visitas com a Vercel Web Analytics, que não usa
+        cookies nem identifica quem visita: os números são sempre agregados (ex.: “300 visitas no post X”).
       </p>
     ),
   },

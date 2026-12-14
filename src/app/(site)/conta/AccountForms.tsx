@@ -13,10 +13,12 @@ const inputClass =
 export function ProfileForm({
   displayName,
   favoriteDriver,
+  newsletter,
   drivers,
 }: {
   displayName: string
   favoriteDriver: number | null
+  newsletter: boolean
   drivers: DriverOption[]
 }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfile, {})
@@ -51,6 +53,14 @@ export function ProfileForm({
           ))}
         </select>
       </div>
+
+      <label className="flex items-start gap-3 rounded-xl border border-b4 bg-b2 p-4 text-sm text-c5">
+        <input type="checkbox" name="newsletter" defaultChecked={newsletter} className="mt-0.5 size-4 accent-P4" />
+        <span>
+          <strong className="text-c1">Receber os posts novos por e-mail.</strong> Só quando sair texto novo no blog, sem
+          propaganda. Dá para sair a qualquer momento, aqui ou pelo link no próprio e-mail.
+        </span>
+      </label>
 
       <button
         type="submit"
