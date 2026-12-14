@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useSignedIn } from '@/lib/use-signed-in'
+import { useStaff } from '@/lib/use-staff'
 
 const nav = [
   { href: '/calendario', label: 'Calendário' },
@@ -15,6 +16,15 @@ const nav = [
 ]
 
 const iconClass = 'size-5'
+// Ícone de "painel" (grade), para o atalho dos ADMs.
+const PanelIcon = ({ className = 'size-4' }: { className?: string }) => (
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+    <rect x="3" y="3" width="7" height="9" rx="1" />
+    <rect x="14" y="3" width="7" height="5" rx="1" />
+    <rect x="14" y="12" width="7" height="9" rx="1" />
+    <rect x="3" y="16" width="7" height="5" rx="1" />
+  </svg>
+)
 const MenuIcon = () => (
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className={iconClass} aria-hidden="true">
     <path d="M4 7h16M4 12h16M4 17h16" />
@@ -33,6 +43,7 @@ export default function SiteNav() {
   const pathname = usePathname()
   const openButton = useRef<HTMLButtonElement>(null)
   const signedIn = useSignedIn()
+  const staff = useStaff()
   const account = signedIn ? { href: '/conta', label: 'Minha conta' } : { href: '/entrar', label: 'Entrar' }
 
   // A página atual (ou uma "filha" dela: /pilotos/leclerc conta como Pilotos).
@@ -78,6 +89,15 @@ export default function SiteNav() {
             </Link>
           </li>
         ))}
+        {staff && (
+          <li>
+            {/* O painel tem outro layout raiz: o Next carrega a página inteira, então não pré-carrega. */}
+            <Link href="/admin" prefetch={false} className="flex items-center gap-1.5 whitespace-nowrap text-P4 transition-colors hover:text-c1">
+              <PanelIcon />
+              Painel
+            </Link>
+          </li>
+        )}
         <li>
           <Link
             href={account.href}
@@ -143,7 +163,20 @@ export default function SiteNav() {
                   </Link>
                 </li>
               ))}
-              <li className="mt-6">
+              {staff && (
+                <li className="mt-6">
+                  <Link
+                    href="/admin"
+                    prefetch={false}
+                    onClick={(e) => e.stopPropagation()}
+                    className="flex items-center gap-2 px-6 py-3 font-sans text-lg text-P4 transition-colors hover:text-c1"
+                  >
+                    <PanelIcon className="size-5" />
+                    Painel administrativo
+                  </Link>
+                </li>
+              )}
+              <li className={staff ? '' : 'mt-6'}>
                 <Link
                   href={account.href}
                   onClick={(e) => {

@@ -1,11 +1,14 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, isAdminField, isAdminOrSelf, loggedIn } from '../access'
+import { supabaseStrategy } from '../lib/supabase/payload-strategy'
 
-// ADMs que entram no painel (/admin). O login (e-mail e senha) vem do `auth: true`.
+// ADMs que entram no painel (/admin). Dois jeitos de entrar:
+// 1) logado no site com o mesmo e-mail (estratégia "supabase", ver src/lib/supabase/payload-strategy.ts);
+// 2) e-mail e senha do próprio painel (login padrão do Payload), como reserva.
 export const Users: CollectionConfig = {
   slug: 'users',
   labels: { singular: 'Usuário', plural: 'Usuários' },
-  auth: true,
+  auth: { strategies: [supabaseStrategy] },
   admin: {
     group: 'Equipe do site',
     useAsTitle: 'name',

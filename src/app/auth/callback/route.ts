@@ -8,10 +8,13 @@ import { createClient } from '@/lib/supabase/server'
 // 1) ?code=...       Volta do Google (ou do link mágico no e-mail padrão do Supabase).
 //                    Fluxo PKCE: o código só vale no mesmo navegador que pediu o login,
 //                    então quem interceptar o código no caminho não consegue usá-lo.
-// 2) ?token_hash=... Link mágico do nosso e-mail (modelo em docs/FASE-4.md).
-//                    Funciona mesmo se o e-mail for aberto em outro navegador ou no celular.
+// 2) ?token_hash=... Links dos nossos e-mails: confirmar cadastro e criar senha nova
+//                    (modelos em docs/FASE-4.md e docs/FASE-7.md). Funcionam mesmo se o
+//                    e-mail for aberto em outro navegador ou no celular.
+// 3) sem código      Login com senha: a sessão já foi gravada nos cookies pelo navegador.
+//                    Aqui só criamos o perfil (primeiro login) e escolhemos o destino.
 //
-// Os dois códigos são de uso único e vencem em 1 hora.
+// Os códigos dos itens 1 e 2 são de uso único e vencem em 1 hora.
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url)
   const code = searchParams.get('code')
@@ -24,7 +27,7 @@ export async function GET(request: NextRequest) {
     ? await supabase.auth.exchangeCodeForSession(code)
     : tokenHash && type
       ? await supabase.auth.verifyOtp({ type, token_hash: tokenHash })
-      : { data: { user: null }, error: true }
+      : await supabase.auth.getUser() // confere a sessão no Supabase (não só lê o cookie)
 
   if (error || !data.user) return NextResponse.redirect(new URL('/entrar?erro=link', request.url))
 

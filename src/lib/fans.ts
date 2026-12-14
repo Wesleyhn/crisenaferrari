@@ -72,3 +72,16 @@ export function safeNext(next: string | null | undefined, fallback = '/conta') {
   if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return fallback
   return next
 }
+
+// O torcedor logado também é da equipe do site (está em Usuários do painel, com o mesmo e-mail)?
+// Serve só para mostrar o atalho do painel: para entrar no /admin, o Payload pede o login dele.
+// O e-mail vem do token conferido do Supabase (Google ou link mágico), então já foi verificado.
+export const isStaff = cache(async (user: AuthUser): Promise<boolean> => {
+  if (!user.email) return false
+  const { totalDocs } = await (await payload()).count({
+    collection: 'users',
+    where: { email: { equals: user.email.toLowerCase() } },
+    overrideAccess: true, // a consulta é do servidor, não de quem está navegando
+  })
+  return totalDocs > 0
+})

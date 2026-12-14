@@ -1,9 +1,10 @@
 import type { Metadata } from 'next'
+import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
-import { ensureFan, getAuthUser } from '@/lib/fans'
+import { ensureFan, getAuthUser, isStaff } from '@/lib/fans'
 import { asDriver, getCurrentSeason, getDriverStandings } from '@/lib/f1/queries'
 import { DeleteAccountForm, ProfileForm } from './AccountForms'
 import { signOut } from './actions'
@@ -18,7 +19,7 @@ export default async function AccountPage() {
   const user = await getAuthUser()
   if (!user) redirect('/entrar?next=/conta')
 
-  const fan = await ensureFan(user)
+  const [fan, staff] = await Promise.all([ensureFan(user), isStaff(user)])
   const season = await getCurrentSeason()
   const standings = season ? await getDriverStandings(season) : []
   const drivers = standings.map((s) => ({ id: s.driver.id, label: `${s.driver.firstName} ${s.driver.lastName}` }))
@@ -38,6 +39,21 @@ export default async function AccountPage() {
           </p>
         )}
 
+        {staff && (
+          <Link
+            href="/admin"
+            prefetch={false}
+            className="fade-in stagger-3 group mb-6 flex items-center justify-between gap-4 rounded-2xl bg-P1 p-6 transition-colors hover:bg-P2"
+          >
+            <span>
+              <span className="block font-sans text-xs tracking-widest text-c1/80 uppercase">Você é da equipe do site</span>
+              <span className="mt-1 block font-display text-2xl font-bold text-c1 uppercase">Abrir o painel administrativo</span>
+              <span className="mt-1 block font-sans text-sm text-c1/80">Posts, torcedores e dados da F1 e do WEC.</span>
+            </span>
+            <span aria-hidden="true" className="font-sans text-2xl text-c1 transition-transform group-hover:translate-x-1">→</span>
+          </Link>
+        )}
+
         <section className="fade-in stagger-3 rounded-2xl border border-b4 bg-b1 p-6">
           <h2 className="mb-5 font-display text-2xl font-bold text-c1 uppercase">Perfil</h2>
           <ProfileForm
@@ -47,6 +63,17 @@ export default async function AccountPage() {
             drivers={drivers}
           />
         </section>
+
+        <Link
+          href="/conta/senha"
+          className="mt-6 flex items-center justify-between rounded-2xl border border-b4 bg-b1 px-6 py-4 font-sans text-sm text-c1 transition-colors hover:border-c5"
+        >
+          <span>
+            <span className="block font-medium">Senha</span>
+            <span className="block text-c5">Crie ou troque a senha para entrar sem esperar e-mail.</span>
+          </span>
+          <span aria-hidden="true">→</span>
+        </Link>
 
         <form action={signOut} className="mt-6">
           <button type="submit" className="font-sans text-sm text-c5 underline transition-colors hover:text-c1">
