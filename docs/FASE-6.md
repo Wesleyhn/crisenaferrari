@@ -3,13 +3,22 @@
 Objetivo: o site falar da Ferrari na F1 **e** no WEC (499P / 499 P2 na Hypercar),
 sem mexer no que já funciona da F1.
 
-## Por que o WEC é cadastrado à mão
+## De onde vêm os dados
 
-A F1 tem APIs abertas (Jolpica, OpenF1) e um robô que sincroniza tudo sozinho.
-O WEC não tem: a cronometragem é da Al Kamel Systems, o ao vivo fica na assinatura
-FIAWEC+ e os resultados oficiais saem em PDF. Como são só ~8 corridas por ano e
-3 carros da Ferrari, o caminho mais confiável é o ADM cadastrar no painel.
-Um robô que lê os PDFs pode vir depois, se valer a pena (PDF muda de formato e quebra fácil).
+A F1 tem APIs abertas (Jolpica, OpenF1). O WEC não tinha: a cronometragem é da Al Kamel
+Systems e os resultados oficiais saem em PDF/CSV. A **[OpenWEC](https://www.openwec.com)**,
+um projeto independente, organiza esses arquivos numa API gratuita
+([documentação](https://api.openwec.com/docs)). Ela tem tudo desde 2012, mas uma etapa só
+aparece **depois** que acontece. Por isso a divisão de trabalho é:
+
+| O quê | Quem faz |
+| --- | --- |
+| Calendário (etapas e horários) e carros da Ferrari | ADMs, no painel, uma vez por temporada |
+| Resultado de cada corrida | **Robô do WEC**, todo dia às 7h (Brasília), com dados da OpenWEC |
+
+Termos: a OpenWEC usa os dados da Al Kamel como uso justo, não comercial e educacional.
+O site é de torcedores e não comercial; o crédito "OpenWEC / Al Kamel Systems" aparece
+nas páginas. Se um dia o site tiver anúncios ou vendas, rever isso.
 
 ## O que foi feito
 
@@ -24,6 +33,9 @@ Um robô que lê os PDFs pode vir depois, se valer a pena (PDF muda de formato e
 | Leituras do banco | `src/lib/wec/queries.ts` |
 | Item "WEC" no menu | `src/components/SiteNav.tsx` |
 | Migração (tabelas novas com RLS, posts antigos viram F1) | `src/migrations/*_wec.ts` |
+| Robô do WEC (cliente da API + regras) | `src/lib/wec/openwec.ts`, `src/lib/wec/sync.ts` |
+| Agendamento diário (Cron da Vercel) | `vercel.json`, `src/app/api/cron/sync-wec/route.ts` |
+| Robô pelo terminal | `npm run wec:sync` (ver `src/scripts/sync-wec.ts`) |
 
 As URLs da F1 (`/calendario`, `/gp/...`, `/pilotos/...`) continuam iguais: nada quebra
 para quem já tinha link salvo nem para o Google.
@@ -37,10 +49,22 @@ para quem já tinha link salvo nem para o Google.
    duração, circuito, cidade, país e horário da largada. Sessões extras (Hyperpole etc.) são opcionais.
    O endereço (`/wec/6-horas-de-spa-2027`) é gerado sozinho.
 
-**Depois de cada corrida** (~2 minutos): abra a etapa → aba **Resultado** → uma linha para
-cada carro do pódio da Hypercar (e da LMGT3, se quiser) e uma para cada Ferrari.
-Para Ferrari, escolha o carro em "Carro da Ferrari"; para os outros, escreva em
-"Outro carro" (ex.: `#7 Toyota`). Posição vazia = abandonou.
+**Depois de cada corrida**: nada. O robô roda todo dia e, quando a OpenWEC publica o
+resultado (normalmente no dia seguinte), preenche a aba **Resultado**: pódio da Hypercar e
+da LMGT3 e todas as Ferraris, com a posição dentro da classe. Por 5 dias ele confere de
+novo, porque punições mudam a ordem. A Ferrari cadastrada em **Carros** (mesmo número) fica
+ligada ao cadastro e mostra a tripulação; as outras aparecem como texto.
+
+**Corrigir à mão**: edite a aba Resultado e salve. A etapa passa a "Manual (painel)" na
+barra lateral e o robô não mexe mais nela. Para devolver ao robô, apague as linhas e salve.
+
+Comandos úteis:
+
+```bash
+npm run wec:sync -- ver 2026 3      # o que o robô montaria para a etapa 3 de 2026 (só lê)
+npm run wec:sync -- 2027 teste      # o que gravaria nas etapas de 2027, sem gravar
+npm run wec:sync                    # roda de verdade (igual ao cron)
+```
 
 As páginas se atualizam sozinhas ao salvar (hooks `revalidatePath`).
 
@@ -56,6 +80,12 @@ As páginas se atualizam sozinhas ao salvar (hooks `revalidatePath`).
 | Reaproveitar componentes entre seções | `Countdown`, `PageIntro`, `PostsSection` no `/wec` |
 | Filtro no navegador sem perder a página estática | `CategoryFilter.tsx` (recebe os cards prontos do servidor) |
 | `generateStaticParams` + `revalidate` | `wec/[slug]/page.tsx` |
+| ETL: buscar → transformar → gravar | `fetchRaceResults` → `buildResultRows` → `payload.update` em `sync.ts` |
+| Função pura (fácil de testar) | `buildResultRows`: entra o JSON da API, saem as linhas, sem banco |
+| `context` do Payload: avisar o hook quem está gravando | `ROBOT_CONTEXT` em `sync.ts` e o `beforeChange` de `WecEvents.ts` |
+| Idempotência (rodar duas vezes não muda nada) | `normalizeRows` / `sameRows` em `sync.ts` |
+| Tratar API instável (timeout, novas tentativas, 404 esperado) | `get()` em `openwec.ts` |
+| Código compartilhado entre rotas | `src/lib/cron-auth.ts` (F1 e WEC usam a mesma checagem) |
 
 ## Próximos passos possíveis
 

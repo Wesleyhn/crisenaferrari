@@ -455,6 +455,10 @@ export interface WecEvent {
    * Gerado do nome e da temporada.
    */
   slug?: string | null;
+  /**
+   * Para devolver ao robô: apague as linhas da aba Resultado e salve.
+   */
+  resultsSource?: ('openwec' | 'manual') | null;
   title?: string | null;
   updatedAt: string;
   createdAt: string;
@@ -941,6 +945,7 @@ export interface WecEventsSelect<T extends boolean = true> {
         id?: T;
       };
   slug?: T;
+  resultsSource?: T;
   title?: T;
   updatedAt?: T;
   createdAt?: T;

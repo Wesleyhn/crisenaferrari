@@ -97,6 +97,15 @@ export default async function WecEventPage({ params }: Props) {
                 {classes.map((group) => (
                   <WecResults key={group.carClass} label={group.label} rows={group.rows} />
                 ))}
+                {event.resultsSource === 'openwec' && (
+                  <p className="font-sans text-xs text-c5">
+                    Resultado:{' '}
+                    <a href="https://www.openwec.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-c1">
+                      OpenWEC
+                    </a>{' '}
+                    / Al Kamel Systems.
+                  </p>
+                )}
               </div>
             ) : (
               <p className="rounded-xl border border-b3 bg-b2 p-6 font-sans text-c5">O resultado aparece aqui depois da bandeirada.</p>

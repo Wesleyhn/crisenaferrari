@@ -135,6 +135,15 @@ export default async function Wec() {
               })}
             </ol>
           )}
+          {events.some((event) => event.resultsSource === 'openwec') && (
+            <p className="mt-3 font-sans text-xs text-c5">
+              Resultados:{' '}
+              <a href="https://www.openwec.com" target="_blank" rel="noopener noreferrer" className="underline hover:text-c1">
+                OpenWEC
+              </a>{' '}
+              / Al Kamel Systems.
+            </p>
+          )}
         </section>
 
         <PostsSection eyebrow="No blog" title="Posts sobre o WEC" posts={posts} className="mt-16 border-t border-b3 pt-12" />

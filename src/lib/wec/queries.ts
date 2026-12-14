@@ -68,6 +68,10 @@ export const entrantName = (row: ResultRow) => {
   return car ? `#${car.number} ${car.team}` : (row.entrant ?? '—')
 }
 
+// Linha da Ferrari: carro cadastrado no painel ou, se o robô não achou o cadastro,
+// o nome da equipe (as equipes da Ferrari no WEC correm como "AF Corse").
+export const isFerrariRow = (row: ResultRow) => Boolean(asCar(row.car)) || /ferrari|af corse/i.test(row.entrant ?? '')
+
 const byPosition = (a: ResultRow, b: ResultRow) => (a.position ?? 999) - (b.position ?? 999)
 
 // Resultado separado por classe, Hypercar primeiro, cada uma em ordem de posição.
@@ -82,6 +86,6 @@ export function resultsByClass(event: WecEvent) {
 export function eventSummary(event: WecEvent) {
   const hyper = (event.results ?? []).filter((r) => r.carClass === 'hypercar').sort(byPosition)
   const winner = hyper.find((r) => r.position === 1) ?? null
-  const bestFerrari = hyper.find((r) => asCar(r.car)) ?? null
+  const bestFerrari = hyper.find(isFerrariRow) ?? null
   return { winner, bestFerrari, done: hyper.length > 0 }
 }

@@ -1,4 +1,4 @@
-import { type ResultRow, asCar, entrantName } from '@/lib/wec/queries'
+import { type ResultRow, asCar, entrantName, isFerrariRow } from '@/lib/wec/queries'
 
 type Props = { label: string; rows: ResultRow[] }
 
@@ -17,11 +17,12 @@ export default function WecResults({ label, rows }: Props) {
         <tbody>
           {rows.map((row, i) => {
             const car = asCar(row.car)
+            const ferrari = isFerrariRow(row)
             return (
-              <tr key={row.id ?? i} className={`border-t border-b3 ${car ? 'bg-P1/10' : 'bg-b2'}`}>
+              <tr key={row.id ?? i} className={`border-t border-b3 ${ferrari ? 'bg-P1/10' : 'bg-b2'}`}>
                 <td className="w-14 px-4 py-3 text-center font-mono text-c1">{row.position ? `P${row.position}` : 'Ab.'}</td>
                 <td className="py-3 pr-4">
-                  <span className={`block ${car ? 'font-medium text-c1' : 'text-c1'}`}>
+                  <span className={`block ${ferrari ? 'font-medium text-c1' : 'text-c1'}`}>
                     {entrantName(row)}
                     {car && <span className="ml-2 text-c5">{car.model}</span>}
                   </span>

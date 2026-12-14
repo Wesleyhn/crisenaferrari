@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { countryOptions } from '../../lib/f1/format'
 import { slugifyPtBr } from '../../lib/slugify'
+import { ROBOT_CONTEXT, normalizeRows } from '../../lib/wec/sync'
 import { classOptions, wecAccess, wecGroup, wecHooks } from './shared'
 
 // Etapas do WEC: calendário, programação e resultado, tudo numa tela só.
@@ -9,7 +10,20 @@ export const WecEvents: CollectionConfig = {
   slug: 'wec-events',
   labels: { singular: 'Etapa', plural: 'Etapas' },
   access: wecAccess,
-  hooks: wecHooks,
+  hooks: {
+    ...wecHooks,
+    // Quem mexeu no resultado? Se foi uma pessoa no painel, o robô passa a respeitar
+    // (não sobrescreve mais). O robô se identifica pelo "context" da gravação.
+    beforeChange: [
+      ({ data, originalDoc, req }) => {
+        if (req.context[ROBOT_CONTEXT] || !Array.isArray(data.results)) return data
+        const before = normalizeRows(originalDoc?.results ?? [])
+        const after = normalizeRows(data.results)
+        if (before !== after) data.resultsSource = data.results.length > 0 ? 'manual' : null
+        return data
+      },
+    ],
+  },
   admin: {
     group: wecGroup,
     useAsTitle: 'title',
@@ -69,7 +83,9 @@ export const WecEvents: CollectionConfig = {
         },
         {
           label: 'Resultado',
-          description: 'Preencha o pódio de cada classe e a posição de todos os carros da Ferrari.',
+          description:
+            'O robô preenche sozinho com os dados da OpenWEC nos dias seguintes à corrida. ' +
+            'Se você editar à mão, o robô não mexe mais nesta etapa.',
           fields: [
             {
               name: 'results',
@@ -108,6 +124,20 @@ export const WecEvents: CollectionConfig = {
       hooks: {
         beforeChange: [({ siblingData, value }) =>
           siblingData.name && siblingData.season ? slugifyPtBr(`${siblingData.name} ${siblingData.season}`) : value],
+      },
+    },
+    {
+      name: 'resultsSource',
+      label: 'Origem do resultado',
+      type: 'select',
+      options: [
+        { label: 'Robô (OpenWEC)', value: 'openwec' },
+        { label: 'Manual (painel)', value: 'manual' },
+      ],
+      admin: {
+        position: 'sidebar',
+        readOnly: true,
+        description: 'Para devolver ao robô: apague as linhas da aba Resultado e salve.',
       },
     },
     {

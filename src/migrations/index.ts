@@ -6,6 +6,7 @@ import * as migration_20261213_220036_posts_pilotos_gps from './20261213_220036_
 import * as migration_20261213_224031_torcedores from './20261213_224031_torcedores';
 import * as migration_20261214_001143_newsletter from './20261214_001143_newsletter';
 import * as migration_20261214_030706_wec from './20261214_030706_wec';
+import * as migration_20261214_103055_wec_robo from './20261214_103055_wec_robo';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261214_030706_wec.up,
     down: migration_20261214_030706_wec.down,
-    name: '20261214_030706_wec'
+    name: '20261214_030706_wec',
+  },
+  {
+    up: migration_20261214_103055_wec_robo.up,
+    down: migration_20261214_103055_wec_robo.down,
+    name: '20261214_103055_wec_robo'
   },
 ];
