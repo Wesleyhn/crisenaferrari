@@ -7,6 +7,12 @@ import ImageCarousel, { type Slide } from '@/components/ImageCarousel'
 import LinkCards from '@/components/LinkCards'
 import NextRaceCard from '@/components/NextRaceCard'
 import PostsSection from '@/components/PostsSection'
+import LastRace from '@/components/home/LastRace'
+import OurDrivers from '@/components/home/OurDrivers'
+import SeasonSnapshot from '@/components/home/SeasonSnapshot'
+import UpcomingRaces from '@/components/home/UpcomingRaces'
+import WecBlock from '@/components/home/WecBlock'
+import { getHomeF1, getHomeWec } from '@/lib/home'
 import { getRecentPosts } from '@/lib/payload'
 
 // Server Component: roda no servidor (aqui, na hora do build), então pode ler arquivos do disco.
@@ -34,7 +40,8 @@ export const revalidate = 3600
 // página estática; o hook de src/collections/Posts.ts a refaz quando um post é publicado.
 export default async function Home() {
   const slides = getSlides()
-  const recentPosts = await getRecentPosts(3)
+  // As três buscas saem juntas (Promise.all), não uma depois da outra.
+  const [recentPosts, f1, wec] = await Promise.all([getRecentPosts(3), getHomeF1(), getHomeWec()])
 
   return (
     <main className="bg-b1">
@@ -65,12 +72,18 @@ export default async function Home() {
       {/* Logado: o card do seu piloto. Visitante: o convite para criar conta.
           A página continua estática para todos; quem decide é o navegador. */}
       <MyDriverCard />
+      {/* Um resumo de cada seção do site, com link para a página completa. */}
+      <LastRace data={f1} />
+      <SeasonSnapshot data={f1} />
+      <OurDrivers data={f1} />
+      <WecBlock data={wec} />
       <PostsSection
         eyebrow="Direto do box"
         title="Últimos do blog"
         posts={recentPosts}
         className="fade-in stagger-6 container m-auto mb-16 px-4"
       />
+      <UpcomingRaces f1={f1} wec={wec} />
       <Footer className="fade-in stagger-7" />
     </main>
   )

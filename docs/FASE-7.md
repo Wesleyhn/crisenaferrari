@@ -111,3 +111,36 @@ acompanhados"), não só o principal.
 | Rádio escondido + cartão visível (`sr-only` e `has-[:checked]`) | `chipClass` em `AccountForms.tsx` |
 | `UNION ALL` para contar de duas origens | consulta de pilotos em `src/lib/admin/stats.ts` |
 | Filtrar destinatários no SQL | `subscribers` em `send.ts` |
+
+## Home como vitrine do site
+
+A home ganhou um resumo de cada página, com link para a versão completa:
+
+| Bloco | O que mostra | Leva para |
+| --- | --- | --- |
+| Convite (visitante) | O que a conta dá, com prévia do card do piloto | `/entrar?modo=criar` |
+| Última corrida | Pódio e como foram as Ferraris | `/gp/[slug]` |
+| Temporada | Ferrari em números + top 5 de pilotos e equipes (Ferrari destacada) | `/classificacao` |
+| Nossos pilotos | Hamilton e Leclerc com posição, pontos, vitórias e pódios | `/pilotos/[slug]` |
+| Ferrari no WEC | Carros #50, #51 e #83, última etapa e próxima | `/wec` |
+| Próximas corridas | F1 e WEC juntas, em ordem de data | `/calendario` |
+
+Sem dados (entre temporadas, WEC ainda não cadastrado), cada bloco mostra um aviso em
+vez de sumir ou quebrar. Tudo vem do nosso banco, que os robôs mantêm atualizado: os
+ADMs não precisam mexer em nada.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/home.ts` | Busca tudo de uma vez (`getHomeF1`, `getHomeWec`) e monta a agenda (`listUpcoming`) |
+| `src/components/home/*` | Um componente por bloco, só exibição |
+| `src/components/SectionHeading.tsx` | Título padrão das seções |
+| `src/lib/use-signed-in.ts` | `useSessionState`: `null` enquanto não sabe se está logado (evita o convite piscar) |
+
+### Conceitos
+
+| Conceito | Onde ver |
+| --- | --- |
+| `Promise.all`: buscas em paralelo | `Home` em `src/app/(site)/page.tsx` |
+| Consulta por campo de relação (`'team.slug'`) | pódios da Ferrari em `getHomeF1` |
+| Componentes puros: nada de `Date.now()` ao desenhar (regra `react-hooks/purity`) | `listUpcoming` recebe `now` como parâmetro |
+| Estado "ainda não sei" (`null`) além de sim/não | `useSessionState` |
