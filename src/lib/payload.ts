@@ -46,10 +46,22 @@ export async function getRecentPosts(limit: number, excludeIds: number[] = []) {
 
 // Posts publicados que marcaram um piloto ou um GP (campos "Pilotos" e "GPs" do painel).
 // `in` num campo hasMany: "algum dos itens marcados é este id".
-export async function getPostsAbout(field: 'drivers' | 'races', id: number, limit = 6) {
+export async function getPostsAbout(field: 'drivers' | 'races' | 'wecEvents', id: number, limit = 6) {
   const { docs } = await (await payload()).find({
     collection: 'posts',
     where: { _status: { equals: 'published' }, [field]: { in: [id] } },
+    sort: '-publishedAt',
+    depth: 1,
+    limit,
+  })
+  return docs
+}
+
+// Posts de uma categoria (F1 ou WEC), dos mais recentes para os mais antigos.
+export async function getPostsByCategory(category: 'f1' | 'wec', limit = 6) {
+  const { docs } = await (await payload()).find({
+    collection: 'posts',
+    where: { _status: { equals: 'published' }, category: { equals: category } },
     sort: '-publishedAt',
     depth: 1,
     limit,

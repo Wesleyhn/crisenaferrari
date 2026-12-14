@@ -19,6 +19,9 @@ const revalidate = () => {
     // Posts também aparecem nas páginas dos pilotos e dos GPs marcados neles.
     revalidatePath('/(site)/pilotos/[slug]', 'page')
     revalidatePath('/(site)/gp/[slug]', 'page')
+    // Posts de WEC aparecem em /wec e nas páginas das etapas.
+    revalidatePath('/wec')
+    revalidatePath('/(site)/wec/[slug]', 'page')
   } catch {
     // Fora do Next (ex.: rodando migrações pelo terminal) não há páginas para refazer.
   }
@@ -141,6 +144,20 @@ export const Posts: CollectionConfig<'posts'> = {
       // Não deixa escolher o próprio post como relacionado.
       filterOptions: ({ id }) => (id ? { id: { not_equals: id } } : true),
     },
+    // Categoria: de qual campeonato o post fala. Filtra o /blog e leva os posts de WEC para /wec.
+    {
+      name: 'category',
+      label: 'Categoria',
+      type: 'select',
+      required: true,
+      defaultValue: 'f1',
+      index: true,
+      options: [
+        { label: 'Fórmula 1', value: 'f1' },
+        { label: 'WEC (Endurance)', value: 'wec' },
+      ],
+      admin: { position: 'sidebar' },
+    },
     // Assuntos do post: ligam o texto às páginas de F1 do site.
     // Um post sobre a corrida de Interlagos marca "GP do Brasil 2026" e os pilotos citados;
     // ele passa a aparecer na página de cada um, e o post ganha links para elas.
@@ -153,6 +170,7 @@ export const Posts: CollectionConfig<'posts'> = {
       admin: {
         position: 'sidebar',
         description: 'Opcional. O post aparece na página de cada piloto marcado.',
+        condition: (data) => data?.category !== 'wec',
         sortOptions: 'lastName',
       },
     },
@@ -166,6 +184,20 @@ export const Posts: CollectionConfig<'posts'> = {
         position: 'sidebar',
         description: 'Opcional. O post aparece na página de cada GP marcado.',
         sortOptions: '-raceStart',
+        condition: (data) => data?.category !== 'wec',
+      },
+    },
+    {
+      name: 'wecEvents',
+      label: 'Etapas do WEC',
+      type: 'relationship',
+      relationTo: 'wec-events',
+      hasMany: true,
+      admin: {
+        position: 'sidebar',
+        description: 'Opcional. O post aparece na página de cada etapa marcada.',
+        sortOptions: '-raceStart',
+        condition: (data) => data?.category === 'wec',
       },
     },
     // Newsletter: na PRIMEIRA vez que o post é publicado, vai por e-mail para quem

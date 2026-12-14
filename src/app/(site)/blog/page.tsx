@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import CategoryFilter from '@/components/CategoryFilter'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PostCard from '@/components/PostCard'
@@ -7,7 +8,7 @@ import { getPublishedPosts } from '@/lib/payload'
 
 export const metadata: Metadata = {
   title: 'Blog',
-  description: 'Textos dos ADMs dos Burrinhos de Maranello sobre a Ferrari e a Fórmula 1.',
+  description: 'Textos dos ADMs dos Burrinhos de Maranello sobre a Ferrari na Fórmula 1 e no Mundial de Endurance (WEC).',
 }
 
 // Server Component que lê o banco no build. Quando um post é publicado no painel,
@@ -35,11 +36,15 @@ export default async function Blog() {
           <p className="fade-in stagger-3 font-sans text-c5">Os primeiros textos estão saindo do forno.</p>
         )}
 
-        <ul className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {posts.map((post, i) => (
-            <PostCard key={post.id} post={post} index={i} />
-          ))}
-        </ul>
+        {posts.length > 0 && (
+          <CategoryFilter
+            items={posts.map((post, i) => ({
+              id: post.id,
+              category: post.category ?? 'f1',
+              node: <PostCard key={post.id} post={post} index={i} />,
+            }))}
+          />
+        )}
       </main>
 
       <Footer />

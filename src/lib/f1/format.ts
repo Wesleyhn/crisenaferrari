@@ -10,6 +10,7 @@ const COUNTRIES: Record<string, [string, string]> = {
   Brazil: ['Brasil', '🇧🇷'],
   Canada: ['Canadá', '🇨🇦'],
   China: ['China', '🇨🇳'],
+  France: ['França', '🇫🇷'],
   Hungary: ['Hungria', '🇭🇺'],
   Italy: ['Itália', '🇮🇹'],
   Japan: ['Japão', '🇯🇵'],
@@ -26,6 +27,11 @@ const COUNTRIES: Record<string, [string, string]> = {
   UK: ['Reino Unido', '🇬🇧'],
   USA: ['Estados Unidos', '🇺🇸'],
 }
+
+// Lista para campos de escolha no painel (ex.: país da etapa do WEC), em ordem alfabética.
+export const countryOptions = Object.entries(COUNTRIES)
+  .sort(([, [a]], [, [b]]) => a.localeCompare(b, 'pt-BR'))
+  .map(([value, [label, flag]]) => ({ value, label: `${flag} ${label}` }))
 
 export const countryPt = (country?: string | null) => (country ? (COUNTRIES[country]?.[0] ?? country) : '')
 export const countryFlag = (country?: string | null) => (country ? (COUNTRIES[country]?.[1] ?? '🏁') : '🏁')

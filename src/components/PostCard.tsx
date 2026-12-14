@@ -37,7 +37,10 @@ export default function PostCard({ post, index = 0, headingLevel: Heading = 'h2'
           </div>
         )}
         <div className="flex flex-1 flex-col gap-3 p-6">
-          <span className="font-mono text-xs text-c5">
+          <span className="flex items-center gap-2 font-mono text-xs text-c5">
+            <span className="rounded bg-b3 px-1.5 py-0.5 font-sans text-[10px] font-bold tracking-wider text-c1 uppercase">
+              {post.category === 'wec' ? 'WEC' : 'F1'}
+            </span>
             {formatDate(post.publishedAt)}
             {author && ` · ${author}`}
           </span>

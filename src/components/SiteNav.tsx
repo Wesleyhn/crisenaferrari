@@ -10,6 +10,7 @@ const nav = [
   { href: '/calendario', label: 'Calendário' },
   { href: '/classificacao', label: 'Classificação' },
   { href: '/pilotos', label: 'Pilotos' },
+  { href: '/wec', label: 'WEC' },
   { href: '/blog', label: 'Blog' },
 ]
 

@@ -12,6 +12,7 @@ import { Media } from './collections/Media'
 import { Posts } from './collections/Posts'
 import { Drivers, DriverStandings, Races, Results, Teams, TeamStandings } from './collections/f1'
 import { Users } from './collections/Users'
+import { WecCars, WecEvents } from './collections/wec'
 
 const dirname = path.dirname(fileURLToPath(import.meta.url))
 
@@ -41,8 +42,8 @@ export default buildConfig({
     fallbackLanguage: 'pt',
   },
 
-  // A ordem aqui é a ordem do menu lateral: Blog → Comunidade → Dados da F1 → Equipe do site.
-  collections: [Posts, Media, Fans, Races, Results, Drivers, Teams, DriverStandings, TeamStandings, Users],
+  // A ordem aqui é a ordem do menu lateral: Blog → Comunidade → Dados da F1 → Dados do WEC → Equipe do site.
+  collections: [Posts, Media, Fans, Races, Results, Drivers, Teams, DriverStandings, TeamStandings, WecEvents, WecCars, Users],
   editor: lexicalEditor(),
 
   db: postgresAdapter({

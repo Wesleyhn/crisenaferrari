@@ -76,6 +76,8 @@ export interface Config {
     teams: Team;
     'driver-standings': DriverStanding;
     'team-standings': TeamStanding;
+    'wec-events': WecEvent;
+    'wec-cars': WecCar;
     users: User;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
@@ -93,6 +95,8 @@ export interface Config {
     teams: TeamsSelect<false> | TeamsSelect<true>;
     'driver-standings': DriverStandingsSelect<false> | DriverStandingsSelect<true>;
     'team-standings': TeamStandingsSelect<false> | TeamStandingsSelect<true>;
+    'wec-events': WecEventsSelect<false> | WecEventsSelect<true>;
+    'wec-cars': WecCarsSelect<false> | WecCarsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -170,6 +174,7 @@ export interface Post {
    * Opcional. Até 3; as vagas que sobrarem são preenchidas com os posts mais recentes.
    */
   relatedPosts?: (number | Post)[] | null;
+  category: 'f1' | 'wec';
   /**
    * Opcional. O post aparece na página de cada piloto marcado.
    */
@@ -178,6 +183,10 @@ export interface Post {
    * Opcional. O post aparece na página de cada GP marcado.
    */
   races?: (number | Race)[] | null;
+  /**
+   * Opcional. O post aparece na página de cada etapa marcada.
+   */
+  wecEvents?: (number | WecEvent)[] | null;
   /**
    * Desmarque para notas rápidas ou correções que não merecem e-mail.
    */
@@ -356,6 +365,141 @@ export interface Race {
   createdAt: string;
 }
 /**
+ * Calendário do Mundial de Endurance. Depois de cada corrida, preencha a aba Resultado.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wec-events".
+ */
+export interface WecEvent {
+  id: number;
+  season: number;
+  round: number;
+  /**
+   * Ex.: 6 horas, 1812 km, 24 horas
+   */
+  duration?: string | null;
+  /**
+   * Ex.: 24 Horas de Le Mans
+   */
+  name: string;
+  circuitName?: string | null;
+  locality?: string | null;
+  country?:
+    | (
+        | 'Saudi Arabia'
+        | 'Australia'
+        | 'Austria'
+        | 'Azerbaijan'
+        | 'Bahrain'
+        | 'Belgium'
+        | 'Brazil'
+        | 'Canada'
+        | 'Qatar'
+        | 'China'
+        | 'UAE'
+        | 'Spain'
+        | 'USA'
+        | 'France'
+        | 'Netherlands'
+        | 'Hungary'
+        | 'Italy'
+        | 'Japan'
+        | 'Malaysia'
+        | 'Mexico'
+        | 'Monaco'
+        | 'Portugal'
+        | 'UK'
+        | 'Singapore'
+      )
+    | null;
+  /**
+   * No horário do seu computador (Brasília).
+   */
+  raceStart: string;
+  /**
+   * Opcional: treinos, classificação, Hyperpole.
+   */
+  sessions?:
+    | {
+        /**
+         * Ex.: Hyperpole
+         */
+        label: string;
+        at: string;
+        id?: string | null;
+      }[]
+    | null;
+  results?:
+    | {
+        carClass: 'hypercar' | 'lmgt3';
+        /**
+         * Na classe. Vazio = não terminou.
+         */
+        position?: number | null;
+        /**
+         * Se for Ferrari, escolha aqui.
+         */
+        car?: (number | null) | WecCar;
+        /**
+         * Se não for Ferrari. Ex.: #7 Toyota
+         */
+        entrant?: string | null;
+        /**
+         * Opcional. Ex.: abandonou na hora 5, punição de 30s.
+         */
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  /**
+   * Gerado do nome e da temporada.
+   */
+  slug?: string | null;
+  title?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Os carros da Ferrari em cada temporada, com a tripulação. Aparecem em /wec.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wec-cars".
+ */
+export interface WecCar {
+  id: number;
+  season: number;
+  /**
+   * Ex.: 50
+   */
+  number: string;
+  carClass: 'hypercar' | 'lmgt3';
+  /**
+   * Ex.: Ferrari AF Corse
+   */
+  team: string;
+  /**
+   * Ex.: 499 P2
+   */
+  model: string;
+  /**
+   * Desmarque para carros de cliente (ex.: o #83 da AF Corse).
+   */
+  factory?: boolean | null;
+  drivers?:
+    | {
+        name: string;
+        /**
+         * Ex.: Italiano
+         */
+        nationality?: string | null;
+        id?: string | null;
+      }[]
+    | null;
+  title?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Contas criadas no site. Para apagar a conta de alguém (pedido LGPD), use a página /conta do próprio torcedor ou peça ao admin.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -514,6 +658,14 @@ export interface PayloadLockedDocument {
         value: number | TeamStanding;
       } | null)
     | ({
+        relationTo: 'wec-events';
+        value: number | WecEvent;
+      } | null)
+    | ({
+        relationTo: 'wec-cars';
+        value: number | WecCar;
+      } | null)
+    | ({
         relationTo: 'users';
         value: number | User;
       } | null);
@@ -572,8 +724,10 @@ export interface PostsSelect<T extends boolean = true> {
   slug?: T;
   author?: T;
   relatedPosts?: T;
+  category?: T;
   drivers?: T;
   races?: T;
+  wecEvents?: T;
   sendNewsletter?: T;
   newsletterSentAt?: T;
   publishedAt?: T;
@@ -753,6 +907,63 @@ export interface TeamStandingsSelect<T extends boolean = true> {
   points?: T;
   wins?: T;
   team?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wec-events_select".
+ */
+export interface WecEventsSelect<T extends boolean = true> {
+  season?: T;
+  round?: T;
+  duration?: T;
+  name?: T;
+  circuitName?: T;
+  locality?: T;
+  country?: T;
+  raceStart?: T;
+  sessions?:
+    | T
+    | {
+        label?: T;
+        at?: T;
+        id?: T;
+      };
+  results?:
+    | T
+    | {
+        carClass?: T;
+        position?: T;
+        car?: T;
+        entrant?: T;
+        note?: T;
+        id?: T;
+      };
+  slug?: T;
+  title?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "wec-cars_select".
+ */
+export interface WecCarsSelect<T extends boolean = true> {
+  season?: T;
+  number?: T;
+  carClass?: T;
+  team?: T;
+  model?: T;
+  factory?: T;
+  drivers?:
+    | T
+    | {
+        name?: T;
+        nationality?: T;
+        id?: T;
+      };
+  title?: T;
   updatedAt?: T;
   createdAt?: T;
 }
