@@ -5,7 +5,9 @@ import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
 import { ensureFan, getAuthUser, isStaff } from '@/lib/fans'
-import { asDriver, getCurrentSeason, getDriverStandings } from '@/lib/f1/queries'
+import { DEFAULT_AVATAR, WEC_CAR_NUMBERS, avatarOptions } from '@/lib/avatars'
+import { getCurrentSeason, getDriverStandings } from '@/lib/f1/queries'
+import { getWecCars, getWecSeason } from '@/lib/wec/queries'
 import { DeleteAccountForm, ProfileForm } from './AccountForms'
 import { signOut } from './actions'
 
@@ -23,7 +25,14 @@ export default async function AccountPage() {
   const season = await getCurrentSeason()
   const standings = season ? await getDriverStandings(season) : []
   const drivers = standings.map((s) => ({ id: s.driver.id, label: `${s.driver.firstName} ${s.driver.lastName}` }))
-  const favorite = asDriver(fan.favoriteDriver)
+  const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : null)
+
+  // Carros do WEC: com o cadastro da temporada, mostra a equipe; sem cadastro, só o número.
+  const wecCars = await getWecCars(await getWecSeason())
+  const cars = WEC_CAR_NUMBERS.map((number) => ({
+    number,
+    label: wecCars.find((c) => String(c.number) === number)?.team ?? 'Ferrari',
+  }))
 
   return (
     <>
@@ -57,10 +66,19 @@ export default async function AccountPage() {
         <section className="fade-in stagger-3 rounded-2xl border border-b4 bg-b1 p-6">
           <h2 className="mb-5 font-display text-2xl font-bold text-c1 uppercase">Perfil</h2>
           <ProfileForm
-            displayName={fan.displayName}
-            favoriteDriver={favorite?.id ?? null}
-            newsletter={Boolean(fan.newsletter)}
+            values={{
+              displayName: fan.displayName,
+              favoriteDriver: idOf(fan.favoriteDriver),
+              otherDrivers: (fan.otherDrivers ?? []).map(idOf).filter((id): id is number => id !== null),
+              wecCar: fan.wecCar ?? null,
+              avatar: fan.avatar ?? DEFAULT_AVATAR,
+              fanSince: fan.fanSince ?? null,
+              newsletter: Boolean(fan.newsletter),
+              newsletterTopic: fan.newsletterTopic ?? 'all',
+            }}
             drivers={drivers}
+            cars={cars}
+            avatars={avatarOptions}
           />
         </section>
 

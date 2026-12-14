@@ -4,6 +4,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import type { MeResponse } from '@/app/api/me/route'
+import HelmetAvatar from '@/components/HelmetAvatar'
 import { useSignedIn } from '@/lib/use-signed-in'
 
 // Cartão "Seu piloto" da home. Só aparece para quem está logado.
@@ -26,7 +27,7 @@ export default function MyDriverCard() {
 
   if (!signedIn || !me) return null
 
-  // Logado, mas sem piloto escolhido: convite para completar o perfil.
+  // Logado, mas sem piloto principal: convite para completar o perfil (e o resto que já escolheu).
   if (!me.driver) {
     return (
       <section className="fade-in container m-auto mb-12 px-4">
@@ -34,14 +35,18 @@ export default function MyDriverCard() {
           href="/conta"
           className="flex items-center justify-between gap-4 rounded-2xl border border-b4 bg-b2 p-6 font-sans transition-colors hover:border-c5"
         >
-          <span className="text-c5">
-            <strong className="text-c1">Forza, {me.displayName}!</strong> Escolha seu piloto favorito para acompanhar
-            ele aqui.
+          <span className="flex items-center gap-4 text-c5">
+            <HelmetAvatar avatar={me.avatar} className="size-10 shrink-0" />
+            <span>
+              <strong className="text-c1">Forza, {me.displayName}!</strong> Escolha seu piloto principal para
+              acompanhar ele aqui.
+            </span>
           </span>
           <span className="text-c1" aria-hidden="true">
             →
           </span>
         </Link>
+        <Extras me={me} />
       </section>
     )
   }
@@ -84,8 +89,11 @@ export default function MyDriverCard() {
           <div className="flex flex-1 flex-col justify-center gap-4 p-6 max-md:pt-4">
             <div>
               <span className="flex items-center gap-3 font-sans text-xs tracking-widest text-c5 uppercase">
-                <span className="size-2 rounded-full" style={{ backgroundColor: d.color }} aria-hidden="true" />
-                Seu piloto · Forza, {me.displayName}!
+                <HelmetAvatar avatar={me.avatar} className="size-7 shrink-0" />
+                <span>
+                  Seu piloto · Forza, {me.displayName}!
+                  {me.fanSince && <span className="normal-case tracking-normal"> · tifoso desde {me.fanSince}</span>}
+                </span>
               </span>
               <h2 id="seu-piloto" className="mt-1 font-display text-5xl leading-none font-bold text-c1 uppercase max-md:text-4xl">
                 <span className="block text-2xl font-medium text-c5 normal-case">{d.firstName}</span>
@@ -124,6 +132,54 @@ export default function MyDriverCard() {
           </div>
         </div>
       </div>
+      <Extras me={me} />
     </section>
+  )
+}
+
+// Embaixo do card principal: os outros pilotos e o carro do WEC (se o torcedor escolheu).
+function Extras({ me }: { me: MeResponse }) {
+  const car = me.wecCar
+  if (me.otherDrivers.length === 0 && !car) return null
+
+  return (
+    <div className="mt-3 flex flex-wrap gap-3 font-sans text-sm">
+      <span className="w-full text-xs tracking-widest text-c5 uppercase">Também acompanha</span>
+      {me.otherDrivers.map((o) => (
+        <Link
+          key={o.slug}
+          href={`/pilotos/${o.slug}`}
+          className="flex min-w-52 flex-1 items-center gap-3 rounded-xl border border-b4 bg-b2 px-4 py-3 transition-colors hover:border-c5"
+          style={{ borderLeftColor: o.color, borderLeftWidth: 4 }}
+        >
+          <span className="flex-1">
+            <span className="block text-c1">{o.name}</span>
+            <span className="block text-xs text-c5">{o.points ? `${o.points} pts` : 'Sem pontos ainda'}</span>
+          </span>
+          <span className="font-mono text-lg text-c1">{o.position ?? '–'}</span>
+        </Link>
+      ))}
+      {car && (
+        <Link
+          href="/wec"
+          className="flex min-w-52 flex-1 items-center gap-3 rounded-xl border border-b4 border-l-P1 bg-b2 px-4 py-3 transition-colors hover:border-c5"
+          style={{ borderLeftWidth: 4 }}
+        >
+          <span className="font-mono text-2xl text-c1">#{car.number}</span>
+          <span className="flex-1">
+            <span className="block text-c1">
+              WEC{car.model ? ` · ${car.model}` : ''}
+            </span>
+            <span className="block text-xs text-c5">
+              {car.lastResult
+                ? `${car.lastResult.name}: ${car.lastResult.result}`
+                : car.crew.length > 0
+                  ? car.crew.join(' · ')
+                  : 'Temporada ainda não começou'}
+            </span>
+          </span>
+        </Link>
+      )}
+    </div>
   )
 }

@@ -37,9 +37,14 @@ export async function getDashboardStats(payload: Payload) {
       left join public.fans f on date_trunc('week', f.created_at) = w.week
       group by w.week order by w.week`),
     rows<{ name: string; slug: string; team: string | null; color: string | null; count: unknown }>(sql`
+      -- Conta o principal e os outros pilotos que cada torcedor acompanha.
       select d.full_name as name, d.slug, t.name as team, t.color, count(*) as count
-      from public.fans f
-      join public.drivers d on d.id = f.favorite_driver_id
+      from (
+        select favorite_driver_id as driver_id from public.fans where favorite_driver_id is not null
+        union all
+        select drivers_id from public.fans_rels where path = 'otherDrivers' and drivers_id is not null
+      ) f
+      join public.drivers d on d.id = f.driver_id
       left join public.teams t on t.id = d.team_id
       group by d.id, t.id order by count desc, d.full_name limit 10`),
     rows<{ id: number; name: string; driver: string | null; created_at: string; newsletter: boolean }>(sql`

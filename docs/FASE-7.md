@@ -83,3 +83,31 @@ site, o painel continua aberto; para sair de tudo, use **Sair da conta** em Minh
 | CSRF e `Sec-Fetch-Site` | `payload-strategy.ts` |
 | Rotação de refresh token (por que só o proxy renova) | `src/proxy.ts`, `src/lib/supabase/proxy.ts` |
 | Pedir dado pessoal sem quebrar a página estática (fetch no navegador + cache na memória) | `use-staff.ts` |
+
+## Conta mais completa
+
+Um torcedor pediu para escolher mais de um piloto. Aproveitamos e completamos o perfil:
+
+| O quê | Como funciona | Onde |
+| --- | --- | --- |
+| Até 3 pilotos | 1 principal (o card grande da home) + até 2 em "Também acompanha" | `otherDrivers` em `src/collections/Fans.ts` |
+| Carro no WEC | #50, #51 ou #83; o card mostra o último resultado dele | `wecCar`; `summarizeWecCar` em `src/app/api/me/route.ts` |
+| Avatar | 8 capacetes desenhados em SVG, nas cores da Ferrari e da Itália | `src/lib/avatars.ts`, `src/components/HelmetAvatar.tsx` |
+| Torcedor desde | Ano em que começou a torcer (opcional) | `fanSince` |
+| Newsletter por assunto | F1 e WEC, só F1 ou só WEC; o envio filtra pela categoria do post | `newsletterTopic`; `subscribers` em `src/lib/newsletter/send.ts` |
+
+Por que o avatar não é foto: foto é dado pessoal (LGPD), precisa de moderação e ocupa
+armazenamento. Capacetes prontos não têm nenhum desses custos.
+
+O dashboard do painel agora conta **todos** os pilotos acompanhados ("Pilotos mais
+acompanhados"), não só o principal.
+
+### Conceitos
+
+| Conceito | Onde ver |
+| --- | --- |
+| Relação "muitos" (`hasMany`) e a tabela `fans_rels` que o Payload cria | `Fans.ts` e a migração `*_conta_completa.ts` |
+| Validar no servidor o que vem do formulário (ids existem, sem repetir, no máximo 2) | `updateProfile` em `src/app/(site)/conta/actions.ts` |
+| Rádio escondido + cartão visível (`sr-only` e `has-[:checked]`) | `chipClass` em `AccountForms.tsx` |
+| `UNION ALL` para contar de duas origens | consulta de pilotos em `src/lib/admin/stats.ts` |
+| Filtrar destinatários no SQL | `subscribers` em `send.ts` |

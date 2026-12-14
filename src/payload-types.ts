@@ -513,7 +513,14 @@ export interface Fan {
   id: number;
   authId: string;
   displayName: string;
+  /**
+   * O que aparece em destaque no card da home.
+   */
   favoriteDriver?: (number | null) | Driver;
+  otherDrivers?: (number | Driver)[] | null;
+  wecCar?: ('50' | '51' | '83') | null;
+  avatar?: ('rosso' | 'giallo' | 'nero' | 'bianco' | 'tricolore' | 'verde' | 'azzurro' | 'carbonio') | null;
+  fanSince?: number | null;
   /**
    * Torcedor bloqueado não consegue editar o perfil (e, na Fase 5, não comenta nem participa do bolão).
    */
@@ -522,6 +529,7 @@ export interface Fan {
    * Só o próprio torcedor liga ou desliga, em /conta.
    */
   newsletter?: boolean | null;
+  newsletterTopic?: ('all' | 'f1' | 'wec') | null;
   newsletterConsentAt?: string | null;
   termsAcceptedAt?: string | null;
   updatedAt: string;
@@ -791,8 +799,13 @@ export interface FansSelect<T extends boolean = true> {
   authId?: T;
   displayName?: T;
   favoriteDriver?: T;
+  otherDrivers?: T;
+  wecCar?: T;
+  avatar?: T;
+  fanSince?: T;
   blocked?: T;
   newsletter?: T;
+  newsletterTopic?: T;
   newsletterConsentAt?: T;
   termsAcceptedAt?: T;
   updatedAt?: T;

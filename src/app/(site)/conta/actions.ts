@@ -1,6 +1,7 @@
 'use server'
 
 import { redirect } from 'next/navigation'
+import { WEC_CAR_NUMBERS, isAvatarKey } from '@/lib/avatars'
 import { deleteFanAccount, ensureFan, getAuthUser } from '@/lib/fans'
 import { payload } from '@/lib/payload'
 import { createClient } from '@/lib/supabase/server'
@@ -25,26 +26,43 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   if (displayName.length < 2 || displayName.length > 30) return { error: 'O nome precisa ter de 2 a 30 caracteres.' }
   if (!NAME_PATTERN.test(displayName)) return { error: 'Use só letras, números, espaço, ponto, hífen ou _.' }
 
-  // O id do piloto vem do navegador: conferimos se ele existe mesmo.
-  const rawDriver = String(formData.get('favoriteDriver') ?? '')
-  let favoriteDriver: number | null = null
-  if (rawDriver) {
-    const id = Number(rawDriver)
-    const p = await payload()
-    const exists = Number.isInteger(id) && (await p.count({ collection: 'drivers', where: { id: { equals: id } } })).totalDocs > 0
-    if (!exists) return { error: 'Piloto inválido.' }
-    favoriteDriver = id
+  // Os ids dos pilotos vêm do navegador: conferimos se existem mesmo, sem repetir.
+  const toId = (value: FormDataEntryValue | null) => (value ? Number(value) : null)
+  const favoriteDriver = toId(formData.get('favoriteDriver'))
+  const otherDrivers = [...new Set(formData.getAll('otherDrivers').map(toId))].filter(
+    (id): id is number => id !== null && id !== favoriteDriver,
+  )
+  if (otherDrivers.length > 2) return { error: 'Escolha no máximo 2 pilotos além do principal.' }
+  const ids = [favoriteDriver, ...otherDrivers].filter((id): id is number => id !== null)
+  if (ids.some((id) => !Number.isInteger(id))) return { error: 'Piloto inválido.' }
+  if (ids.length > 0) {
+    const found = await (await payload()).count({ collection: 'drivers', where: { id: { in: ids } } })
+    if (found.totalDocs !== ids.length) return { error: 'Piloto inválido.' }
+  }
+
+  const rawCar = String(formData.get('wecCar') ?? '')
+  const wecCar = (WEC_CAR_NUMBERS as readonly string[]).includes(rawCar) ? (rawCar as (typeof WEC_CAR_NUMBERS)[number]) : null
+
+  const rawAvatar = formData.get('avatar')
+  const avatar = isAvatarKey(rawAvatar) ? rawAvatar : null
+
+  const rawSince = String(formData.get('fanSince') ?? '').trim()
+  const fanSince = rawSince ? Number(rawSince) : null
+  if (fanSince !== null && (!Number.isInteger(fanSince) || fanSince < 1950 || fanSince > new Date().getFullYear())) {
+    return { error: `"Torcedor desde" precisa ser um ano entre 1950 e ${new Date().getFullYear()}.` }
   }
 
   // Newsletter: checkbox marcado chega como "on"; desmarcado nem chega no formulário.
   // Guardamos QUANDO a pessoa ativou (prova do consentimento, pedida pela LGPD).
   const newsletter = formData.get('newsletter') === 'on'
   const newsletterConsentAt = newsletter ? (fan.newsletter ? fan.newsletterConsentAt : new Date().toISOString()) : null
+  const rawTopic = String(formData.get('newsletterTopic') ?? 'all')
+  const newsletterTopic = rawTopic === 'f1' || rawTopic === 'wec' ? rawTopic : 'all'
 
   await (await payload()).update({
     collection: 'fans',
     id: fan.id,
-    data: { displayName, favoriteDriver, newsletter, newsletterConsentAt },
+    data: { displayName, favoriteDriver, otherDrivers, wecCar, avatar, fanSince, newsletter, newsletterConsentAt, newsletterTopic },
   })
   // Perfil salvo: volta para a home, que mostra o cartão do piloto escolhido.
   // (redirect lança um "erro" especial que o Next transforma em navegação; nada roda depois dele.)

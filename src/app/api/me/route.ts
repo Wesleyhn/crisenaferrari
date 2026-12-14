@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server'
 import { getAuthUser } from '@/lib/fans'
 import { formatPoints, positionLabel, teamColor } from '@/lib/f1/format'
-import { asDriver, asRace, asTeam, getCurrentSeason, getDriverSeason } from '@/lib/f1/queries'
+import { asDriver, asRace, asTeam, getCurrentSeason, getDriverSeason, getDriverStandings } from '@/lib/f1/queries'
+import { asCar, getWecCars, getWecEvents, getWecSeason } from '@/lib/wec/queries'
 import { payload } from '@/lib/payload'
 
 // Dados do torcedor logado, para o cartão "Seu piloto" da home.
@@ -11,8 +12,21 @@ import { payload } from '@/lib/payload'
 // (CDN, navegador) poderia mostrar o piloto de um torcedor para outro.
 const headers = { 'Cache-Control': 'private, no-store' }
 
+type OtherDriver = { slug: string; name: string; number: number | null; color: string; position: string | null; points: string | null }
+type WecCarSummary = {
+  number: string
+  team: string | null
+  model: string | null
+  crew: string[]
+  lastResult: { name: string; slug: string; result: string } | null
+}
+
 export type MeResponse = {
   displayName: string
+  avatar: string | null
+  fanSince: number | null
+  otherDrivers: OtherDriver[]
+  wecCar: WecCarSummary | null
   driver: {
     slug: string
     firstName: string
@@ -42,10 +56,22 @@ export async function GET() {
   const fan = docs[0]
   if (!fan) return NextResponse.json(null, { status: 404, headers })
 
-  const driver = asDriver(fan.favoriteDriver)
-  if (!driver) return NextResponse.json({ displayName: fan.displayName, driver: null } satisfies MeResponse, { headers })
-
   const season = await getCurrentSeason()
+  const [otherDrivers, wecCar] = await Promise.all([
+    summarizeOthers((fan.otherDrivers ?? []).map((d) => asDriver(d)).filter((d) => d !== null), season),
+    summarizeWecCar(fan.wecCar ?? null),
+  ])
+  const profile = {
+    displayName: fan.displayName,
+    avatar: fan.avatar ?? null,
+    fanSince: fan.fanSince ?? null,
+    otherDrivers,
+    wecCar,
+  }
+
+  const driver = asDriver(fan.favoriteDriver)
+  if (!driver) return NextResponse.json({ ...profile, driver: null } satisfies MeResponse, { headers })
+
   const { results, standing, stats } = season
     ? await getDriverSeason(driver.id, season)
     : { results: [], standing: null, stats: { wins: 0, podiums: 0 } }
@@ -54,7 +80,7 @@ export async function GET() {
   const team = asTeam(driver.team)
 
   const body: MeResponse = {
-    displayName: fan.displayName,
+    ...profile,
     driver: {
       slug: driver.slug,
       firstName: driver.firstName,
@@ -71,4 +97,47 @@ export async function GET() {
     },
   }
   return NextResponse.json(body, { headers })
+}
+
+// Os outros pilotos aparecem resumidos: posição e pontos vêm da classificação (uma consulta só).
+async function summarizeOthers(drivers: NonNullable<ReturnType<typeof asDriver>>[], season: number | null) {
+  if (drivers.length === 0) return []
+  const standings = season ? await getDriverStandings(season) : []
+  return drivers.map((d): OtherDriver => {
+    const standing = standings.find((s) => s.driver.id === d.id)
+    return {
+      slug: d.slug,
+      name: `${d.firstName} ${d.lastName}`,
+      number: d.number ?? null,
+      color: teamColor(asTeam(d.team)?.color),
+      position: standing?.position ? `P${standing.position}` : null,
+      points: standing ? formatPoints(standing.points) : null,
+    }
+  })
+}
+
+// O carro do WEC: dados do cadastro da temporada (se houver) e o último resultado dele.
+async function summarizeWecCar(number: string | null): Promise<WecCarSummary | null> {
+  if (!number) return null
+  const season = await getWecSeason()
+  const [cars, events] = await Promise.all([getWecCars(season), getWecEvents(season)])
+  const car = cars.find((c) => String(c.number) === number) ?? null
+
+  // Linha do resultado deste carro: ligada ao cadastro ou escrita como texto ("#51 Ferrari AF Corse").
+  const isThisCar = (row: NonNullable<(typeof events)[number]['results']>[number]) =>
+    (car && asCar(row.car)?.id === car.id) || (row.entrant ?? '').startsWith(`#${number} `)
+  const last = [...events]
+    .reverse()
+    .map((event) => ({ event, row: (event.results ?? []).find(isThisCar) }))
+    .find((item) => item.row)
+
+  return {
+    number,
+    team: car?.team ?? null,
+    model: car?.model ?? null,
+    crew: (car?.drivers ?? []).map((d) => d.name),
+    lastResult: last?.row
+      ? { name: last.event.name, slug: last.event.slug ?? '', result: last.row.position ? `P${last.row.position}` : 'Abandonou' }
+      : null,
+  }
 }

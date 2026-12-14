@@ -59,9 +59,10 @@ export function buildMessage(content: Omit<PostEmail, 'unsubscribeUrl'>, to: str
   }
 }
 
-// Quem recebe: torcedores com a newsletter ligada, não bloqueados, com e-mail confirmado.
+// Quem recebe: torcedores com a newsletter ligada, não bloqueados, com e-mail confirmado
+// e que escolheram o assunto do post ("F1 e WEC", "Só F1" ou "Só WEC").
 // O e-mail fica só no Supabase Auth (auth.users); juntamos com o perfil na hora de enviar.
-async function subscribers(payload: Payload) {
+async function subscribers(payload: Payload, category: string) {
   const db = (payload.db as unknown as PostgresAdapter).drizzle
   const { rows } = await db.execute(sql`
     select f.id, u.email
@@ -71,13 +72,14 @@ async function subscribers(payload: Payload) {
       and coalesce(f.blocked, false) = false
       and u.email is not null
       and u.email_confirmed_at is not null
+      and coalesce(f.newsletter_topic::text, 'all') in ('all', ${category})
   `)
   return rows as { id: number; email: string }[]
 }
 
 export async function sendPostNewsletter(payload: Payload, post: Post) {
   const content = await postEmailContent(payload, post)
-  const list = await subscribers(payload)
+  const list = await subscribers(payload, post.category ?? 'f1')
   if (list.length > 0) await resendBatch(list.map((s) => buildMessage(content, s.email, s.id)))
   return list.length
 }

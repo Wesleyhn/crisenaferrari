@@ -1,50 +1,101 @@
 'use client'
 
 import { useActionState } from 'react'
+import HelmetAvatar from '@/components/HelmetAvatar'
 import { deleteAccount, updateProfile, type ProfileState } from './actions'
 
 type DriverOption = { id: number; label: string }
+type CarOption = { number: string; label: string }
+type AvatarOption = { value: string; label: string }
+
+export type ProfileValues = {
+  displayName: string
+  favoriteDriver: number | null
+  otherDrivers: number[]
+  wecCar: string | null
+  avatar: string
+  fanSince: number | null
+  newsletter: boolean
+  newsletterTopic: string
+}
 
 const inputClass =
   'h-12 w-full rounded-xl border border-b4 bg-b2 px-4 text-c1 focus:border-c5 focus:outline-none'
+const legendClass = 'mb-2 text-sm text-c5'
+// Cartões de escolha (avatar, carro, assunto): o rádio fica escondido e o cartão mostra a escolha.
+const chipClass =
+  'flex cursor-pointer items-center justify-center rounded-xl border border-b4 bg-b2 text-sm text-c5 transition-colors hover:border-c5 has-[:checked]:border-P4 has-[:checked]:text-c1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-c1'
 
 // useActionState: liga o formulário à Server Action e guarda a resposta (ok/erro)
 // para mostrar na tela, sem precisar de useState + fetch à mão.
 export function ProfileForm({
-  displayName,
-  favoriteDriver,
-  newsletter,
+  values,
   drivers,
+  cars,
+  avatars,
 }: {
-  displayName: string
-  favoriteDriver: number | null
-  newsletter: boolean
+  values: ProfileValues
   drivers: DriverOption[]
+  cars: CarOption[]
+  avatars: AvatarOption[]
 }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfile, {})
+  const year = new Date().getFullYear()
 
   return (
-    <form action={action} className="flex flex-col gap-5 font-sans">
-      <div className="flex flex-col gap-2">
-        <label htmlFor="displayName" className="text-sm text-c5">
-          Nome de exibição <span className="text-xs">(aparece para os outros torcedores)</span>
-        </label>
-        <input
-          id="displayName"
-          name="displayName"
-          defaultValue={displayName}
-          required
-          minLength={2}
-          maxLength={30}
-          className={inputClass}
-        />
+    <form action={action} className="flex flex-col gap-6 font-sans">
+      <fieldset>
+        <legend className={legendClass}>Avatar</legend>
+        <div className="grid grid-cols-4 gap-2">
+          {avatars.map((a) => (
+            <label key={a.value} className={`${chipClass} flex-col gap-1 p-2`} title={a.label}>
+              <input type="radio" name="avatar" value={a.value} defaultChecked={values.avatar === a.value} className="sr-only" />
+              <HelmetAvatar avatar={a.value} className="size-12" />
+              <span className="text-[11px] leading-tight">{a.label}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <div className="grid grid-cols-[1fr_8rem] gap-3 max-sm:grid-cols-1">
+        <div className="flex flex-col gap-2">
+          <label htmlFor="displayName" className="text-sm text-c5">
+            Nome de exibição <span className="text-xs">(aparece para os outros)</span>
+          </label>
+          <input
+            id="displayName"
+            name="displayName"
+            defaultValue={values.displayName}
+            required
+            minLength={2}
+            maxLength={30}
+            className={inputClass}
+          />
+        </div>
+        <div className="flex flex-col gap-2">
+          <label htmlFor="fanSince" className="text-sm text-c5">
+            Torcedor desde
+          </label>
+          <input
+            id="fanSince"
+            name="fanSince"
+            type="number"
+            inputMode="numeric"
+            min={1950}
+            max={year}
+            placeholder="Ex.: 2004"
+            defaultValue={values.fanSince ?? ''}
+            className={inputClass}
+          />
+        </div>
       </div>
 
-      <div className="flex flex-col gap-2">
-        <label htmlFor="favoriteDriver" className="text-sm text-c5">
-          Piloto favorito
+      <fieldset className="flex flex-col gap-2">
+        <legend className={legendClass}>Pilotos que você acompanha (até 3)</legend>
+        <label htmlFor="favoriteDriver" className="text-xs text-c5">
+          Principal <span>(aparece em destaque na home)</span>
         </label>
-        <select id="favoriteDriver" name="favoriteDriver" defaultValue={favoriteDriver ?? ''} className={inputClass}>
+        <select id="favoriteDriver" name="favoriteDriver" defaultValue={values.favoriteDriver ?? ''} className={inputClass}>
           <option value="">Nenhum (sofro com todos)</option>
           {drivers.map((d) => (
             <option key={d.id} value={d.id}>
@@ -52,15 +103,58 @@ export function ProfileForm({
             </option>
           ))}
         </select>
-      </div>
+        {[0, 1].map((i) => (
+          <select
+            key={i}
+            name="otherDrivers"
+            aria-label={`Outro piloto ${i + 1} (opcional)`}
+            defaultValue={values.otherDrivers[i] ?? ''}
+            className={`${inputClass} mt-1`}
+          >
+            <option value="">{i === 0 ? '+ Outro piloto (opcional)' : '+ Mais um (opcional)'}</option>
+            {drivers.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+        ))}
+      </fieldset>
 
-      <label className="flex items-start gap-3 rounded-xl border border-b4 bg-b2 p-4 text-sm text-c5">
-        <input type="checkbox" name="newsletter" defaultChecked={newsletter} className="mt-0.5 size-4 accent-P4" />
-        <span>
-          <strong className="text-c1">Receber os posts novos por e-mail.</strong> Só quando sair texto novo no blog, sem
-          propaganda. Dá para sair a qualquer momento, aqui ou pelo link no próprio e-mail.
-        </span>
-      </label>
+      <fieldset>
+        <legend className={legendClass}>Seu carro no WEC</legend>
+        <div className="grid grid-cols-4 gap-2">
+          {[{ number: '', label: 'Nenhum' }, ...cars].map((car) => (
+            <label key={car.number || 'none'} className={`${chipClass} h-14 flex-col`}>
+              <input type="radio" name="wecCar" value={car.number} defaultChecked={(values.wecCar ?? '') === car.number} className="sr-only" />
+              {car.number ? <span className="font-mono text-lg text-c1">#{car.number}</span> : <span>Nenhum</span>}
+              {car.number && <span className="text-[11px] leading-tight">{car.label}</span>}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset className="flex flex-col gap-3 rounded-xl border border-b4 bg-b2 p-4 text-sm text-c5">
+        <label className="flex items-start gap-3">
+          <input type="checkbox" name="newsletter" defaultChecked={values.newsletter} className="mt-0.5 size-4 accent-P4" />
+          <span>
+            <strong className="text-c1">Receber os posts novos por e-mail.</strong> Só quando sair texto novo no blog,
+            sem propaganda. Dá para sair a qualquer momento, aqui ou pelo link no próprio e-mail.
+          </span>
+        </label>
+        <div className="flex flex-wrap gap-2 pl-7" role="radiogroup" aria-label="Assuntos da newsletter">
+          {[
+            { value: 'all', label: 'F1 e WEC' },
+            { value: 'f1', label: 'Só F1' },
+            { value: 'wec', label: 'Só WEC' },
+          ].map((t) => (
+            <label key={t.value} className={`${chipClass} h-9 px-4`}>
+              <input type="radio" name="newsletterTopic" value={t.value} defaultChecked={values.newsletterTopic === t.value} className="sr-only" />
+              {t.label}
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
       <button
         type="submit"

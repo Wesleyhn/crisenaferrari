@@ -35,14 +35,16 @@ const sections: { title: string; body: React.ReactNode }[] = [
             ninguém.
           </li>
           <li>
-            <strong>Nome de exibição</strong> e <strong>piloto favorito</strong>, que você escolhe e pode mudar quando
-            quiser.
+            <strong>O que você escolhe no perfil</strong>: nome de exibição, avatar (um capacete desenhado, não uma
+            foto), os pilotos e o carro do WEC que acompanha e, se quiser, o ano em que começou a torcer. Tudo
+            opcional, menos o nome, e dá para mudar quando quiser.
           </li>
           <li>
             <strong>Data em que aceitou esta política.</strong>
           </li>
           <li>
-            <strong>Se quer receber a newsletter</strong> (desligada até você ativar) e quando ativou.
+            <strong>Se quer receber a newsletter</strong> (desligada até você ativar), sobre quais assuntos e quando
+            ativou.
           </li>
         </ul>
         <p>

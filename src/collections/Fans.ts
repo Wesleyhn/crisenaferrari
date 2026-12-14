@@ -1,8 +1,9 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, loggedIn } from '../access'
+import { WEC_CAR_NUMBERS, avatarOptions } from '../lib/avatars'
 
 // Perfil dos torcedores que criam conta no site.
-// O login (Google ou link mágico) fica no Supabase Auth; aqui guardamos só o perfil,
+// O login (Google ou e-mail e senha) fica no Supabase Auth; aqui guardamos só o perfil,
 // ligado ao usuário do Supabase pelo authId. Pela LGPD, guardamos o mínimo:
 // nada de e-mail, foto ou telefone (o e-mail fica só no Supabase Auth).
 //
@@ -14,7 +15,7 @@ export const Fans: CollectionConfig = {
   admin: {
     group: 'Comunidade',
     useAsTitle: 'displayName',
-    defaultColumns: ['displayName', 'favoriteDriver', 'newsletter', 'blocked', 'createdAt'],
+    defaultColumns: ['displayName', 'favoriteDriver', 'wecCar', 'newsletter', 'blocked', 'createdAt'],
     description: 'Contas criadas no site. Para apagar a conta de alguém (pedido LGPD), use a página /conta do próprio torcedor ou peça ao admin.',
   },
   access: {
@@ -42,9 +43,31 @@ export const Fans: CollectionConfig = {
     },
     {
       name: 'favoriteDriver',
-      label: 'Piloto favorito',
+      label: 'Piloto principal',
       type: 'relationship',
       relationTo: 'drivers',
+      admin: { description: 'O que aparece em destaque no card da home.' },
+    },
+    {
+      name: 'otherDrivers',
+      label: 'Outros pilotos que acompanha',
+      type: 'relationship',
+      relationTo: 'drivers',
+      hasMany: true,
+      maxRows: 2, // com o principal, no máximo 3
+    },
+    {
+      name: 'wecCar',
+      label: 'Carro no WEC',
+      type: 'select',
+      options: WEC_CAR_NUMBERS.map((n) => ({ label: `#${n}`, value: n })),
+    },
+    {
+      type: 'row',
+      fields: [
+        { name: 'avatar', label: 'Avatar', type: 'select', options: avatarOptions, admin: { width: '50%' } },
+        { name: 'fanSince', label: 'Torcedor desde', type: 'number', min: 1950, max: 2100, admin: { width: '50%' } },
+      ],
     },
     {
       name: 'blocked',
@@ -62,6 +85,18 @@ export const Fans: CollectionConfig = {
       type: 'checkbox',
       defaultValue: false, // LGPD: só recebe quem ativar (opt-in), nunca marcado de fábrica
       admin: { position: 'sidebar', readOnly: true, description: 'Só o próprio torcedor liga ou desliga, em /conta.' },
+    },
+    {
+      name: 'newsletterTopic',
+      label: 'Newsletter: assuntos',
+      type: 'select',
+      defaultValue: 'all',
+      options: [
+        { label: 'F1 e WEC', value: 'all' },
+        { label: 'Só F1', value: 'f1' },
+        { label: 'Só WEC', value: 'wec' },
+      ],
+      admin: { position: 'sidebar', readOnly: true },
     },
     {
       name: 'newsletterConsentAt',

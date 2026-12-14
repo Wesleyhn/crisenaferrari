@@ -222,7 +222,7 @@ export default function LoginForm({ next }: { next: string }) {
               <Link href="/privacidade" className="text-c1 underline hover:text-P4">
                 política de privacidade
               </Link>
-              . Guardamos só o seu nome de exibição e o piloto favorito.
+              . Guardamos só o que você escolhe no perfil (nome, pilotos, avatar); nada de foto ou telefone.
             </span>
           </label>
         )}

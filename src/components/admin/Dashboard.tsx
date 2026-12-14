@@ -88,7 +88,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
       <div className={s.grid}>
         <div className={s.card}>
           <div className={s.cardHead}>
-            <h4 className={s.cardTitle}>Pilotos mais escolhidos</h4>
+            <h4 className={s.cardTitle}>Pilotos mais acompanhados</h4>
             <span className={s.more}>{st.fans.withDriver} escolha(s)</span>
           </div>
           {st.drivers.length === 0 ? (
