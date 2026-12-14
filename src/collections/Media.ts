@@ -7,6 +7,7 @@ import { loggedIn } from '../access'
 export const Media: CollectionConfig = {
   slug: 'media',
   labels: { singular: 'Imagem', plural: 'Imagens' },
+  admin: { group: 'Blog' },
   access: {
     read: () => true, // imagens são públicas
     create: loggedIn,

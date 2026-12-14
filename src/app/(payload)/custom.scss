@@ -1,0 +1,28 @@
+// Ajustes de visual do painel do Payload (vale para todas as telas do /admin).
+// As cores vêm das variáveis do próprio Payload, então modo claro e escuro continuam funcionando.
+
+// Menu lateral: títulos dos grupos mais discretos e item ativo marcado em vermelho Ferrari.
+.nav-group__toggle {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--theme-elevation-500);
+}
+
+.nav__link {
+  border-radius: 6px;
+  padding-inline: 10px;
+
+  &:hover {
+    background: var(--theme-elevation-100);
+  }
+}
+
+.nav__link-indicator {
+  background: #d91720;
+}
+
+// Foco visível pelo teclado em todo o painel, na cor da marca.
+:focus-visible {
+  outline-color: #d91720;
+}

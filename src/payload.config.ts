@@ -24,13 +24,25 @@ export default buildConfig({
     user: Users.slug,
     meta: { titleSuffix: ' · Painel Crise na Ferrari' },
     importMap: { baseDir: path.resolve(dirname) },
+    // Números da comunidade, do blog e do robô da F1 no topo da página inicial do painel.
+    components: {
+      beforeDashboard: ['/components/admin/Dashboard#Dashboard'],
+      // Atalhos no topo do menu lateral (Visão geral, Novo post, Ver o site).
+      beforeNavLinks: ['/components/admin/NavShortcuts#NavShortcuts'],
+      // Marca do site no lugar do logo do Payload (tela de login e topo do painel).
+      graphics: {
+        Logo: '/components/admin/Brand#Logo',
+        Icon: '/components/admin/Brand#Icon',
+      },
+    },
   },
   i18n: {
     supportedLanguages: { pt },
     fallbackLanguage: 'pt',
   },
 
-  collections: [Posts, Media, Users, Fans, Races, Results, Drivers, Teams, DriverStandings, TeamStandings],
+  // A ordem aqui é a ordem do menu lateral: Blog → Comunidade → Dados da F1 → Equipe do site.
+  collections: [Posts, Media, Fans, Races, Results, Drivers, Teams, DriverStandings, TeamStandings, Users],
   editor: lexicalEditor(),
 
   db: postgresAdapter({
