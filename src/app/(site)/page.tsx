@@ -5,6 +5,7 @@ import MyDriverCard from '@/components/f1/MyDriverCard'
 import Header from '@/components/Header'
 import ImageCarousel, { type Slide } from '@/components/ImageCarousel'
 import LinkCards from '@/components/LinkCards'
+import NextRaceCard from '@/components/NextRaceCard'
 import PostsSection from '@/components/PostsSection'
 import { getRecentPosts } from '@/lib/payload'
 
@@ -25,6 +26,9 @@ function getSlides(): Slide[] {
         .replace(/[-_]+/g, ' '),
     }))
 }
+
+// A home é estática, mas se refaz a cada hora para a "próxima corrida" virar na hora certa.
+export const revalidate = 3600
 
 // async: a home também busca os posts mais recentes no banco. Continua sendo uma
 // página estática; o hook de src/collections/Posts.ts a refaz quando um post é publicado.
@@ -56,6 +60,8 @@ export default async function Home() {
           <LinkCards />
         </div>
       </section>
+      {/* Próxima corrida da Ferrari, na F1 ou no WEC (a que vier primeiro). */}
+      <NextRaceCard className="fade-in stagger-5" />
       {/* Só aparece para torcedores logados; a página continua estática para todos.
           Fica depois do destaque: os dados chegam pelo /api/me enquanto a pessoa lê o topo. */}
       <MyDriverCard />

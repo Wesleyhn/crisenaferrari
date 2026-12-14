@@ -13,7 +13,8 @@ aparece **depois** que acontece. Por isso a divisão de trabalho é:
 
 | O quê | Quem faz |
 | --- | --- |
-| Calendário (etapas e horários) e carros da Ferrari | ADMs, no painel, uma vez por temporada |
+| Calendário (etapas e horários) | ADMs, no painel, uma vez por temporada |
+| Carros da Ferrari na Hypercar (#50, #51, #83) com a tripulação | **Robô**, depois da primeira corrida (ou um ADM antes, se quiser) |
 | Resultado de cada corrida | **Robô do WEC**, todo dia às 7h (Brasília), com dados da OpenWEC |
 
 Termos: a OpenWEC usa os dados da Al Kamel como uso justo, não comercial e educacional.
@@ -32,6 +33,7 @@ nas páginas. Se um dia o site tiver anúncios ou vendas, rever isso.
 | `/wec/[etapa]`: programação, resultado por classe, posts, anterior/próxima | `src/app/(site)/wec/[slug]/page.tsx` |
 | Leituras do banco | `src/lib/wec/queries.ts` |
 | Item "WEC" no menu | `src/components/SiteNav.tsx` |
+| Card "Próxima corrida" na home (F1 ou WEC, a que vier primeiro) | `src/components/NextRaceCard.tsx` |
 | Migração (tabelas novas com RLS, posts antigos viram F1) | `src/migrations/*_wec.ts` |
 | Robô do WEC (cliente da API + regras) | `src/lib/wec/openwec.ts`, `src/lib/wec/sync.ts` |
 | Agendamento diário (Cron da Vercel) | `vercel.json`, `src/app/api/cron/sync-wec/route.ts` |
@@ -43,8 +45,11 @@ para quem já tinha link salvo nem para o Google.
 ## Como cadastrar (rotina dos ADMs)
 
 **Uma vez por temporada** (antes de março):
-1. **Dados do WEC → Carros**: um cadastro por carro da Ferrari (#50, #51, #83), com
-   temporada, número, equipe, modelo, classe e tripulação.
+1. **Dados do WEC → Carros** (opcional): se quiser os carros em `/wec` antes da primeira
+   corrida, cadastre #50, #51 e #83. Senão, o robô cadastra sozinho depois da primeira
+   corrida, com a tripulação que correu. Carro que já existe o robô nunca altera.
+   Ferraris de clientes na LMGT3 só entram se um ADM cadastrar (em Le Mans aparecem
+   equipes que não correm o ano todo); sem cadastro, elas aparecem no resultado como texto.
 2. **Dados do WEC → Etapas**: uma por corrida, com nome ("6 Horas de Spa"), etapa nº,
    duração, circuito, cidade, país e horário da largada. Sessões extras (Hyperpole etc.) são opcionais.
    O endereço (`/wec/6-horas-de-spa-2027`) é gerado sozinho.
@@ -85,11 +90,12 @@ As páginas se atualizam sozinhas ao salvar (hooks `revalidatePath`).
 | `context` do Payload: avisar o hook quem está gravando | `ROBOT_CONTEXT` em `sync.ts` e o `beforeChange` de `WecEvents.ts` |
 | Idempotência (rodar duas vezes não muda nada) | `normalizeRows` / `sameRows` em `sync.ts` |
 | Tratar API instável (timeout, novas tentativas, 404 esperado) | `get()` em `openwec.ts` |
+| Juntar dados de fontes diferentes num formato só | `UpcomingRace` e `pickUpcoming` em `NextRaceCard.tsx` |
+| Componente que some quando não tem o que mostrar (`return null`) | `NextRaceCard.tsx` (entre temporadas) |
 | Código compartilhado entre rotas | `src/lib/cron-auth.ts` (F1 e WEC usam a mesma checagem) |
 
 ## Próximos passos possíveis
 
-- Home: card de "próxima corrida" juntando F1 e WEC (a que vier primeiro).
 - Newsletter: o torcedor escolhe receber F1, WEC ou os dois.
 - Perfil: "Seu carro" (#50, #51 ou #83), como o "Seu piloto".
 - Dashboard do painel: próxima etapa do WEC e posts por categoria.

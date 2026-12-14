@@ -6,7 +6,7 @@
 //                                      (direto da OpenWEC, sem precisar da etapa no painel)
 import config from '@payload-config'
 import { getPayload } from 'payload'
-import { buildResultRows, fetchRaceResults, syncWec } from '../lib/wec/sync'
+import { buildResultRows, fetchRaceResults, newFerrariCars, syncWec } from '../lib/wec/sync'
 
 const args = process.argv.slice(2)
 const numbers = args.filter((arg) => /^\d+$/.test(arg)).map(Number)
@@ -20,6 +20,8 @@ if (args.includes('ver')) {
     const rows = buildResultRows(found.results, new Map())
     console.log(`${found.owEvent.name} (${found.race.session_at}) → ${rows.length} linhas`)
     console.table(rows)
+    console.log('Carros que o robô cadastraria (se ainda não existirem):')
+    console.dir(newFerrariCars(found.results, season, new Map()), { depth: 3 })
   }
   process.exit(0)
 }

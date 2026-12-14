@@ -45,6 +45,7 @@ export type WecSyncOptions = { season?: number; now?: Date; dryRun?: boolean }
 export type WecSyncReport = {
   season: number
   updated: string[] // etapas que ganharam ou mudaram de resultado
+  carsCreated: string[] // carros da Ferrari que o robô cadastrou sozinho
   unchanged: string[]
   skipped: { event: string; reason: string }[]
   preview?: Record<string, ResultRowData[]> // só no dryRun: o que seria gravado
@@ -96,6 +97,35 @@ export function buildResultRows(results: OwResult[], carsByNumber: Map<string, n
   return rows
 }
 
+// "Nyck DE" + "VRIES" → "Nyck De Vries": a cronometragem manda sobrenomes em MAIÚSCULAS.
+const tidyName = (first: string, last: string) =>
+  `${first} ${last}`
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((word) => (word.length > 1 && word === word.toUpperCase() ? word[0] + word.slice(1).toLowerCase() : word))
+    .join(' ')
+
+// Carros novos para a coleção Carros: só as Ferraris da Hypercar (os protagonistas).
+// As LMGT3 de clientes mudam muito (em Le Mans entram equipes que não correm o ano todo),
+// então ficam como texto no resultado, a não ser que um ADM cadastre.
+// Carro que já existe nunca é alterado: o que o ADM escreveu vale.
+export function newFerrariCars(results: OwResult[], season: number, carsByNumber: Map<string, number>) {
+  const seen = new Set<string>()
+  return results
+    .filter((r) => r.car_class === 'HYPERCAR' && isFerrari(r) && r.drivers.length > 0)
+    .filter((r) => !carsByNumber.has(r.car_number) && !seen.has(r.car_number) && seen.add(r.car_number))
+    .map((r) => ({
+      season,
+      number: r.car_number,
+      carClass: 'hypercar' as const,
+      team: r.team ?? 'Ferrari',
+      model: (r.vehicle ?? 'Ferrari').replace(/^Ferrari\s+/i, ''),
+      // Equipe com "Ferrari" no nome é a de fábrica (Ferrari AF Corse); as outras são clientes.
+      factory: /ferrari/i.test(r.team ?? ''),
+      drivers: r.drivers.slice(0, 4).map((d) => ({ name: tidyName(d.first_name, d.last_name) })),
+    }))
+}
+
 // Busca o resultado da corrida de uma etapa na OpenWEC (null = ainda não tem).
 export async function fetchRaceResults(season: number, round: number) {
   const owEvent = (await fetchSeasonEvents(season)).find((e) => e.round === round)
@@ -111,7 +141,7 @@ export async function syncWec(payload: Payload, options: WecSyncOptions = {}): P
   const started = Date.now()
   const now = options.now ?? new Date()
   const season = options.season ?? now.getUTCFullYear()
-  const report: WecSyncReport = { season, updated: [], unchanged: [], skipped: [], ms: 0 }
+  const report: WecSyncReport = { season, updated: [], carsCreated: [], unchanged: [], skipped: [], ms: 0 }
   if (options.dryRun) report.preview = {}
 
   const [{ docs: events }, { docs: cars }] = await Promise.all([
@@ -147,6 +177,18 @@ export async function syncWec(payload: Payload, options: WecSyncOptions = {}): P
     if (results.length === 0) {
       report.skipped.push({ event: label, reason: 'a OpenWEC ainda não tem o resultado da corrida' })
       continue
+    }
+
+    // Ferrari da Hypercar que ainda não está em Carros: o robô cadastra com a tripulação.
+    for (const car of newFerrariCars(results, season, carsByNumber)) {
+      const title = `#${car.number} ${car.team}`
+      if (options.dryRun) {
+        report.carsCreated.push(`${title} (seria cadastrado)`)
+        continue
+      }
+      const doc = await payload.create({ collection: 'wec-cars', data: car as never, depth: 0 })
+      carsByNumber.set(car.number, doc.id)
+      report.carsCreated.push(title)
     }
 
     const rows = buildResultRows(results, carsByNumber)
