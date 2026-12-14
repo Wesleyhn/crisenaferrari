@@ -62,8 +62,8 @@ export default async function Home() {
       </section>
       {/* Próxima corrida da Ferrari, na F1 ou no WEC (a que vier primeiro). */}
       <NextRaceCard className="fade-in stagger-5" />
-      {/* Só aparece para torcedores logados; a página continua estática para todos.
-          Fica depois do destaque: os dados chegam pelo /api/me enquanto a pessoa lê o topo. */}
+      {/* Logado: o card do seu piloto. Visitante: o convite para criar conta.
+          A página continua estática para todos; quem decide é o navegador. */}
       <MyDriverCard />
       <PostsSection
         eyebrow="Direto do box"

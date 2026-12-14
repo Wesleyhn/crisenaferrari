@@ -11,3 +11,9 @@ const noSubscribe = () => () => {}
 
 // No servidor (e na primeira pintura) devolve false; logo depois, o valor real.
 export const useSignedIn = () => useSyncExternalStore(noSubscribe, hasSessionCookie, () => false)
+
+// Igual, mas devolve null enquanto não dá para saber (no servidor e na primeira pintura).
+// Use quando mostrar a coisa errada por um instante incomoda: o convite para criar conta
+// não pode piscar para quem já está logado.
+export const useSessionState = () =>
+  useSyncExternalStore<boolean | null>(noSubscribe, hasSessionCookie, () => null)

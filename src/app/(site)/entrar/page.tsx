@@ -16,10 +16,11 @@ const errors: Record<string, string> = {
   link: 'Esse link expirou ou já foi usado. Peça um novo abaixo.',
 }
 
-type Props = { searchParams: Promise<{ next?: string; erro?: string }> }
+type Props = { searchParams: Promise<{ next?: string; erro?: string; modo?: string }> }
 
 export default async function LoginPage({ searchParams }: Props) {
-  const { next: rawNext, erro } = await searchParams
+  const { next: rawNext, erro, modo } = await searchParams
+  const creating = modo === 'criar'
   // Sem ?next na URL, quem decide o destino é o /auth/callback (perfil completo → home).
   const next = rawNext ? safeNext(rawNext) : ''
 
@@ -30,8 +31,8 @@ export default async function LoginPage({ searchParams }: Props) {
     <>
       <Header />
       <main className="container m-auto max-w-lg px-4 py-12">
-        <PageIntro eyebrow="Conta de torcedor" title="Entrar.">
-          Uma conta só para você guardar seu piloto favorito. Em breve: bolão, comentários e enquetes.
+        <PageIntro eyebrow="Conta de torcedor" title={creating ? 'Criar conta.' : 'Entrar.'}>
+          Grátis. Acompanhe até 3 pilotos e o seu carro no WEC direto na home. Em breve: bolão, comentários e enquetes.
         </PageIntro>
         {erro && errors[erro] && (
           <p role="alert" className="mb-6 rounded-xl border border-P4/50 bg-P4/10 px-4 py-3 font-sans text-sm text-c1">
@@ -39,7 +40,7 @@ export default async function LoginPage({ searchParams }: Props) {
           </p>
         )}
         <div className="fade-in stagger-3">
-          <LoginForm next={next} />
+          <LoginForm next={next} initialMode={creating ? 'criar' : 'entrar'} />
         </div>
       </main>
       <Footer />

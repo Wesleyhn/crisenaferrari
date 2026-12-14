@@ -25,9 +25,9 @@ const modeText: Record<Mode, { button: string; busy: string }> = {
 // Os pedidos saem do NAVEGADOR direto para o Supabase (e não do nosso servidor).
 // Assim os limites anti-abuso do Supabase contam por pessoa (pelo IP de cada um),
 // e não somam todo mundo no IP do servidor da Vercel.
-export default function LoginForm({ next }: { next: string }) {
+export default function LoginForm({ next, initialMode = 'entrar' }: { next: string; initialMode?: 'entrar' | 'criar' }) {
   const [accepted, setAccepted] = useState(false)
-  const [mode, setMode] = useState<Mode>('entrar')
+  const [mode, setMode] = useState<Mode>(initialMode)
   const [status, setStatus] = useState<Status>({ kind: 'idle' })
 
   // O endereço de volta precisa estar na lista "Redirect URLs" do Supabase.
