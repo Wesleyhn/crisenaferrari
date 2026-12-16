@@ -57,7 +57,7 @@ export function ProfileForm({
         </div>
       </fieldset>
 
-      <div className="grid grid-cols-[1fr_8rem] gap-3 max-sm:grid-cols-1">
+      <div className="grid grid-cols-[1fr_10.5rem] gap-3 max-sm:grid-cols-1">
         <div className="flex flex-col gap-2">
           <label htmlFor="displayName" className="text-sm text-c5">
             Nome de exibição <span className="text-xs">(aparece para os outros)</span>
@@ -74,7 +74,7 @@ export function ProfileForm({
         </div>
         <div className="flex flex-col gap-2">
           <label htmlFor="fanSince" className="text-sm text-c5">
-            Torcedor desde
+            Acompanha a F1 desde
           </label>
           <input
             id="fanSince"

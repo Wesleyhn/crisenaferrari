@@ -93,7 +93,7 @@ Um torcedor pediu para escolher mais de um piloto. Aproveitamos e completamos o 
 | Até 3 pilotos | 1 principal (o card grande da home) + até 2 em "Também acompanha" | `otherDrivers` em `src/collections/Fans.ts` |
 | Carro no WEC | #50, #51 ou #83; o card mostra o último resultado dele | `wecCar`; `summarizeWecCar` em `src/app/api/me/route.ts` |
 | Avatar | 8 capacetes desenhados em SVG, nas cores da Ferrari e da Itália | `src/lib/avatars.ts`, `src/components/HelmetAvatar.tsx` |
-| Torcedor desde | Ano em que começou a torcer (opcional) | `fanSince` |
+| Acompanha a F1 desde | Ano em que começou a acompanhar a F1 (opcional; nem todo mundo aqui é tifoso) | `fanSince` |
 | Newsletter por assunto | F1 e WEC, só F1 ou só WEC; o envio filtra pela categoria do post | `newsletterTopic`; `subscribers` em `src/lib/newsletter/send.ts` |
 
 Por que o avatar não é foto: foto é dado pessoal (LGPD), precisa de moderação e ocupa
@@ -175,3 +175,28 @@ No computador, nada mudou.
 | `env(safe-area-inset-bottom)`: espaço da barrinha do iPhone | `MobileBar.module.css` |
 | Camadas do CSS (`@layer`): o CSS do Payload fica numa camada, o nosso ganha sem `!important` | comentário no `custom.scss` |
 | `useNav()` do `@payloadcms/ui`: abrir o menu do Payload pelo nosso botão | `MobileBar.tsx` |
+
+## Dashboard: pilotos, WEC e anos
+
+| Seção | O que mostra |
+| --- | --- |
+| Pilotos mais acompanhados | Todos os pilotos com pelo menos 1 seguidor, separando quem escolheu como principal de quem "também acompanha"; no fim, os que ninguém acompanha |
+| WEC | Quantos escolheram carro, quantos não escolheram e o ranking #50, #51 e #83 |
+| Desde quando acompanham a F1 | Um gráfico com uma barra por ano, o total por década e o ano mais citado |
+
+"Não acompanham" o WEC são os perfis **sem carro escolhido**: pode incluir quem só não
+atualizou o perfil.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/admin/stats.ts` | As consultas (`drivers`, `wecCars`, `years`) |
+| `src/components/admin/DashboardSections.tsx` | O desenho das três seções |
+
+### Conceitos
+
+| Conceito | Onde ver |
+| --- | --- |
+| `left join` a partir dos pilotos: traz também quem tem zero seguidores | consulta `drivers` em `stats.ts` |
+| `count(*) filter (where …)`: duas contagens na mesma consulta | `count` e `main` em `stats.ts` |
+| Preencher os anos vazios com zero, para a distância entre as barras ser verdadeira | `fillYears` em `stats.ts` |
+| `columns: 2`: lista que continua na coluna ao lado | `.drivers` em `Dashboard.module.css` |

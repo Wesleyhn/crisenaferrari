@@ -36,7 +36,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
           </li>
           <li>
             <strong>O que você escolhe no perfil</strong>: nome de exibição, avatar (um capacete desenhado, não uma
-            foto), os pilotos e o carro do WEC que acompanha e, se quiser, o ano em que começou a torcer. Tudo
+            foto), os pilotos e o carro do WEC que acompanha e, se quiser, o ano em que começou a acompanhar a F1. Tudo
             opcional, menos o nome, e dá para mudar quando quiser.
           </li>
           <li>

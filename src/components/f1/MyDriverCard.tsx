@@ -95,7 +95,7 @@ export default function MyDriverCard() {
                 <HelmetAvatar avatar={me.avatar} className="size-7 shrink-0" />
                 <span>
                   Seu piloto · Forza, {me.displayName}!
-                  {me.fanSince && <span className="normal-case tracking-normal"> · tifoso desde {me.fanSince}</span>}
+                  {me.fanSince && <span className="normal-case tracking-normal"> · acompanha a F1 desde {me.fanSince}</span>}
                 </span>
               </span>
               <h2 id="seu-piloto" className="mt-1 font-display text-5xl leading-none font-bold text-c1 uppercase max-md:text-4xl">

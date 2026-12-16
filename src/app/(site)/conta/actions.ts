@@ -49,7 +49,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const rawSince = String(formData.get('fanSince') ?? '').trim()
   const fanSince = rawSince ? Number(rawSince) : null
   if (fanSince !== null && (!Number.isInteger(fanSince) || fanSince < 1950 || fanSince > new Date().getFullYear())) {
-    return { error: `"Torcedor desde" precisa ser um ano entre 1950 e ${new Date().getFullYear()}.` }
+    return { error: `"Acompanha a F1 desde" precisa ser um ano entre 1950 e ${new Date().getFullYear()}.` }
   }
 
   // Newsletter: checkbox marcado chega como "on"; desmarcado nem chega no formulário.

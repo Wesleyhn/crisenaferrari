@@ -1,6 +1,7 @@
 import Link from 'next/link'
 import type { ServerProps } from 'payload'
 import { getDashboardStats } from '@/lib/admin/stats'
+import { DriversSection, SinceSection, WecSection } from './DashboardSections'
 import s from './Dashboard.module.css'
 
 // Painel interno: aparece no topo de /admin (admin.components.beforeDashboard no payload.config).
@@ -40,7 +41,6 @@ export async function Dashboard({ payload, user }: ServerProps) {
   const st = await getDashboardStats(payload)
   const firstName = String((user as { name?: string } | undefined)?.name ?? '').split(' ')[0]
   const today = new Intl.DateTimeFormat('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Sao_Paulo' }).format(new Date())
-  const maxDriver = Math.max(1, ...st.drivers.map((d) => d.count))
   const maxWeek = Math.max(1, ...st.weeks.map((w) => w.count))
 
   return (
@@ -84,33 +84,12 @@ export async function Dashboard({ payload, user }: ServerProps) {
         />
       </div>
 
-      <h3 className={s.section}>Detalhes</h3>
-      <div className={s.grid}>
-        <div className={s.card}>
-          <div className={s.cardHead}>
-            <h4 className={s.cardTitle}>Pilotos mais acompanhados</h4>
-            <span className={s.more}>{st.fans.withDriver} escolha(s)</span>
-          </div>
-          {st.drivers.length === 0 ? (
-            <p className={s.empty}>Ninguém escolheu piloto ainda.</p>
-          ) : (
-            <ol className={s.rank}>
-              {st.drivers.map((d) => (
-                <li key={d.slug} className={s.rankRow} title={`${d.name}${d.team ? ` (${d.team})` : ''}: ${d.count} torcedor(es)`}>
-                  <span className={s.rankName}>
-                    <span className={s.dot} style={{ background: d.color }} aria-hidden />
-                    {d.name}
-                  </span>
-                  <span className={s.track}>
-                    <span className={s.bar} style={{ width: `${(d.count / maxDriver) * 100}%` }} />
-                  </span>
-                  <span className={s.num}>{d.count}</span>
-                </li>
-              ))}
-            </ol>
-          )}
-        </div>
+      <DriversSection drivers={st.drivers} unfollowed={st.driversUnfollowed} fans={st.fans} />
+      <WecSection wec={st.wec} total={st.fans.total} />
+      <SinceSection since={st.since} total={st.fans.total} />
 
+      <h3 className={s.section}>Comunidade e blog</h3>
+      <div className={s.grid}>
         <div className={s.card}>
           <div className={s.cardHead}>
             <h4 className={s.cardTitle}>Novos torcedores por semana</h4>

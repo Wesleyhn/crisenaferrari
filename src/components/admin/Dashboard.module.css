@@ -31,7 +31,6 @@ a.more:hover { color: var(--theme-text); }
 .empty { margin: 0; color: var(--theme-elevation-600); }
 
 .rank { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.rankRow { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr) 2.5ch; align-items: center; gap: 10px; font-size: 13px; }
 .rankName { display: flex; align-items: center; gap: 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--theme-text); }
 .dot { flex: none; width: 10px; height: 10px; border-radius: 50%; }
 .track { height: 8px; border-radius: 4px; background: var(--theme-elevation-100); overflow: hidden; }
@@ -56,6 +55,43 @@ a.more:hover { color: var(--theme-text); }
 .list a:hover { color: #d91720; }
 .foot { margin: 14px 0 0; padding-top: 12px; border-top: 1px solid var(--theme-elevation-100); font-size: 12px; color: var(--theme-elevation-600); }
 
+/* Seções de pilotos, WEC e anos (DashboardSections.tsx). */
+.block { margin-bottom: calc(var(--base) * 1.5); }
+.driverRow .rankName { white-space: normal; line-height: 1.25; } /* nome comprido quebra linha em vez de cortar */
+.pct { text-align: right; font-size: 12px; font-variant-numeric: tabular-nums; color: var(--theme-elevation-600); }
+.split { display: flex; gap: 2px; height: 10px; }
+.barOther { background: var(--theme-elevation-400); }
+.splitBig { height: 14px; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--theme-elevation-600); }
+.legend > span { display: inline-flex; align-items: center; gap: 6px; }
+.keyMain, .keyOther { width: 10px; height: 10px; border-radius: 3px; background: #d91720; }
+.keyOther { background: var(--theme-elevation-400); }
+
+/* Ranking em duas colunas: lê de cima para baixo e continua na coluna da direita. */
+.drivers { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 40px; }
+.driverRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 3ch 5ch; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; break-inside: avoid; }
+/* Celular e iPad: mais largura para o nome, menos para a barra. */
+@media (max-width: 1024px) {
+  .driverRow { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 3ch 5ch; gap: 8px; }
+}
+
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.duo > div { display: flex; flex-direction: column; gap: 4px; }
+.carRow { display: grid; grid-template-columns: 4ch minmax(0, 1fr) 3ch 5ch; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; }
+.carNum { font-weight: 600; color: var(--theme-text); }
+
+.years { display: flex; align-items: flex-end; gap: 2px; height: 200px; }
+.year { flex: 1; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; }
+.yearNum { font-size: 12px; line-height: 1; color: var(--theme-text); font-variant-numeric: tabular-nums; }
+.yearBar { flex: 0 1 auto; width: 100%; max-width: 24px; border-radius: 4px 4px 0 0; background: #d91720; }
+.year:hover .yearBar { background: #ef1b24; }
+/* O rótulo é mais largo que a barra: fica centralizado e pode passar por cima das vizinhas. */
+.yearLabel { flex: none; display: flex; justify-content: center; width: 100%; height: 18px; padding-top: 4px; border-top: 1px solid var(--theme-elevation-200); font-size: 11px; color: var(--theme-elevation-600); white-space: nowrap; }
+.decades { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px 24px; margin: 16px 0 0; }
+.decades div { display: flex; gap: 8px; font-size: 13px; }
+.decades dt { color: var(--theme-elevation-600); }
+.decades dd { margin: 0; font-weight: 600; color: var(--theme-text); font-variant-numeric: tabular-nums; }
+
 /* Celular: rótulos quebram linha em vez de cortar ("Escolheram piloto"),
    título menor e botões do topo dividindo a largura. */
 @media (max-width: 640px) {
@@ -67,4 +103,9 @@ a.more:hover { color: var(--theme-text); }
   .btn { flex: 1; justify-content: center; height: 44px; }
   .pairs { grid-template-columns: 1fr; }
   .list a { display: block; padding: 4px 0; }
+  .cardHead { flex-wrap: wrap; }
+  .drivers { columns: 1; }
+  .years { height: 160px; gap: 1px; }
+  .yearNum { display: none; }
+  .yearBar { border-radius: 2px 2px 0 0; }
 }

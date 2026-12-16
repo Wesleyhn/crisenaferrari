@@ -66,7 +66,7 @@ export const Fans: CollectionConfig = {
       type: 'row',
       fields: [
         { name: 'avatar', label: 'Avatar', type: 'select', options: avatarOptions, admin: { width: '50%' } },
-        { name: 'fanSince', label: 'Torcedor desde', type: 'number', min: 1950, max: 2100, admin: { width: '50%' } },
+        { name: 'fanSince', label: 'Acompanha a F1 desde', type: 'number', min: 1950, max: 2100, admin: { width: '50%' } },
       ],
     },
     {
