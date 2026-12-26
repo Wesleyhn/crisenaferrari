@@ -17,8 +17,9 @@ export async function findOpenRace(p: Payload, now = new Date()) {
 
 // Grava (ou troca) o palpite de um torcedor. Tudo o que vem do formulário é conferido aqui,
 // inclusive o prazo: o relógio que vale é o do servidor, não o do celular de quem joga.
-export async function savePick(p: Payload, fan: { id: number; blocked?: boolean | null }, form: FormData, now = new Date()): Promise<PickState> {
+export async function savePick(p: Payload, fan: { id: number; blocked?: boolean | null; handle?: string | null }, form: FormData, now = new Date()): Promise<PickState> {
   if (fan.blocked) return { error: 'Sua conta está bloqueada. Fale com os ADMs.' }
+  if (!fan.handle) return { error: 'Escolha o seu nickname em Minha conta antes de palpitar.' } // é o nome no ranking
 
   const race = await findOpenRace(p, now)
   // A página pode ter ficado aberta desde antes do prazo: o GP do formulário precisa ser o aberto agora.

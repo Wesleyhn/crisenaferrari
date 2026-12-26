@@ -77,6 +77,13 @@ export default async function PoolPage() {
                     </div>
                   ) : fan.blocked ? (
                     <p className="font-sans text-c5">Sua conta está bloqueada e não participa do bolão. Fale com os ADMs.</p>
+                  ) : !fan.handle ? (
+                    <div className="font-sans">
+                      <p className="mb-4 text-c5">Falta só o seu nickname: é o nome que aparece para os outros no ranking.</p>
+                      <Link href="/conta#nickname" className="inline-flex h-12 items-center rounded-xl bg-P4 px-6 font-medium text-c1">
+                        Escolher nickname
+                      </Link>
+                    </div>
                   ) : (
                     // key: GP novo = formulário novo, sem sobrar escolha do anterior.
                     <PickForm key={open.id} raceId={open.id} drivers={options} pick={mine} />

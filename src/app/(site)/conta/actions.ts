@@ -4,7 +4,7 @@ import { refresh } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { WEC_CAR_NUMBERS, isAvatarKey } from '@/lib/avatars'
 import { deleteFanAccount, ensureFan, getAuthUser } from '@/lib/fans'
-import { pickHandle } from '@/lib/handle'
+import { cleanNickname, nicknameProblem } from '@/lib/nickname'
 import { payload } from '@/lib/payload'
 import { createClient } from '@/lib/supabase/server'
 
@@ -14,8 +14,8 @@ import { createClient } from '@/lib/supabase/server'
 
 export type ProfileState = { ok?: boolean; error?: string }
 
-// Letras (com acento), números, espaço e . _ -
-const NAME_PATTERN = /^[\p{L}\p{N} ._-]+$/u
+// Letras (com acento), números, espaço e . _ - '
+const NAME_PATTERN = /^[\p{L}\p{N} ._'’-]+$/u
 
 export async function updateProfile(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
   const user = await getAuthUser()
@@ -25,8 +25,18 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   if (fan.blocked) return { error: 'Sua conta está bloqueada. Fale com os ADMs.' }
 
   const displayName = String(formData.get('displayName') ?? '').trim().replace(/\s+/g, ' ')
-  if (displayName.length < 2 || displayName.length > 30) return { error: 'O nome precisa ter de 2 a 30 caracteres.' }
-  if (!NAME_PATTERN.test(displayName)) return { error: 'Use só letras, números, espaço, ponto, hífen ou _.' }
+  if (displayName.length < 2 || displayName.length > 60) return { error: 'O nome precisa ter de 2 a 60 caracteres.' }
+  if (!NAME_PATTERN.test(displayName)) return { error: 'No nome, use só letras, números, espaço, ponto, hífen, apóstrofo ou _.' }
+
+  const p = await payload()
+  const handle = cleanNickname(formData.get('nickname'))
+  const problem = nicknameProblem(handle)
+  // Quem já tem um nickname fora das regras atuais pode continuar com ele.
+  if (problem && handle !== fan.handle) return { error: problem }
+  const isTaken = async () =>
+    (await p.count({ collection: 'fans', where: { handle: { equals: handle }, id: { not_equals: fan.id } } })).totalDocs > 0
+  const taken = { error: `@${handle} já tem dono. Escolha outro nickname.` }
+  if (await isTaken()) return taken
 
   // Os ids dos pilotos vêm do navegador: conferimos se existem mesmo, sem repetir.
   const toId = (value: FormDataEntryValue | null) => (value ? Number(value) : null)
@@ -38,7 +48,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const ids = [favoriteDriver, ...otherDrivers].filter((id): id is number => id !== null)
   if (ids.some((id) => !Number.isInteger(id))) return { error: 'Piloto inválido.' }
   if (ids.length > 0) {
-    const found = await (await payload()).count({ collection: 'drivers', where: { id: { in: ids } } })
+    const found = await p.count({ collection: 'drivers', where: { id: { in: ids } } })
     if (found.totalDocs !== ids.length) return { error: 'Piloto inválido.' }
   }
 
@@ -61,15 +71,17 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const rawTopic = String(formData.get('newsletterTopic') ?? 'all')
   const newsletterTopic = rawTopic === 'f1' || rawTopic === 'wec' ? rawTopic : 'all'
 
-  // O endereço do perfil público acompanha o nome: quem troca o nome não quer o antigo no link.
-  const p = await payload()
-  const handle = fan.handle ? await pickHandle(p, fan, displayName) : fan.handle
-
-  await p.update({
-    collection: 'fans',
-    id: fan.id,
-    data: { displayName, handle, favoriteDriver, otherDrivers, wecCar, avatar, fanSince, newsletter, newsletterConsentAt, newsletterTopic },
-  })
+  try {
+    await p.update({
+      collection: 'fans',
+      id: fan.id,
+      data: { displayName, handle, favoriteDriver, otherDrivers, wecCar, avatar, fanSince, newsletter, newsletterConsentAt, newsletterTopic },
+    })
+  } catch (err) {
+    // Duas pessoas pediram o mesmo nickname no mesmo instante: o banco só aceita a primeira.
+    if (await isTaken()) return taken
+    throw err
+  }
   // Perfil salvo: volta para a home, que mostra o cartão do piloto escolhido.
   // (redirect lança um "erro" especial que o Next transforma em navegação; nada roda depois dele.)
   redirect('/')
@@ -89,13 +101,11 @@ export async function setPublicProfile(_prev: ProfileState, formData: FormData):
   }
 
   if (fan.blocked) return { error: 'Sua conta está bloqueada. Fale com os ADMs.' }
+  if (!fan.handle) return { error: 'Escolha e salve o seu nickname antes de ativar.' }
   await p.update({
     collection: 'fans',
     id: fan.id,
-    data: {
-      handle: await pickHandle(p, fan, fan.displayName),
-      publicProfileAt: fan.publicProfileAt ?? new Date().toISOString(),
-    },
+    data: { publicProfileAt: fan.publicProfileAt ?? new Date().toISOString() },
   })
   refresh()
   return { ok: true }

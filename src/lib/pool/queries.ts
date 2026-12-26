@@ -57,9 +57,9 @@ export async function getPool(p: Payload, season: number, fanId: number | null, 
     where: { id: { in: fanIds }, blocked: { not_equals: true } },
     pagination: false,
     depth: 0,
-    select: { displayName: true, avatar: true },
+    select: { handle: true, avatar: true },
   })
-  const players = new Map(fans.map((f) => [f.id, { fanId: f.id, name: f.displayName, avatar: f.avatar ?? null }]))
+  const players = new Map(fans.map((f) => [f.id, { fanId: f.id, name: f.handle ? `@${f.handle}` : 'Torcedor', avatar: f.avatar ?? null }]))
 
   // Resultado oficial de cada GP. Sem resultado ainda = fica fora do mapa e não pontua.
   const outcomes = new Map(

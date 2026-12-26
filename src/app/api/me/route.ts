@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { buildFanProfile } from '@/lib/fan-profile'
+import { buildFanProfile, type FanProfile } from '@/lib/fan-profile'
 import { getAuthUser } from '@/lib/fans'
 import { payload } from '@/lib/payload'
 
@@ -9,6 +9,9 @@ import { payload } from '@/lib/payload'
 // "private, no-store": a resposta é de UMA pessoa. Sem isso, um cache no caminho
 // (CDN, navegador) poderia mostrar o piloto de um torcedor para outro.
 const headers = { 'Cache-Control': 'private, no-store' }
+
+// firstName: só para o "Forza, …!" de quem está logado. Nunca entra no perfil público.
+export type MeResponse = FanProfile & { firstName: string }
 
 export async function GET() {
   const user = await getAuthUser()
@@ -23,5 +26,8 @@ export async function GET() {
   const fan = docs[0]
   if (!fan) return NextResponse.json(null, { status: 404, headers })
 
-  return NextResponse.json(await buildFanProfile(fan), { headers })
+  return NextResponse.json(
+    { ...(await buildFanProfile(fan)), firstName: fan.displayName.split(' ')[0] } satisfies MeResponse,
+    { headers },
+  )
 }

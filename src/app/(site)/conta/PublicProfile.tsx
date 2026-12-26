@@ -4,8 +4,9 @@ import Link from 'next/link'
 import { useActionState, useState } from 'react'
 import { setPublicProfile, type ProfileState } from './actions'
 
-// path = endereço do perfil quando está ligado; null = desligado.
-export default function PublicProfile({ path }: { path: string | null }) {
+// Precisa de nickname (é o endereço). active = o torcedor ligou o perfil público.
+export default function PublicProfile({ nickname, active }: { nickname: string | null; active: boolean }) {
+  const path = active && nickname ? `/torcedor/${nickname}` : null
   const [state, action, pending] = useActionState<ProfileState, FormData>(setPublicProfile, {})
   const [message, setMessage] = useState('')
 
@@ -47,16 +48,26 @@ export default function PublicProfile({ path }: { path: string | null }) {
               Copiar link
             </button>
           </div>
-          <p className="text-xs">Se você trocar o nome de exibição, o link muda e o antigo para de funcionar.</p>
+          <p className="text-xs">Se você trocar o nickname, o link muda e o antigo para de funcionar.</p>
         </>
       ) : (
         <p>
-          Ganhe um link para mandar no grupo, com seu nome, avatar, desde quando acompanha a F1, seus pilotos, seu carro
-          no WEC e sua posição no bolão. Seu e-mail nunca aparece. Dá para desativar quando quiser.
+          Ganhe um link para mandar no grupo, com seu nickname, avatar, desde quando acompanha a F1, seus pilotos, seu carro
+          no WEC e sua posição no bolão. Seu nome e seu e-mail nunca aparecem. Dá para desativar quando quiser.
         </p>
       )}
 
-      <form action={action}>
+      {!nickname && (
+        <p className="text-c1">
+          Primeiro,{' '}
+          <a href="#nickname" className="underline">
+            escolha o seu nickname
+          </a>{' '}
+          e salve o perfil.
+        </p>
+      )}
+
+      <form action={action} hidden={!nickname}>
         <input type="hidden" name="public" value={path ? '0' : '1'} />
         <button
           type="submit"

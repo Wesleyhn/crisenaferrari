@@ -7,7 +7,7 @@ import { asCar, getWecCars, getWecEvents, getWecSeason } from '@/lib/wec/queries
 
 // O perfil do torcedor pronto para mostrar. Usado em dois lugares:
 // /api/me (o cartão da home, só para o dono) e /torcedor/[handle] (a página pública).
-// Aqui só entra o que PODE ser público: nada de e-mail, newsletter ou datas da conta.
+// Aqui só entra o que PODE ser público: nada de nome, e-mail, newsletter ou datas da conta.
 
 type OtherDriver = { slug: string; name: string; number: number | null; color: string; position: string | null; points: string | null }
 type WecCarSummary = {
@@ -19,7 +19,7 @@ type WecCarSummary = {
 }
 
 export type FanProfile = {
-  displayName: string
+  nickname: string | null
   avatar: string | null
   fanSince: number | null
   otherDrivers: OtherDriver[]
@@ -45,7 +45,7 @@ export type FanProfile = {
 export const getPublicFan = cache(async (handle: string) => {
   const { docs } = await (await payload()).find({
     collection: 'fans',
-    where: { handle: { equals: handle }, publicProfileAt: { exists: true }, blocked: { not_equals: true } },
+    where: { handle: { equals: handle.toLowerCase() }, publicProfileAt: { exists: true }, blocked: { not_equals: true } },
     limit: 1,
     depth: 2, // favoriteDriver → team
   })
@@ -60,7 +60,7 @@ export async function buildFanProfile(fan: Fan): Promise<FanProfile> {
     summarizeWecCar(fan.wecCar ?? null),
   ])
   const profile = {
-    displayName: fan.displayName,
+    nickname: fan.handle ?? null,
     avatar: fan.avatar ?? null,
     fanSince: fan.fanSince ?? null,
     otherDrivers,

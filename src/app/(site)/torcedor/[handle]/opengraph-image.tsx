@@ -32,6 +32,9 @@ export default async function FanImage({ params }: { params: Promise<{ handle: s
 
   const me = await buildFanProfile(fan)
   const photo = await loadPhoto(me.driver?.headshotUrl)
+  // Nickname comprido encolhe para caber ao lado da foto.
+  const name = `@${me.nickname}`
+  const nameSize = Math.min(72, Math.floor((photo ? 510 : 900) / (name.length * 0.62)))
   const facts = [
     me.driver && { label: 'Piloto', value: `${me.driver.firstName} ${me.driver.lastName}` },
     me.otherDrivers.length > 0 && { label: 'Também acompanha', value: me.otherDrivers.map((o) => o.name).join(', ') },
@@ -47,8 +50,8 @@ export default async function FanImage({ params }: { params: Promise<{ handle: s
               {/* O tamanho vem do Tailwind no site; aqui precisa ir no próprio SVG. */}
               {cloneElement(HelmetAvatar({ avatar: me.avatar, className: '' }), { width: 140, height: 140 })}
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', width: photo ? 580 : 900 }}>
-              <div style={{ display: 'flex', fontSize: me.displayName.length > 16 ? 52 : 72, lineHeight: 1.1 }}>{me.displayName}</div>
+            <div style={{ display: 'flex', flexDirection: 'column', width: photo ? 510 : 900 }}>
+              <div style={{ display: 'flex', fontSize: nameSize, lineHeight: 1.1, wordBreak: 'break-all' }}>{name}</div>
               {me.fanSince ? (
                 <div style={{ display: 'flex', marginTop: 10, fontSize: 30, color: colors.muted }}>{`Acompanha a F1 desde ${me.fanSince}`}</div>
               ) : null}

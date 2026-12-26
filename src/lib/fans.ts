@@ -32,7 +32,7 @@ export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
 })
 
 // Nome inicial: o primeiro nome que veio do Google; sem isso, "Tifoso 1234".
-// Nunca usamos o começo do e-mail: o nome pode aparecer em público (comentários, bolão).
+// Só a própria pessoa vê este nome. Em público aparece o nickname, que ela mesma escolhe.
 const defaultName = (user: AuthUser) =>
   user.name?.split(/\s+/)[0]?.slice(0, 30) || `Tifoso ${Math.floor(1000 + Math.random() * 9000)}`
 

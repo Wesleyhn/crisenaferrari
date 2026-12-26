@@ -3,7 +3,7 @@
 import Image from 'next/image'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
-import type { FanProfile } from '@/lib/fan-profile'
+import type { MeResponse } from '@/app/api/me/route'
 import HelmetAvatar from '@/components/HelmetAvatar'
 import { AVATARS } from '@/lib/avatars'
 import { useSessionState } from '@/lib/use-signed-in'
@@ -13,13 +13,13 @@ import { useSessionState } from '@/lib/use-signed-in'
 export default function MyDriverCard() {
   const session = useSessionState() // null = ainda não sabemos (servidor / primeira pintura)
   const signedIn = session === true
-  const [me, setMe] = useState<FanProfile | null>(null)
+  const [me, setMe] = useState<MeResponse | null>(null)
 
   useEffect(() => {
     if (!signedIn) return
     let active = true // evita atualizar a tela se o componente sair antes da resposta
     fetch('/api/me', { cache: 'no-store' })
-      .then((res) => (res.ok ? (res.json() as Promise<FanProfile>) : null))
+      .then((res) => (res.ok ? (res.json() as Promise<MeResponse>) : null))
       .then((data) => active && setMe(data))
       .catch(() => {})
     return () => {
@@ -41,7 +41,7 @@ export default function MyDriverCard() {
           <span className="flex items-center gap-4 text-c5">
             <HelmetAvatar avatar={me.avatar} className="size-10 shrink-0" />
             <span>
-              <strong className="text-c1">Forza, {me.displayName}!</strong> Escolha seu piloto principal para
+              <strong className="text-c1">Forza, {me.firstName}!</strong> Escolha seu piloto principal para
               acompanhar ele aqui.
             </span>
           </span>
@@ -94,7 +94,7 @@ export default function MyDriverCard() {
               <span className="flex items-center gap-3 font-sans text-xs tracking-widest text-c5 uppercase">
                 <HelmetAvatar avatar={me.avatar} className="size-7 shrink-0" />
                 <span>
-                  Seu piloto · Forza, {me.displayName}!
+                  Seu piloto · Forza, {me.firstName}!
                   {me.fanSince && <span className="normal-case tracking-normal"> · acompanha a F1 desde {me.fanSince}</span>}
                 </span>
               </span>
@@ -141,7 +141,7 @@ export default function MyDriverCard() {
 }
 
 // Embaixo do card principal: os outros pilotos e o carro do WEC (se o torcedor escolheu).
-function Extras({ me }: { me: FanProfile }) {
+function Extras({ me }: { me: MeResponse }) {
   const car = me.wecCar
   if (me.otherDrivers.length === 0 && !car) return null
 

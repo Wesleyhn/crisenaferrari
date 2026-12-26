@@ -37,8 +37,8 @@ export default async function AccountPage() {
     <>
       <Header />
       <main className="container m-auto max-w-lg px-4 py-12">
-        <PageIntro eyebrow="Conta de torcedor" title={`Forza, ${fan.displayName}!`}>
-          Entrou como <span className="text-c1">{user.email ?? 'torcedor'}</span>. Só você vê o seu e-mail.
+        <PageIntro eyebrow="Conta de torcedor" title={`Forza, ${fan.displayName.split(' ')[0]}!`}>
+          Entrou como <span className="text-c1">{user.email ?? 'torcedor'}</span>. Só você vê o seu e-mail e o seu nome.
         </PageIntro>
 
         {fan.blocked && (
@@ -66,6 +66,7 @@ export default async function AccountPage() {
           <h2 className="mb-5 font-display text-2xl font-bold text-c1 uppercase">Perfil</h2>
           <ProfileForm
             values={{
+              nickname: fan.handle ?? '',
               displayName: fan.displayName,
               favoriteDriver: idOf(fan.favoriteDriver),
               otherDrivers: (fan.otherDrivers ?? []).map(idOf).filter((id): id is number => id !== null),
@@ -84,7 +85,7 @@ export default async function AccountPage() {
         {!fan.blocked && (
           <section className="mt-6 rounded-2xl border border-b4 bg-b1 p-6">
             <h2 className="mb-2 font-display text-2xl font-bold text-c1 uppercase">Perfil para compartilhar</h2>
-            <PublicProfile path={fan.publicProfileAt && fan.handle ? `/torcedor/${fan.handle}` : null} />
+            <PublicProfile nickname={fan.handle ?? null} active={Boolean(fan.publicProfileAt)} />
           </section>
         )}
 

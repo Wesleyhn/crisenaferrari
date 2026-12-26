@@ -1,7 +1,8 @@
 'use client'
 
-import { useActionState } from 'react'
+import { startTransition, useActionState } from 'react'
 import HelmetAvatar from '@/components/HelmetAvatar'
+import { NICKNAME_MAX, NICKNAME_MIN } from '@/lib/nickname'
 import { deleteAccount, updateProfile, type ProfileState } from './actions'
 
 type DriverOption = { id: number; label: string }
@@ -9,6 +10,7 @@ type CarOption = { number: string; label: string }
 type AvatarOption = { value: string; label: string }
 
 export type ProfileValues = {
+  nickname: string
   displayName: string
   favoriteDriver: number | null
   otherDrivers: number[]
@@ -43,7 +45,16 @@ export function ProfileForm({
   const year = new Date().getFullYear()
 
   return (
-    <form action={action} className="flex flex-col gap-6 font-sans">
+    // onSubmit em vez de action={...}: o React limpa o formulário depois de uma action,
+    // e quem escolhesse um nickname já usado perderia o resto do que preencheu.
+    <form
+      onSubmit={(e) => {
+        e.preventDefault()
+        const data = new FormData(e.currentTarget)
+        startTransition(() => action(data))
+      }}
+      className="flex flex-col gap-6 font-sans"
+    >
       <fieldset>
         <legend className={legendClass}>Avatar</legend>
         <div className="grid grid-cols-4 gap-2">
@@ -57,10 +68,40 @@ export function ProfileForm({
         </div>
       </fieldset>
 
+      <div className="flex flex-col gap-2">
+        <label htmlFor="nickname" className="text-sm text-c5">
+          Nickname <span className="text-xs">(aparece para os outros)</span>
+        </label>
+        <div className="relative">
+          <span className="absolute inset-y-0 left-4 flex items-center text-c5" aria-hidden="true">
+            @
+          </span>
+          <input
+            id="nickname"
+            name="nickname"
+            defaultValue={values.nickname}
+            required
+            minLength={NICKNAME_MIN}
+            maxLength={NICKNAME_MAX}
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            placeholder="ze_da_curva"
+            aria-describedby="nickname-ajuda"
+            className={`${inputClass} scroll-mt-24 pl-9 lowercase`}
+          />
+        </div>
+        <p id="nickname-ajuda" className="text-xs text-c5">
+          Só seu: ninguém mais pode usar o mesmo. É o seu nome no bolão e no link do seu perfil. Letras sem acento,
+          números, hífen e _.
+        </p>
+      </div>
+
       <div className="grid grid-cols-[1fr_10.5rem] gap-3 max-sm:grid-cols-1">
         <div className="flex flex-col gap-2">
           <label htmlFor="displayName" className="text-sm text-c5">
-            Nome de exibição <span className="text-xs">(aparece para os outros)</span>
+            Nome e sobrenome <span className="text-xs">(só você vê)</span>
           </label>
           <input
             id="displayName"
@@ -68,7 +109,8 @@ export function ProfileForm({
             defaultValue={values.displayName}
             required
             minLength={2}
-            maxLength={30}
+            maxLength={60}
+            autoComplete="name"
             className={inputClass}
           />
         </div>

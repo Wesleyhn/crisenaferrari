@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, loggedIn } from '../access'
 import { WEC_CAR_NUMBERS, avatarOptions } from '../lib/avatars'
+import { cleanNickname, nicknameProblem } from '../lib/nickname'
 
 // Perfil dos torcedores que criam conta no site.
 // O login (Google ou e-mail e senha) fica no Supabase Auth; aqui guardamos só o perfil,
@@ -14,8 +15,8 @@ export const Fans: CollectionConfig = {
   labels: { singular: 'Torcedor', plural: 'Torcedores' },
   admin: {
     group: 'Comunidade',
-    useAsTitle: 'displayName',
-    defaultColumns: ['displayName', 'favoriteDriver', 'wecCar', 'newsletter', 'blocked', 'createdAt'],
+    useAsTitle: 'handle',
+    defaultColumns: ['handle', 'favoriteDriver', 'wecCar', 'newsletter', 'blocked', 'createdAt'],
     description: 'Contas criadas no site. Para apagar a conta de alguém (pedido LGPD), use a página /conta do próprio torcedor ou peça ao admin.',
   },
   access: {
@@ -45,10 +46,25 @@ export const Fans: CollectionConfig = {
     },
     {
       name: 'displayName',
-      label: 'Nome de exibição',
+      label: 'Nome e sobrenome',
       type: 'text',
       required: true,
-      maxLength: 30,
+      maxLength: 60,
+      // Só a própria pessoa vê, em /conta. Nem o painel mostra: a equipe identifica pelo nickname.
+      // (a Local API, usada pelo site no servidor, ignora esta regra)
+      access: { read: () => false, update: () => false },
+    },
+    {
+      name: 'handle',
+      label: 'Nickname',
+      type: 'text',
+      unique: true, // o banco garante: dois torcedores nunca têm o mesmo
+      hooks: { beforeValidate: [({ value }) => (value === undefined ? undefined : cleanNickname(value) || null)] },
+      validate: (value: unknown) => (value ? (nicknameProblem(String(value)) ?? true) : true),
+      admin: {
+        description:
+          'O nome público: aparece no bolão e no endereço crisenaferrari.com.br/torcedor/… Se for ofensivo, apague: a pessoa terá de escolher outro.',
+      },
     },
     {
       name: 'favoriteDriver',
@@ -93,13 +109,6 @@ export const Fans: CollectionConfig = {
       label: 'Perfil público desde',
       type: 'date', // vazio = privado. A data também registra quando a pessoa autorizou (LGPD)
       admin: { position: 'sidebar', readOnly: true, description: 'Só o próprio torcedor liga ou desliga, em /conta.' },
-    },
-    {
-      name: 'handle',
-      label: 'Endereço do perfil',
-      type: 'text',
-      unique: true,
-      admin: { position: 'sidebar', readOnly: true, description: 'crisenaferrari.com.br/torcedor/…' },
     },
     {
       name: 'newsletter',

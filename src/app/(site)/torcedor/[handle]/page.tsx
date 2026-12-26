@@ -18,8 +18,8 @@ export const dynamic = 'force-dynamic'
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const fan = await getPublicFan((await params).handle)
   if (!fan) return { title: 'Página não encontrada', robots: { index: false } }
-  const title = `${fan.displayName} · Torcedor`
-  const description = `Os pilotos, o carro no WEC e a posição de ${fan.displayName} no bolão do Crise na Ferrari.`
+  const title = `@${fan.handle} · Torcedor`
+  const description = `Os pilotos, o carro no WEC e a posição de @${fan.handle} no bolão do Crise na Ferrari.`
   return {
     title,
     description,
@@ -50,7 +50,7 @@ export default async function FanPage({ params }: Props) {
           <div className="min-w-0">
             <p className={labelClass}>Torcedor · Crise na Ferrari</p>
             <h1 className="mt-1 font-display text-5xl leading-none font-bold text-c1 [overflow-wrap:anywhere] max-md:text-4xl">
-              {me.displayName}
+              @{me.nickname}
             </h1>
             {me.fanSince && <p className="mt-2 font-sans text-c5">Acompanha a F1 desde {me.fanSince}</p>}
           </div>
@@ -127,7 +127,7 @@ export default async function FanPage({ params }: Props) {
           )}
 
           {!d && me.otherDrivers.length === 0 && !me.wecCar && !ranked && (
-            <p className={`${boxClass} p-6 font-sans text-c5`}>{me.displayName} ainda não escolheu pilotos.</p>
+            <p className={`${boxClass} p-6 font-sans text-c5`}>@{me.nickname} ainda não escolheu pilotos.</p>
           )}
         </div>
 

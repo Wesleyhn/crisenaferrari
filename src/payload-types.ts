@@ -516,6 +516,10 @@ export interface Fan {
   authId: string;
   displayName: string;
   /**
+   * O nome público: aparece no bolão e no endereço crisenaferrari.com.br/torcedor/… Se for ofensivo, apague: a pessoa terá de escolher outro.
+   */
+  handle?: string | null;
+  /**
    * O que aparece em destaque no card da home.
    */
   favoriteDriver?: (number | null) | Driver;
@@ -531,10 +535,6 @@ export interface Fan {
    * Só o próprio torcedor liga ou desliga, em /conta.
    */
   publicProfileAt?: string | null;
-  /**
-   * crisenaferrari.com.br/torcedor/…
-   */
-  handle?: string | null;
   /**
    * Só o próprio torcedor liga ou desliga, em /conta.
    */
@@ -834,6 +834,7 @@ export interface MediaSelect<T extends boolean = true> {
 export interface FansSelect<T extends boolean = true> {
   authId?: T;
   displayName?: T;
+  handle?: T;
   favoriteDriver?: T;
   otherDrivers?: T;
   wecCar?: T;
@@ -841,7 +842,6 @@ export interface FansSelect<T extends boolean = true> {
   fanSince?: T;
   blocked?: T;
   publicProfileAt?: T;
-  handle?: T;
   newsletter?: T;
   newsletterTopic?: T;
   newsletterConsentAt?: T;

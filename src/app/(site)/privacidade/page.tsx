@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 // Atualize a data sempre que mudar o texto (a LGPD pede transparência sobre mudanças).
-const UPDATED_AT = '14 de dezembro de 2026'
+const UPDATED_AT = '26 de dezembro de 2026'
 // Canal para pedidos sobre dados pessoais (LGPD, art. 18).
 const CONTACT = { label: 'mensagem direta no Instagram @criseferrari', href: 'https://www.instagram.com/criseferrari/' }
 
@@ -35,17 +35,20 @@ const sections: { title: string; body: React.ReactNode }[] = [
             ninguém.
           </li>
           <li>
-            <strong>O que você escolhe no perfil</strong>: nome de exibição, avatar (um capacete desenhado, não uma
+            <strong>Seu nome</strong>, que só você vê, em Minha conta. Não aparece no site nem no painel da equipe.
+          </li>
+          <li>
+            <strong>O que você escolhe no perfil</strong>: nickname (o seu nome público, único no site), avatar (um capacete desenhado, não uma
             foto), os pilotos e o carro do WEC que acompanha e, se quiser, o ano em que começou a acompanhar a F1. Tudo
-            opcional, menos o nome, e dá para mudar quando quiser.
+            opcional, menos o nickname, e dá para mudar quando quiser.
           </li>
           <li>
             <strong>Seus palpites no bolão</strong>, se você jogar. Depois que os palpites de um GP fecham, eles
-            aparecem na página do bolão com seu nome de exibição, seu avatar e seus pontos.
+            aparecem na página do bolão com seu nickname, seu avatar e seus pontos.
           </li>
           <li>
             <strong>Se quer um perfil público</strong> (desligado até você ativar) e quando ativou. Com ele ligado,
-            qualquer pessoa com o link vê seu nome de exibição, avatar, desde quando acompanha a F1, pilotos, carro no
+            qualquer pessoa com o link vê seu nickname, avatar, desde quando acompanha a F1, pilotos, carro no
             WEC e posição no bolão. Ao desativar, a página sai do ar na hora, mas uma prévia já enviada em conversas
             (como no WhatsApp) pode continuar aparecendo lá.
           </li>
@@ -58,8 +61,8 @@ const sections: { title: string; body: React.ReactNode }[] = [
           </li>
         </ul>
         <p>
-          Se entrar com o Google, ele nos informa seu nome e e-mail. Usamos o primeiro nome só como sugestão de nome de
-          exibição. Não guardamos sua foto, telefone nem contatos.
+          Se entrar com o Google, ele nos informa seu nome e e-mail. Guardamos só o primeiro nome, que você pode
+          trocar. Não guardamos sua foto, telefone nem contatos.
         </p>
       </>
     ),
@@ -111,7 +114,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
       <>
         <p>
           Pela LGPD (art. 18) você pode ver, corrigir e apagar seus dados. Em <Link href="/conta">Minha conta</Link> você
-          muda o nome e o piloto favorito e apaga a conta sozinho, sem precisar pedir a ninguém.
+          muda o nome, o nickname e o piloto favorito e apaga a conta sozinho, sem precisar pedir a ninguém.
         </p>
         <p>
           Para qualquer outro pedido ou dúvida, fale com a gente por{' '}
