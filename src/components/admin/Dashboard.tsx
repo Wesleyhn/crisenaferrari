@@ -124,7 +124,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
             <ul className={s.list}>
               {st.latestFans.map((f) => (
                 <li key={f.id}>
-                  <Link href={`/admin/collections/fans/${f.id}`}>{f.name}</Link>
+                  <Link href={`/admin/collections/fans/${f.id}`}>{f.nickname ? `@${f.nickname}` : `Sem nickname (nº ${f.id})`}</Link>
                   <span className={s.muted}>
                     {f.driver ?? 'sem piloto'}
                     {f.newsletter ? ' · newsletter' : ''} · {fmtDate(f.created_at)}

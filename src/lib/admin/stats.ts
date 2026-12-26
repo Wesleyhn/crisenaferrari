@@ -5,7 +5,8 @@ import { getDriverFollowers } from '@/lib/f1/followers'
 
 // Números do painel interno. Tudo é calculado DENTRO do banco (count, group by),
 // em consultas que rodam em paralelo: o painel não puxa a lista inteira de torcedores.
-// Nenhum e-mail sai daqui: o painel mostra totais e apelidos, não dados de contato.
+// Nenhum e-mail sai daqui: o painel mostra totais e nicknames, nunca o nome da pessoa.
+// (SQL direto não passa pelas permissões dos campos: não busque display_name aqui.)
 
 const int = (v: unknown) => Number(v ?? 0)
 
@@ -48,8 +49,8 @@ export async function getDashboardStats(payload: Payload) {
       left join public.fans f on date_trunc('week', f.created_at) = w.week
       group by w.week order by w.week`),
     getDriverFollowers(payload),
-    rows<{ id: number; name: string; driver: string | null; created_at: string; newsletter: boolean }>(sql`
-      select f.id, f.display_name as name, d.last_name as driver, f.created_at, f.newsletter
+    rows<{ id: number; nickname: string | null; driver: string | null; created_at: string; newsletter: boolean }>(sql`
+      select f.id, f.handle as nickname, d.last_name as driver, f.created_at, f.newsletter
       from public.fans f left join public.drivers d on d.id = f.favorite_driver_id
       order by f.created_at desc limit 5`),
     rows<Record<string, unknown>>(sql`
