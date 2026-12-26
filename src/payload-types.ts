@@ -70,6 +70,7 @@ export interface Config {
     posts: Post;
     media: Media;
     fans: Fan;
+    comments: Comment;
     predictions: Prediction;
     races: Race;
     results: Result;
@@ -90,6 +91,7 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     fans: FansSelect<false> | FansSelect<true>;
+    comments: CommentsSelect<false> | CommentsSelect<true>;
     predictions: PredictionsSelect<false> | PredictionsSelect<true>;
     races: RacesSelect<false> | RacesSelect<true>;
     results: ResultsSelect<false> | ResultsSelect<true>;
@@ -528,7 +530,7 @@ export interface Fan {
   avatar?: ('rosso' | 'giallo' | 'nero' | 'bianco' | 'tricolore' | 'verde' | 'azzurro' | 'carbonio') | null;
   fanSince?: number | null;
   /**
-   * Torcedor bloqueado não consegue editar o perfil nem participa do bolão.
+   * Torcedor bloqueado não consegue editar o perfil nem participa do bolão, e os comentários dele somem do site.
    */
   blocked?: boolean | null;
   /**
@@ -542,6 +544,26 @@ export interface Fan {
   newsletterTopic?: ('all' | 'f1' | 'wec') | null;
   newsletterConsentAt?: string | null;
   termsAcceptedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Marque "Oculto" para tirar um comentário do site. Para ver as denúncias, filtre por "Denunciado por" existe. Denúncia sem motivo: esvazie esse campo.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments".
+ */
+export interface Comment {
+  id: number;
+  /**
+   * Vazio = apagado pelo autor. Fica só o lugar, por causa das respostas.
+   */
+  body?: string | null;
+  fan?: (number | null) | Fan;
+  post: number | Post;
+  parent?: (number | null) | Comment;
+  hidden?: boolean | null;
+  reportedBy?: (number | Fan)[] | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -676,6 +698,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'fans';
         value: number | Fan;
+      } | null)
+    | ({
+        relationTo: 'comments';
+        value: number | Comment;
       } | null)
     | ({
         relationTo: 'predictions';
@@ -846,6 +872,20 @@ export interface FansSelect<T extends boolean = true> {
   newsletterTopic?: T;
   newsletterConsentAt?: T;
   termsAcceptedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "comments_select".
+ */
+export interface CommentsSelect<T extends boolean = true> {
+  body?: T;
+  fan?: T;
+  post?: T;
+  parent?: T;
+  hidden?: T;
+  reportedBy?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
+import { Comments } from './collections/Comments'
 import { Fans } from './collections/Fans'
 import { Media } from './collections/Media'
 import { Posts } from './collections/Posts'
@@ -51,7 +52,7 @@ export default buildConfig({
   },
 
   // A ordem aqui é a ordem do menu lateral: Blog → Comunidade → Dados da F1 → Dados do WEC → Equipe do site.
-  collections: [Posts, Media, Fans, Predictions, Races, Results, Drivers, Teams, DriverStandings, TeamStandings, WecEvents, WecCars, Users],
+  collections: [Posts, Media, Fans, Comments, Predictions, Races, Results, Drivers, Teams, DriverStandings, TeamStandings, WecEvents, WecCars, Users],
   editor: lexicalEditor(),
 
   db: postgresAdapter({

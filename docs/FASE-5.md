@@ -1,6 +1,6 @@
 # Fase 5 — Extras da comunidade
 
-Ordem combinada: **newsletter e métricas** → bolão (feito, veja `FASE-8.md`) → comentários → enquetes.
+Ordem combinada: **newsletter e métricas** → bolão (feito, veja `FASE-8.md`) → comentários (feito, veja `FASE-10.md`) → enquetes.
 
 ## 1. Métricas (Vercel Web Analytics)
 

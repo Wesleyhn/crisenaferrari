@@ -244,6 +244,13 @@ export const Posts: CollectionConfig<'posts'> = {
     },
   ],
   hooks: {
+    // Post apagado: os comentários vão junto (primeiro as respostas, depois as conversas).
+    beforeDelete: [
+      async ({ req, id }) => {
+        await req.payload.delete({ collection: 'comments', where: { post: { equals: id }, parent: { exists: true } }, req })
+        await req.payload.delete({ collection: 'comments', where: { post: { equals: id } }, req })
+      },
+    ],
     afterChange: [revalidateAfterChange, sendNewsletterAfterChange],
     afterDelete: [revalidateAfterDelete],
   },

@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, loggedIn } from '../access'
 import { WEC_CAR_NUMBERS, avatarOptions } from '../lib/avatars'
+import { removeAllFrom } from '../lib/comments/save'
 import { cleanNickname, nicknameProblem } from '../lib/nickname'
 
 // Perfil dos torcedores que criam conta no site.
@@ -26,11 +27,12 @@ export const Fans: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
-    // Conta apagada (pelo torcedor em /conta ou por um ADM): os palpites vão junto (LGPD).
-    // `req` faz as duas exclusões na mesma transação: ou apaga tudo, ou nada.
+    // Conta apagada (pelo torcedor em /conta ou por um ADM): os palpites e os comentários vão junto (LGPD).
+    // `req` faz todas as exclusões na mesma transação: ou apaga tudo, ou nada.
     beforeDelete: [
       async ({ req, id }) => {
         await req.payload.delete({ collection: 'predictions', where: { fan: { equals: id } }, req })
+        await removeAllFrom(req.payload, Number(id), req)
       },
     ],
   },
@@ -101,7 +103,7 @@ export const Fans: CollectionConfig = {
       defaultValue: false,
       admin: {
         position: 'sidebar',
-        description: 'Torcedor bloqueado não consegue editar o perfil nem participa do bolão.',
+        description: 'Torcedor bloqueado não consegue editar o perfil nem participa do bolão, e os comentários dele somem do site.',
       },
     },
     {

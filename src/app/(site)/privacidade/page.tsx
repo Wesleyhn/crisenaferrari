@@ -47,6 +47,14 @@ const sections: { title: string; body: React.ReactNode }[] = [
             aparecem na página do bolão com seu nickname, seu avatar e seus pontos.
           </li>
           <li>
+            <strong>Seus comentários no blog</strong>, se você comentar. Aparecem para todo mundo, na hora, com seu
+            nickname, seu avatar e a data. Você pode apagar os seus quando quiser. A equipe pode ocultar comentários.
+          </li>
+          <li>
+            <strong>Denúncias que você fizer</strong>: a equipe vê qual comentário você denunciou; quem escreveu não
+            fica sabendo que foi você.
+          </li>
+          <li>
             <strong>Se quer um perfil público</strong> (desligado até você ativar) e quando ativou. Com ele ligado,
             qualquer pessoa com o link vê seu nickname, avatar, desde quando acompanha a F1, pilotos, carro no
             WEC e posição no bolão. Ao desativar, a página sai do ar na hora, mas uma prévia já enviada em conversas
@@ -71,8 +79,8 @@ const sections: { title: string; body: React.ReactNode }[] = [
     title: 'Para que usamos',
     body: (
       <p>
-        Para manter sua conta funcionando, mostrar seu perfil nas áreas da comunidade (o bolão e, quando existirem,
-        os comentários), contar quantos torcedores acompanham cada piloto (só o total, sem dizer quem) e, só se você
+        Para manter sua conta funcionando, mostrar seu perfil nas áreas da comunidade (o bolão e os
+        comentários do blog), contar quantos torcedores acompanham cada piloto (só o total, sem dizer quem) e, só se você
         ativar, mandar a newsletter com os posts novos. Todo e-mail da newsletter tem um
         link para sair com um clique. Não vendemos dados, não mandamos propaganda e não usamos seus dados para anúncios. A base
         legal é o seu consentimento (LGPD, art. 7º, I), que você pode retirar a qualquer momento apagando a conta.

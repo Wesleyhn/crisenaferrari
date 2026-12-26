@@ -10,6 +10,7 @@ const items = [
   { href: '/admin', label: 'Visão geral', icon: '◧', exact: true },
   { href: '/admin/collections/posts/create', label: 'Novo post', icon: '＋' },
   { href: '/admin/collections/fans', label: 'Torcedores', icon: '◎' },
+  { href: '/admin/collections/comments', label: 'Comentários', icon: '❝' },
 ]
 
 export function NavShortcuts() {

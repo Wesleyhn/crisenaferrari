@@ -137,6 +137,33 @@ export async function Dashboard({ payload, user }: ServerProps) {
 
         <div className={s.card}>
           <div className={s.cardHead}>
+            <h4 className={s.cardTitle}>Comentários</h4>
+            <Link href="/admin/collections/comments" className={s.more}>Ver todos →</Link>
+          </div>
+          {st.latestComments.length === 0 ? (
+            <p className={s.empty}>Nenhum comentário ainda.</p>
+          ) : (
+            <ul className={s.list}>
+              {st.latestComments.map((c) => (
+                <li key={c.id}>
+                  <Link href={`/admin/collections/comments/${c.id}`}>
+                    {c.reports > 0 && `⚠ ${c.reports} denúncia(s): `}
+                    {c.body}
+                  </Link>
+                  <span className={s.muted}>
+                    {c.nickname ? `@${c.nickname}` : 'Torcedor'} · {c.post} · {fmtDate(c.created_at)}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className={s.foot}>
+            {st.comments.total} no total · {st.comments.reported} denunciado(s) para olhar · {st.comments.hidden} oculto(s)
+          </p>
+        </div>
+
+        <div className={s.card}>
+          <div className={s.cardHead}>
             <h4 className={s.cardTitle}>Blog</h4>
             <Link href="/admin/collections/posts" className={s.more}>Ver posts →</Link>
           </div>

@@ -24,7 +24,7 @@ export async function getDashboardStats(payload: Payload) {
   const db = (payload.db as unknown as PostgresAdapter).drizzle
   const rows = async <T,>(q: ReturnType<typeof sql>) => (await db.execute(q)).rows as T[]
 
-  const [fans, auth, weeks, drivers, latestFans, posts, latestPosts, races, wecCars, years, pool] = await Promise.all([
+  const [fans, auth, weeks, drivers, latestFans, posts, latestPosts, races, wecCars, years, pool, comments, latestComments] = await Promise.all([
     rows<Record<string, unknown>>(sql`
       select count(*) as total,
         count(*) filter (where created_at > now() - interval '7 days') as new7,
@@ -74,6 +74,22 @@ export async function getDashboardStats(payload: Payload) {
       select fan_since as year, count(*) as count from public.fans group by fan_since`),
     rows<Record<string, unknown>>(sql`
       select count(distinct fan_id) as players, count(*) as picks from public.predictions`),
+    // Denúncias pendentes: comentário denunciado que ninguém ocultou.
+    rows<Record<string, unknown>>(sql`
+      select count(*) filter (where c.body is not null) as total,
+        count(*) filter (where c.hidden) as hidden,
+        count(*) filter (where c.hidden is not true and r.n > 0) as reported
+      from public.comments c
+      left join lateral (select count(*) as n from public.comments_rels where parent_id = c.id and path = 'reportedBy') r on true`),
+    // Os denunciados primeiro, depois os mais novos.
+    rows<{ id: number; body: string; nickname: string | null; post: string; created_at: string; reports: unknown }>(sql`
+      select c.id, left(c.body, 90) as body, f.handle as nickname, p.title as post, c.created_at, r.n as reports
+      from public.comments c
+      join public.posts p on p.id = c.post_id
+      left join public.fans f on f.id = c.fan_id
+      left join lateral (select count(*) as n from public.comments_rels where parent_id = c.id and path = 'reportedBy') r on true
+      where c.body is not null and c.hidden is not true
+      order by (r.n > 0) desc, c.created_at desc limit 5`),
   ])
 
   const f = fans[0]
@@ -108,6 +124,8 @@ export async function getDashboardStats(payload: Payload) {
       unknown: int(years.find((y) => y.year === null)?.count),
     },
     pool: { players: int(pool[0].players), picks: int(pool[0].picks) },
+    comments: { total: int(comments[0].total), hidden: int(comments[0].hidden), reported: int(comments[0].reported) },
+    latestComments: latestComments.map((c) => ({ ...c, reports: int(c.reports) })),
     latestFans,
     posts: { published: int(p.published), drafts: int(p.drafts), emailed: int(p.emailed) },
     latestPosts,

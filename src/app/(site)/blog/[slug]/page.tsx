@@ -15,6 +15,7 @@ import {
   getPublishedPosts,
   getRelatedPosts,
 } from '@/lib/payload'
+import Comments from './Comments'
 
 // [slug] entre colchetes é uma rota dinâmica: /blog/qualquer-coisa cai aqui,
 // e o valor chega em `params.slug`.
@@ -95,6 +96,8 @@ export default async function PostPage({ params }: Props) {
 
           <PostTopics post={post} className="fade-in stagger-6 mt-12 border-t border-b3 pt-8" />
         </article>
+
+        <Comments postId={post.id} slug={post.slug} />
 
         <PostsSection
           eyebrow="Continue lendo"
