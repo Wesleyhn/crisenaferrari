@@ -5,7 +5,7 @@ import Header from '@/components/Header'
 import HelmetAvatar from '@/components/HelmetAvatar'
 import PageIntro from '@/components/PageIntro'
 import { countryFlag, formatDayLong, formatTime } from '@/lib/f1/format'
-import { asTeam, getCurrentSeason } from '@/lib/f1/queries'
+import { asTeam, getAllDrivers, getCurrentSeason } from '@/lib/f1/queries'
 import { ensureFan, getAuthUser } from '@/lib/fans'
 import { payload } from '@/lib/payload'
 import { getPool, type Entry, type RankRow } from '@/lib/pool/queries'
@@ -33,13 +33,8 @@ const place = (position?: number) => (position === undefined ? '–' : position 
 export default async function PoolPage() {
   const user = await getAuthUser()
   const fan = user ? await ensureFan(user) : null
-  const p = await payload()
-  const [season, { docs: drivers }] = await Promise.all([
-    getCurrentSeason(),
-    // Todos os pilotos do banco, e não os da classificação: antes da 1ª corrida ela está vazia.
-    p.find({ collection: 'drivers', pagination: false, depth: 1, sort: 'firstName' }),
-  ])
-  const { open, mine, ranking, last } = await getPool(p, season, fan?.id ?? null)
+  const [season, drivers] = await Promise.all([getCurrentSeason(), getAllDrivers()])
+  const { open, mine, ranking, last } = await getPool(await payload(), season, fan?.id ?? null)
 
   const options = drivers.map((d) => {
     const team = asTeam(d.team)?.name

@@ -131,6 +131,19 @@ export const getTeamStandings = cache(async (season: number) => {
 
 // ---------- Pilotos ----------
 
+// Todos os pilotos do banco, para os formulários (/conta e bolão).
+// Não use a classificação para isso: antes da 1ª corrida do ano ela está vazia, e quem
+// salvasse o perfil nessa época perderia os pilotos escolhidos.
+export const getAllDrivers = cache(async () => {
+  const { docs } = await (await payload()).find({
+    collection: 'drivers',
+    sort: 'firstName',
+    pagination: false,
+    depth: 1, // traz a equipe junto
+  })
+  return docs
+})
+
 export const getDriverBySlug = cache(async (slug: string) => {
   const { docs } = await (await payload()).find({
     collection: 'drivers',

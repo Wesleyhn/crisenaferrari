@@ -6,7 +6,7 @@ import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
 import { ensureFan, getAuthUser, isStaff } from '@/lib/fans'
 import { DEFAULT_AVATAR, WEC_CAR_NUMBERS, avatarOptions } from '@/lib/avatars'
-import { getCurrentSeason, getDriverStandings } from '@/lib/f1/queries'
+import { getAllDrivers } from '@/lib/f1/queries'
 import { getWecCars, getWecSeason } from '@/lib/wec/queries'
 import { DeleteAccountForm, ProfileForm } from './AccountForms'
 import { signOut } from './actions'
@@ -22,9 +22,7 @@ export default async function AccountPage() {
   if (!user) redirect('/entrar?next=/conta')
 
   const [fan, staff] = await Promise.all([ensureFan(user), isStaff(user)])
-  const season = await getCurrentSeason()
-  const standings = season ? await getDriverStandings(season) : []
-  const drivers = standings.map((s) => ({ id: s.driver.id, label: `${s.driver.firstName} ${s.driver.lastName}` }))
+  const drivers = (await getAllDrivers()).map((d) => ({ id: d.id, label: `${d.firstName} ${d.lastName}` }))
   const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : null)
 
   // Carros do WEC: com o cadastro da temporada, mostra a equipe; sem cadastro, só o número.
