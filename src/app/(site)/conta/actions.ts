@@ -1,8 +1,10 @@
 'use server'
 
+import { refresh } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { WEC_CAR_NUMBERS, isAvatarKey } from '@/lib/avatars'
 import { deleteFanAccount, ensureFan, getAuthUser } from '@/lib/fans'
+import { pickHandle } from '@/lib/handle'
 import { payload } from '@/lib/payload'
 import { createClient } from '@/lib/supabase/server'
 
@@ -59,14 +61,44 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const rawTopic = String(formData.get('newsletterTopic') ?? 'all')
   const newsletterTopic = rawTopic === 'f1' || rawTopic === 'wec' ? rawTopic : 'all'
 
-  await (await payload()).update({
+  // O endereço do perfil público acompanha o nome: quem troca o nome não quer o antigo no link.
+  const p = await payload()
+  const handle = fan.handle ? await pickHandle(p, fan, displayName) : fan.handle
+
+  await p.update({
     collection: 'fans',
     id: fan.id,
-    data: { displayName, favoriteDriver, otherDrivers, wecCar, avatar, fanSince, newsletter, newsletterConsentAt, newsletterTopic },
+    data: { displayName, handle, favoriteDriver, otherDrivers, wecCar, avatar, fanSince, newsletter, newsletterConsentAt, newsletterTopic },
   })
   // Perfil salvo: volta para a home, que mostra o cartão do piloto escolhido.
   // (redirect lança um "erro" especial que o Next transforma em navegação; nada roda depois dele.)
   redirect('/')
+}
+
+// Liga ou desliga o perfil público (/torcedor/…). Nasce desligado; só o dono muda.
+export async function setPublicProfile(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
+  const user = await getAuthUser()
+  if (!user) redirect('/entrar?next=/conta')
+  const fan = await ensureFan(user)
+  const p = await payload()
+
+  if (formData.get('public') !== '1') {
+    await p.update({ collection: 'fans', id: fan.id, data: { publicProfileAt: null } })
+    refresh()
+    return { ok: true }
+  }
+
+  if (fan.blocked) return { error: 'Sua conta está bloqueada. Fale com os ADMs.' }
+  await p.update({
+    collection: 'fans',
+    id: fan.id,
+    data: {
+      handle: await pickHandle(p, fan, fan.displayName),
+      publicProfileAt: fan.publicProfileAt ?? new Date().toISOString(),
+    },
+  })
+  refresh()
+  return { ok: true }
 }
 
 export async function signOut() {

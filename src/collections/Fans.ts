@@ -89,6 +89,19 @@ export const Fans: CollectionConfig = {
       },
     },
     {
+      name: 'publicProfileAt',
+      label: 'Perfil público desde',
+      type: 'date', // vazio = privado. A data também registra quando a pessoa autorizou (LGPD)
+      admin: { position: 'sidebar', readOnly: true, description: 'Só o próprio torcedor liga ou desliga, em /conta.' },
+    },
+    {
+      name: 'handle',
+      label: 'Endereço do perfil',
+      type: 'text',
+      unique: true,
+      admin: { position: 'sidebar', readOnly: true, description: 'crisenaferrari.com.br/torcedor/…' },
+    },
+    {
       name: 'newsletter',
       label: 'Recebe a newsletter',
       type: 'checkbox',

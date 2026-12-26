@@ -44,6 +44,12 @@ const sections: { title: string; body: React.ReactNode }[] = [
             aparecem na página do bolão com seu nome de exibição, seu avatar e seus pontos.
           </li>
           <li>
+            <strong>Se quer um perfil público</strong> (desligado até você ativar) e quando ativou. Com ele ligado,
+            qualquer pessoa com o link vê seu nome de exibição, avatar, desde quando acompanha a F1, pilotos, carro no
+            WEC e posição no bolão. Ao desativar, a página sai do ar na hora, mas uma prévia já enviada em conversas
+            (como no WhatsApp) pode continuar aparecendo lá.
+          </li>
+          <li>
             <strong>Data em que aceitou esta política.</strong>
           </li>
           <li>

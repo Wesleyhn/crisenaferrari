@@ -9,6 +9,7 @@ import * as migration_20261214_030706_wec from './20261214_030706_wec';
 import * as migration_20261214_103055_wec_robo from './20261214_103055_wec_robo';
 import * as migration_20261214_124058_conta_completa from './20261214_124058_conta_completa';
 import * as migration_20261226_213506_bolao from './20261226_213506_bolao';
+import * as migration_20261226_222612_perfil_publico from './20261226_222612_perfil_publico';
 
 export const migrations = [
   {
@@ -64,6 +65,11 @@ export const migrations = [
   {
     up: migration_20261226_213506_bolao.up,
     down: migration_20261226_213506_bolao.down,
-    name: '20261226_213506_bolao'
+    name: '20261226_213506_bolao',
+  },
+  {
+    up: migration_20261226_222612_perfil_publico.up,
+    down: migration_20261226_222612_perfil_publico.down,
+    name: '20261226_222612_perfil_publico'
   },
 ];

@@ -530,6 +530,14 @@ export interface Fan {
   /**
    * Só o próprio torcedor liga ou desliga, em /conta.
    */
+  publicProfileAt?: string | null;
+  /**
+   * crisenaferrari.com.br/torcedor/…
+   */
+  handle?: string | null;
+  /**
+   * Só o próprio torcedor liga ou desliga, em /conta.
+   */
   newsletter?: boolean | null;
   newsletterTopic?: ('all' | 'f1' | 'wec') | null;
   newsletterConsentAt?: string | null;
@@ -832,6 +840,8 @@ export interface FansSelect<T extends boolean = true> {
   avatar?: T;
   fanSince?: T;
   blocked?: T;
+  publicProfileAt?: T;
+  handle?: T;
   newsletter?: T;
   newsletterTopic?: T;
   newsletterConsentAt?: T;

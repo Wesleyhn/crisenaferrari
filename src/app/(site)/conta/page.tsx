@@ -10,6 +10,7 @@ import { getAllDrivers } from '@/lib/f1/queries'
 import { getWecCars, getWecSeason } from '@/lib/wec/queries'
 import { DeleteAccountForm, ProfileForm } from './AccountForms'
 import { signOut } from './actions'
+import PublicProfile from './PublicProfile'
 
 export const metadata: Metadata = {
   title: 'Minha conta',
@@ -79,6 +80,13 @@ export default async function AccountPage() {
             avatars={avatarOptions}
           />
         </section>
+
+        {!fan.blocked && (
+          <section className="mt-6 rounded-2xl border border-b4 bg-b1 p-6">
+            <h2 className="mb-2 font-display text-2xl font-bold text-c1 uppercase">Perfil para compartilhar</h2>
+            <PublicProfile path={fan.publicProfileAt && fan.handle ? `/torcedor/${fan.handle}` : null} />
+          </section>
+        )}
 
         <Link
           href="/conta/senha"
