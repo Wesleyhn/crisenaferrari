@@ -53,6 +53,10 @@ para quem já tinha link salvo nem para o Google.
 2. **Dados do WEC → Etapas**: uma por corrida, com nome ("6 Horas de Spa"), etapa nº,
    duração, circuito, cidade, país e horário da largada. Sessões extras (Hyperpole etc.) são opcionais.
    O endereço (`/wec/6-horas-de-spa-2027`) é gerado sozinho.
+   Atalho: o calendário de 2027 está pronto em `src/scripts/wec-calendario.ts`, com os horários
+   das páginas oficiais do WEC. `npm run wec:calendario` mostra o que faria e
+   `npm run wec:calendario -- gravar` grava. Etapa que já existe nunca é alterada; para mudar
+   um horário depois, edite no painel. Em 2028, basta trocar a temporada e a lista no arquivo.
 
 **Depois de cada corrida**: nada. O robô roda todo dia e, quando a OpenWEC publica o
 resultado (normalmente no dia seguinte), preenche a aba **Resultado**: pódio da Hypercar e
