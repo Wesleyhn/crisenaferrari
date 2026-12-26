@@ -5,7 +5,7 @@ import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
 import { formatPoints, nationalityFlag, teamColor } from '@/lib/f1/format'
-import { getCurrentSeason, getDriverStandings } from '@/lib/f1/queries'
+import { getAllDrivers, getCurrentSeason, getDriverStandings } from '@/lib/f1/queries'
 
 export const metadata: Metadata = {
   title: 'Pilotos da F1',
@@ -15,16 +15,23 @@ export const metadata: Metadata = {
 export default async function Pilotos() {
   const season = await getCurrentSeason()
   const standings = await getDriverStandings(season)
+  // Antes da 1ª corrida do ano não existe classificação: mostra os pilotos cadastrados, sem posição nem pontos.
+  const preseason = standings.length === 0
+  const rows = preseason
+    ? (await getAllDrivers()).map((driver) => ({ id: driver.id, driver, team: driver.team, points: null, position: null }))
+    : standings
 
   return (
     <div className="flex min-h-dvh flex-col bg-b1">
       <Header />
 
       <main className="container m-auto flex-1 px-4 py-12 max-md:py-8">
-        <PageIntro eyebrow={`Temporada ${season}`} title="Pilotos." />
+        <PageIntro eyebrow={`Temporada ${season}`} title="Pilotos.">
+          {preseason && 'A temporada ainda não começou. As equipes são atualizadas na primeira corrida.'}
+        </PageIntro>
 
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
-          {standings.map(({ id, driver, team, points, position }, i) => {
+          {rows.map(({ id, driver, team, points, position }, i) => {
             const t = typeof team === 'object' ? team : null
             return (
               <li key={id} className="fade-in" style={{ '--stagger': Math.min(i + 3, 10) } as React.CSSProperties}>
@@ -65,9 +72,11 @@ export default async function Pilotos() {
                     <span className="font-display text-2xl leading-none font-bold text-c1 uppercase">{driver.lastName}</span>
                     <span className="mt-2 flex flex-wrap justify-between gap-x-2 font-sans text-xs text-c5">
                       <span>{t?.name}</span>
-                      <span className="font-mono">
-                        P{position} · {formatPoints(points)} pts
-                      </span>
+                      {position !== null && (
+                        <span className="font-mono">
+                          P{position} · {formatPoints(points)} pts
+                        </span>
+                      )}
                     </span>
                   </div>
                 </Link>
