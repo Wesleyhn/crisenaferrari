@@ -40,6 +40,10 @@ const sections: { title: string; body: React.ReactNode }[] = [
             opcional, menos o nome, e dá para mudar quando quiser.
           </li>
           <li>
+            <strong>Seus palpites no bolão</strong>, se você jogar. Depois que os palpites de um GP fecham, eles
+            aparecem na página do bolão com seu nome de exibição, seu avatar e seus pontos.
+          </li>
+          <li>
             <strong>Data em que aceitou esta política.</strong>
           </li>
           <li>
@@ -58,8 +62,8 @@ const sections: { title: string; body: React.ReactNode }[] = [
     title: 'Para que usamos',
     body: (
       <p>
-        Para manter sua conta funcionando, mostrar seu perfil nas áreas da comunidade (como bolão e comentários,
-        quando existirem) e, só se você ativar, mandar a newsletter com os posts novos. Todo e-mail da newsletter tem um
+        Para manter sua conta funcionando, mostrar seu perfil nas áreas da comunidade (o bolão e, quando existirem,
+        os comentários) e, só se você ativar, mandar a newsletter com os posts novos. Todo e-mail da newsletter tem um
         link para sair com um clique. Não vendemos dados, não mandamos propaganda e não usamos seus dados para anúncios. A base
         legal é o seu consentimento (LGPD, art. 7º, I), que você pode retirar a qualquer momento apagando a conta.
       </p>

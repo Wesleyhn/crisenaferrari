@@ -8,6 +8,7 @@ import LinkCards from '@/components/LinkCards'
 import NextRaceCard from '@/components/NextRaceCard'
 import PostsSection from '@/components/PostsSection'
 import LastRace from '@/components/home/LastRace'
+import PoolCard from '@/components/home/PoolCard'
 import OurDrivers from '@/components/home/OurDrivers'
 import SeasonSnapshot from '@/components/home/SeasonSnapshot'
 import UpcomingRaces from '@/components/home/UpcomingRaces'
@@ -72,6 +73,7 @@ export default async function Home() {
       {/* Logado: o card do seu piloto. Visitante: o convite para criar conta.
           A página continua estática para todos; quem decide é o navegador. */}
       <MyDriverCard />
+      <PoolCard />
       {/* Um resumo de cada seção do site, com link para a página completa. */}
       <LastRace data={f1} />
       <SeasonSnapshot data={f1} />

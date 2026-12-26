@@ -24,6 +24,15 @@ export const Fans: CollectionConfig = {
     update: isAdmin, // ex.: bloquear alguém
     delete: isAdmin,
   },
+  hooks: {
+    // Conta apagada (pelo torcedor em /conta ou por um ADM): os palpites vão junto (LGPD).
+    // `req` faz as duas exclusões na mesma transação: ou apaga tudo, ou nada.
+    beforeDelete: [
+      async ({ req, id }) => {
+        await req.payload.delete({ collection: 'predictions', where: { fan: { equals: id } }, req })
+      },
+    ],
+  },
   fields: [
     {
       name: 'authId',
@@ -76,7 +85,7 @@ export const Fans: CollectionConfig = {
       defaultValue: false,
       admin: {
         position: 'sidebar',
-        description: 'Torcedor bloqueado não consegue editar o perfil (e, na Fase 5, não comenta nem participa do bolão).',
+        description: 'Torcedor bloqueado não consegue editar o perfil nem participa do bolão.',
       },
     },
     {

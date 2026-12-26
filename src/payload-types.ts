@@ -70,6 +70,7 @@ export interface Config {
     posts: Post;
     media: Media;
     fans: Fan;
+    predictions: Prediction;
     races: Race;
     results: Result;
     drivers: Driver;
@@ -89,6 +90,7 @@ export interface Config {
     posts: PostsSelect<false> | PostsSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     fans: FansSelect<false> | FansSelect<true>;
+    predictions: PredictionsSelect<false> | PredictionsSelect<true>;
     races: RacesSelect<false> | RacesSelect<true>;
     results: ResultsSelect<false> | ResultsSelect<true>;
     drivers: DriversSelect<false> | DriversSelect<true>;
@@ -522,7 +524,7 @@ export interface Fan {
   avatar?: ('rosso' | 'giallo' | 'nero' | 'bianco' | 'tricolore' | 'verde' | 'azzurro' | 'carbonio') | null;
   fanSince?: number | null;
   /**
-   * Torcedor bloqueado não consegue editar o perfil (e, na Fase 5, não comenta nem participa do bolão).
+   * Torcedor bloqueado não consegue editar o perfil nem participa do bolão.
    */
   blocked?: boolean | null;
   /**
@@ -532,6 +534,28 @@ export interface Fan {
   newsletterTopic?: ('all' | 'f1' | 'wec') | null;
   newsletterConsentAt?: string | null;
   termsAcceptedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Palpites do bolão. Só aparecem depois da largada: os ADMs também jogam, então ninguém espia antes.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "predictions".
+ */
+export interface Prediction {
+  id: number;
+  fan: number | Fan;
+  race: number | Race;
+  first: number | Driver;
+  second: number | Driver;
+  third: number | Driver;
+  pole: number | Driver;
+  /**
+   * 0 = não termina a corrida.
+   */
+  ferrariBest: number;
+  ferrariOther: number;
   updatedAt: string;
   createdAt: string;
 }
@@ -644,6 +668,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'fans';
         value: number | Fan;
+      } | null)
+    | ({
+        relationTo: 'predictions';
+        value: number | Prediction;
       } | null)
     | ({
         relationTo: 'races';
@@ -808,6 +836,22 @@ export interface FansSelect<T extends boolean = true> {
   newsletterTopic?: T;
   newsletterConsentAt?: T;
   termsAcceptedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "predictions_select".
+ */
+export interface PredictionsSelect<T extends boolean = true> {
+  fan?: T;
+  race?: T;
+  first?: T;
+  second?: T;
+  third?: T;
+  pole?: T;
+  ferrariBest?: T;
+  ferrariOther?: T;
   updatedAt?: T;
   createdAt?: T;
 }

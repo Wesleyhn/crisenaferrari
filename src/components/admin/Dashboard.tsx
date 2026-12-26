@@ -108,6 +108,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
             <div><dt>Usam Google</dt><dd>{st.auth.google}</dd></div>
             <div><dt>Usam link por e-mail</dt><dd>{st.auth.email}</dd></div>
             <div><dt>Contas sem perfil</dt><dd>{st.auth.withoutProfile}</dd></div>
+            <div><dt>Jogam o bolão</dt><dd>{st.pool.players}</dd></div>
             <div><dt>Bloqueados</dt><dd>{st.fans.blocked}</dd></div>
           </dl>
         </div>

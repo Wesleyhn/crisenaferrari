@@ -12,6 +12,7 @@ const nav = [
   { href: '/classificacao', label: 'Classificação' },
   { href: '/pilotos', label: 'Pilotos' },
   { href: '/wec', label: 'WEC' },
+  { href: '/bolao', label: 'Bolão' },
   { href: '/blog', label: 'Blog' },
 ]
 
@@ -77,7 +78,7 @@ export default function SiteNav() {
   return (
     <nav aria-label="Principal">
       {/* Desktop */}
-      <ul className="flex items-center gap-6 font-sans text-sm max-md:hidden">
+      <ul className="flex items-center gap-4 font-sans text-sm max-md:hidden lg:gap-6">
         {nav.map((item) => (
           <li key={item.href}>
             <Link

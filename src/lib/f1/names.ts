@@ -41,3 +41,6 @@ export const raceSlug = (season: number, namePt: string) =>
 
 // IDs da API usam "_" ("max_verstappen", "red_bull"); na URL fica melhor com "-".
 export const apiIdToSlug = (apiId: string) => apiId.replace(/_/g, '-')
+
+// Endereço (slug) da Ferrari na tabela de equipes.
+export const FERRARI_SLUG = 'ferrari'

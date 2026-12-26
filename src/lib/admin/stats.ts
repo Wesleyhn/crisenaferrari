@@ -23,7 +23,7 @@ export async function getDashboardStats(payload: Payload) {
   const db = (payload.db as unknown as PostgresAdapter).drizzle
   const rows = async <T,>(q: ReturnType<typeof sql>) => (await db.execute(q)).rows as T[]
 
-  const [fans, auth, weeks, drivers, latestFans, posts, latestPosts, races, wecCars, years] = await Promise.all([
+  const [fans, auth, weeks, drivers, latestFans, posts, latestPosts, races, wecCars, years, pool] = await Promise.all([
     rows<Record<string, unknown>>(sql`
       select count(*) as total,
         count(*) filter (where created_at > now() - interval '7 days') as new7,
@@ -84,6 +84,8 @@ export async function getDashboardStats(payload: Payload) {
     // Ano em que cada um começou a acompanhar a F1 (null = não informou).
     rows<{ year: unknown; count: unknown }>(sql`
       select fan_since as year, count(*) as count from public.fans group by fan_since`),
+    rows<Record<string, unknown>>(sql`
+      select count(distinct fan_id) as players, count(*) as picks from public.predictions`),
   ])
 
   const f = fans[0]
@@ -118,6 +120,7 @@ export async function getDashboardStats(payload: Payload) {
       years: fillYears(years.filter((y) => y.year !== null).map((y) => ({ year: int(y.year), count: int(y.count) }))),
       unknown: int(years.find((y) => y.year === null)?.count),
     },
+    pool: { players: int(pool[0].players), picks: int(pool[0].picks) },
     latestFans,
     posts: { published: int(p.published), drafts: int(p.drafts), emailed: int(p.emailed) },
     latestPosts,

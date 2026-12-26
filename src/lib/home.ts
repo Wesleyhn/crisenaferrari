@@ -9,12 +9,11 @@ import {
   getSeasonRaces,
   getTeamStandings,
 } from '@/lib/f1/queries'
+import { FERRARI_SLUG } from '@/lib/f1/names'
 import { getWecCars, getWecEvents, getWecSeason } from '@/lib/wec/queries'
 
 // Tudo o que os blocos da home precisam, buscado de uma vez no servidor.
 // A home é estática (refeita a cada hora), então isso roda no build/revalidação, não a cada visita.
-
-export const FERRARI_SLUG = 'ferrari'
 
 export const getHomeF1 = cache(async () => {
   const season = await getCurrentSeason()
@@ -111,4 +110,4 @@ export function listUpcoming(f1: HomeF1, wec: HomeWec, limit: number, now = new 
 
 export type HomeF1 = Awaited<ReturnType<typeof getHomeF1>>
 export type HomeWec = Awaited<ReturnType<typeof getHomeWec>>
-export { asDriver, asTeam }
+export { FERRARI_SLUG, asDriver, asTeam }

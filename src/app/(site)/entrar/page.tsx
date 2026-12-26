@@ -32,7 +32,7 @@ export default async function LoginPage({ searchParams }: Props) {
       <Header />
       <main className="container m-auto max-w-lg px-4 py-12">
         <PageIntro eyebrow="Conta de torcedor" title={creating ? 'Criar conta.' : 'Entrar.'}>
-          Grátis. Acompanhe até 3 pilotos e o seu carro no WEC direto na home. Em breve: bolão, comentários e enquetes.
+          Grátis. Acompanhe até 3 pilotos e o seu carro no WEC direto na home e jogue o bolão. Em breve: comentários e enquetes.
         </PageIntro>
         {erro && errors[erro] && (
           <p role="alert" className="mb-6 rounded-xl border border-P4/50 bg-P4/10 px-4 py-3 font-sans text-sm text-c1">

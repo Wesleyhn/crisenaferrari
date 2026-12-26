@@ -10,6 +10,7 @@ import sharp from 'sharp'
 import { Fans } from './collections/Fans'
 import { Media } from './collections/Media'
 import { Posts } from './collections/Posts'
+import { Predictions } from './collections/Predictions'
 import { Drivers, DriverStandings, Races, Results, Teams, TeamStandings } from './collections/f1'
 import { Users } from './collections/Users'
 import { WecCars, WecEvents } from './collections/wec'
@@ -50,7 +51,7 @@ export default buildConfig({
   },
 
   // A ordem aqui é a ordem do menu lateral: Blog → Comunidade → Dados da F1 → Dados do WEC → Equipe do site.
-  collections: [Posts, Media, Fans, Races, Results, Drivers, Teams, DriverStandings, TeamStandings, WecEvents, WecCars, Users],
+  collections: [Posts, Media, Fans, Predictions, Races, Results, Drivers, Teams, DriverStandings, TeamStandings, WecEvents, WecCars, Users],
   editor: lexicalEditor(),
 
   db: postgresAdapter({
