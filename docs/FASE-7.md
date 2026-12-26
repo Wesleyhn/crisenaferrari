@@ -200,3 +200,14 @@ atualizou o perfil.
 | `count(*) filter (where …)`: duas contagens na mesma consulta | `count` e `main` em `stats.ts` |
 | Preencher os anos vazios com zero, para a distância entre as barras ser verdadeira | `fillYears` em `stats.ts` |
 | `columns: 2`: lista que continua na coluna ao lado | `.drivers` em `Dashboard.module.css` |
+
+## Home e /pilotos: os mais escolhidos
+
+A seção "Os mais escolhidos pela torcida" é a versão pública do quadro do painel: os 10
+primeiros, só com totais. Aparece na home (entre o seu piloto e o bolão) e em `/pilotos`; as
+duas páginas se refazem a cada hora.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/f1/followers.ts` | A consulta, usada pelo painel **e** pelo site (uma fonte só, números iguais) |
+| `src/components/f1/TopDrivers.tsx` | O desenho da seção |

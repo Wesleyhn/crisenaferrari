@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
+import TopDrivers from '@/components/f1/TopDrivers'
 import { formatPoints, nationalityFlag, teamColor } from '@/lib/f1/format'
 import { getAllDrivers, getCurrentSeason, getDriverStandings } from '@/lib/f1/queries'
 
@@ -11,6 +12,9 @@ export const metadata: Metadata = {
   title: 'Pilotos da F1',
   description: 'Todos os pilotos da temporada de Fórmula 1.',
 }
+
+// Refaz a cada hora, para a contagem dos mais escolhidos acompanhar os novos cadastros.
+export const revalidate = 3600
 
 export default async function Pilotos() {
   const season = await getCurrentSeason()
@@ -29,6 +33,8 @@ export default async function Pilotos() {
         <PageIntro eyebrow={`Temporada ${season}`} title="Pilotos.">
           {preseason && 'A temporada ainda não começou. As equipes são atualizadas na primeira corrida.'}
         </PageIntro>
+
+        <TopDrivers />
 
         <ul className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
           {rows.map(({ id, driver, team, points, position }, i) => {

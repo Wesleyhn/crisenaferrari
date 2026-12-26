@@ -2,6 +2,7 @@ import { readdirSync } from 'node:fs'
 import path from 'node:path'
 import Footer from '@/components/Footer'
 import MyDriverCard from '@/components/f1/MyDriverCard'
+import TopDrivers from '@/components/f1/TopDrivers'
 import Header from '@/components/Header'
 import ImageCarousel, { type Slide } from '@/components/ImageCarousel'
 import LinkCards from '@/components/LinkCards'
@@ -73,6 +74,9 @@ export default async function Home() {
       {/* Logado: o card do seu piloto. Visitante: o convite para criar conta.
           A página continua estática para todos; quem decide é o navegador. */}
       <MyDriverCard />
+      <div className="container m-auto px-4">
+        <TopDrivers />
+      </div>
       <PoolCard />
       {/* Um resumo de cada seção do site, com link para a página completa. */}
       <LastRace data={f1} />

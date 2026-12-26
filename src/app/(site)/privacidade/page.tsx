@@ -63,7 +63,8 @@ const sections: { title: string; body: React.ReactNode }[] = [
     body: (
       <p>
         Para manter sua conta funcionando, mostrar seu perfil nas áreas da comunidade (o bolão e, quando existirem,
-        os comentários) e, só se você ativar, mandar a newsletter com os posts novos. Todo e-mail da newsletter tem um
+        os comentários), contar quantos torcedores acompanham cada piloto (só o total, sem dizer quem) e, só se você
+        ativar, mandar a newsletter com os posts novos. Todo e-mail da newsletter tem um
         link para sair com um clique. Não vendemos dados, não mandamos propaganda e não usamos seus dados para anúncios. A base
         legal é o seu consentimento (LGPD, art. 7º, I), que você pode retirar a qualquer momento apagando a conta.
       </p>
