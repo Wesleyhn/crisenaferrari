@@ -36,3 +36,10 @@ export function avatarToSave(raw: unknown, fan: Parameters<typeof canUseAvatar>[
   if (raw === DRIVER_AVATAR || isDriverHelmet(raw)) return helmetOf(fan.driverSlug) ?? null
   return canUseAvatar(raw, fan) ? raw : null
 }
+
+// Capacete que só a equipe libera (Fiorano, Monaco Rosa) e que não está mais entre os liberados da pessoa.
+export function lostAvatar(avatar: unknown, granted: readonly string[]): boolean {
+  if (!isAvatarKey(avatar)) return false
+  const { edition }: Avatar = AVATARS[avatar]
+  return Boolean(edition && !edition.race && !granted.includes(avatar))
+}

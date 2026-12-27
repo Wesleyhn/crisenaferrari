@@ -31,6 +31,7 @@ export const AVATARS = {
   oro: { label: 'Oro', shell: '#c99a2e', stripe: '#fff1b8', visor: '#d91720', ring: '#e8c15a', founderOnly: true },
   bahrein: { label: 'Bahrein Notte', shell: '#14244f', stripe: '#c8102e', visor: '#e98a1c', ring: '#c8102e', edition: { race: '2027-bahrein' } },
   monaco: { label: 'Monaco Rosa', shell: '#e283ad', stripe: '#f7c3d8', visor: '#4b2140', ring: '#e283ad', edition: {} },
+  fiorano: { label: 'Fiorano', shell: '#8a0f18', stripe: '#f7c600', visor: '#c9942a', ring: '#f7c600', scoop: '#e3b34a', strip: '#fff1b8', edition: {} },
   hamilton: { label: 'Hamilton', shell: '#f7e600', stripe: '#d91720', visor: '#2a2a30', ring: '#f7e600', strip: '#d91720', driver: 'hamilton' },
   leclerc: { label: 'Leclerc', shell: '#d91720', stripe: '#f5f5ee', visor: '#2a2a30', ring: '#8fd0f5', scoop: '#fff', strip: '#8fd0f5', driver: 'leclerc' },
   antonelli: { label: 'Antonelli', shell: '#f5f5ee', stripe: '#009246', visor: '#2a2a30', ring: '#5cc4f2', strip: '#d91720', driver: 'antonelli' },

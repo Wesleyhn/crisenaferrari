@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, loggedIn } from '../access'
 import { EDITIONS, WEC_CAR_NUMBERS, avatarOptions } from '../lib/avatars'
+import { lostAvatar } from '../lib/collection'
 import { removeAllFrom } from '../lib/comments/save'
 import { MAX_OTHER_DRIVERS } from '../lib/fan-limits'
 import { cleanNickname, nicknameProblem } from '../lib/nickname'
@@ -28,6 +29,14 @@ export const Fans: CollectionConfig = {
     delete: isAdmin,
   },
   hooks: {
+    // A equipe tirou a liberação de um capacete que a pessoa estava usando: ele sai na hora.
+    // `data` pode trazer só os campos que mudaram; o resto vem do registro atual.
+    beforeChange: [
+      ({ data, originalDoc }) => {
+        const fan = { ...originalDoc, ...data }
+        return lostAvatar(fan.avatar, fan.helmets ?? []) ? { ...data, avatar: null } : data
+      },
+    ],
     // Conta apagada (pelo torcedor em /conta ou por um ADM): os palpites e os comentários vão junto (LGPD).
     // `req` faz todas as exclusões na mesma transação: ou apaga tudo, ou nada.
     beforeDelete: [
@@ -114,7 +123,7 @@ export const Fans: CollectionConfig = {
       hasMany: true,
       options: EDITIONS,
       admin: {
-        description: 'Edições especiais dadas à mão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.',
+        description: 'Edições especiais dadas à mão. Se você tirar o Fiorano ou o Monaco Rosa de quem está usando, ele volta ao capacete padrão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.',
       },
     },
     {

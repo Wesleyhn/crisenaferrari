@@ -159,7 +159,7 @@ export function ProfileForm({
         {collection.length > 0 && (
           <div id="colecao" className="mt-5 scroll-mt-24">
             <p className="mb-2 text-sm text-c5">
-              Edições especiais <span className="text-xs">(ganhou, é sua para sempre)</span>
+              Edições especiais <span className="text-xs">(as que você ganha no bolão são suas para sempre)</span>
             </p>
             <div className="flex flex-col gap-2">
               {collection.map((c) => {

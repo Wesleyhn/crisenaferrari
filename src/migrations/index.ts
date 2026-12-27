@@ -15,6 +15,7 @@ import * as migration_20261227_010152_paginas_x from './20261227_010152_paginas_
 import * as migration_20261227_021317_prima_ora from './20261227_021317_prima_ora';
 import * as migration_20261227_031838_capacetes from './20261227_031838_capacetes';
 import * as migration_20261227_121308_capacetes_pilotos from './20261227_121308_capacetes_pilotos';
+import * as migration_20261227_123822_fiorano from './20261227_123822_fiorano';
 
 export const migrations = [
   {
@@ -100,6 +101,11 @@ export const migrations = [
   {
     up: migration_20261227_121308_capacetes_pilotos.up,
     down: migration_20261227_121308_capacetes_pilotos.down,
-    name: '20261227_121308_capacetes_pilotos'
+    name: '20261227_121308_capacetes_pilotos',
+  },
+  {
+    up: migration_20261227_123822_fiorano.up,
+    down: migration_20261227_123822_fiorano.down,
+    name: '20261227_123822_fiorano'
   },
 ];

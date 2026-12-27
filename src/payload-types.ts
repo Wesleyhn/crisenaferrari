@@ -562,6 +562,7 @@ export interface Fan {
         | 'oro'
         | 'bahrein'
         | 'monaco'
+        | 'fiorano'
         | 'hamilton'
         | 'leclerc'
         | 'antonelli'
@@ -588,9 +589,9 @@ export interface Fan {
     | null;
   fanSince?: number | null;
   /**
-   * Edições especiais dadas à mão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.
+   * Edições especiais dadas à mão. Se você tirar o Fiorano ou o Monaco Rosa de quem está usando, ele volta ao capacete padrão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.
    */
-  helmets?: ('bahrein' | 'monaco')[] | null;
+  helmets?: ('bahrein' | 'monaco' | 'fiorano')[] | null;
   /**
    * Torcedor bloqueado não consegue editar o perfil nem participa do bolão, e os comentários dele somem do site.
    */

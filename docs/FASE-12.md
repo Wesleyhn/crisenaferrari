@@ -47,7 +47,8 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
 ## Coleção de capacetes (edições especiais)
 
 - `avatars.ts`: cada edição tem `edition`. Com `race`, ganha quem palpitar no bolão daquele GP.
-  Sem `race` (Monaco Rosa), só a equipe libera, no painel: Torcedores → Capacetes liberados.
+  Sem `race` (Monaco Rosa, Fiorano), só a equipe libera, no painel: Torcedores → Capacetes liberados.
+  Tirou a liberação? O hook `beforeChange` de `Fans.ts` tira o capacete de quem estava usando.
 - `collection.ts`: as regras, em funções puras com testes. `collection-db.ts`: busca no banco.
 - `helmet-art.ts`: a pintura de cada edição, em camadas de SVG.
 - **Dado derivado**: quem ganhou pelo bolão não é gravado em lugar nenhum. O site olha o palpite e o

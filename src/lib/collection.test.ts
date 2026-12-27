@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { AVATARS, DRIVER_AVATAR, EDITIONS, avatarOptions, editionForRace, helmetOf, isDriverHelmet, type Avatar } from './avatars.ts'
-import { avatarToSave, canUseAvatar, editionStatus, wonEditions } from './collection.ts'
+import { avatarToSave, canUseAvatar, editionStatus, lostAvatar, wonEditions } from './collection.ts'
 import { HELMET_ART } from './helmet-art.ts'
 
 const race = (closed: boolean, picked: boolean) => [{ slug: '2027-bahrein', closed, picked }]
@@ -55,4 +55,13 @@ test('o capacete de piloto acompanha o piloto principal', () => {
   assert.equal(avatarToSave(DRIVER_AVATAR, { won: [], driverSlug: null }), null)
   assert.equal(avatarToSave('nero', fan), 'nero')
   assert.equal(avatarToSave('monaco', fan), null)
+})
+
+test('tirar a liberação tira o capacete, mas não mexe nos outros', () => {
+  assert.equal(lostAvatar('fiorano', []), true)
+  assert.equal(lostAvatar('fiorano', ['monaco']), true)
+  assert.equal(lostAvatar('fiorano', ['fiorano']), false)
+  assert.equal(lostAvatar('bahrein', []), false) // ganho no bolão: não depende da liberação
+  assert.equal(lostAvatar('leclerc', []), false)
+  assert.equal(lostAvatar(null, []), false)
 })
