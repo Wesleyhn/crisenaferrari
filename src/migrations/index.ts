@@ -21,6 +21,7 @@ import * as migration_20261227_134824_ferraris_com_nome from './20261227_134824_
 import * as migration_20261227_140844_perfis_equipes from './20261227_140844_perfis_equipes';
 import * as migration_20261227_151119_capacete_acca from './20261227_151119_capacete_acca';
 import * as migration_20261227_163951_equipe_principal from './20261227_163951_equipe_principal';
+import * as migration_20261227_173121_capacete_seta from './20261227_173121_capacete_seta';
 
 export const migrations = [
   {
@@ -136,6 +137,11 @@ export const migrations = [
   {
     up: migration_20261227_163951_equipe_principal.up,
     down: migration_20261227_163951_equipe_principal.down,
-    name: '20261227_163951_equipe_principal'
+    name: '20261227_163951_equipe_principal',
+  },
+  {
+    up: migration_20261227_173121_capacete_seta.up,
+    down: migration_20261227_173121_capacete_seta.down,
+    name: '20261227_173121_capacete_seta'
   },
 ];

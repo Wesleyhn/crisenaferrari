@@ -590,6 +590,7 @@ export interface Fan {
         | 'fiorano'
         | 'toro'
         | 'acca'
+        | 'seta'
         | 'hamilton'
         | 'leclerc'
         | 'antonelli'
@@ -618,7 +619,7 @@ export interface Fan {
   /**
    * Edições especiais dadas à mão ou pelo link de um parceiro. Se você tirar uma delas de quem está usando, ele volta ao capacete padrão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.
    */
-  helmets?: ('bahrein' | 'monaco' | 'fiorano' | 'toro' | 'acca')[] | null;
+  helmets?: ('bahrein' | 'monaco' | 'fiorano' | 'toro' | 'acca' | 'seta')[] | null;
   /**
    * Torcedor bloqueado não consegue editar o perfil nem participa do bolão, e os comentários dele somem do site.
    */
