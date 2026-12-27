@@ -20,5 +20,9 @@ export function driverLock(o: {
   return o.changedAt && new Date(o.changedAt) >= new Date(o.lockAt) ? 'used' : 'last'
 }
 
+// Equipe principal: livre até o mesmo prazo. Depois, quem já escolheu fica com ela até o fim do ano,
+// para ninguém pular para a torcida que está ganhando o duelo. Quem nunca escolheu ainda pode, uma vez.
+export const teamLocked = (o: { started: boolean; hasTeam: boolean }) => o.started && o.hasTeam
+
 // O ano no Brasil: no servidor o relógio é UTC, e o ano viraria 3 horas antes.
 export const seasonOf = (now: Date) => Number(new Intl.DateTimeFormat('en', { year: 'numeric', timeZone: 'America/Sao_Paulo' }).format(now))

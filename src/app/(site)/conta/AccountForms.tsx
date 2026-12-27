@@ -6,7 +6,7 @@ import HelmetAvatar from '@/components/HelmetAvatar'
 import PartnerCard from '@/components/PartnerCard'
 import { AVATARS, DEFAULT_AVATAR, DRIVER_AVATAR, isAvatarKey } from '@/lib/avatars'
 import type { CollectionItem } from '@/lib/collection-db'
-import type { DriverLock } from '@/lib/driver-lock'
+import { teamLocked, type DriverLock } from '@/lib/driver-lock'
 import { MAX_DRIVERS, MAX_OTHER_DRIVERS } from '@/lib/fan-limits'
 import { NICKNAME_MAX, NICKNAME_MIN } from '@/lib/nickname'
 import { partnersFor, type DriverPages } from '@/lib/x-partners'
@@ -14,6 +14,7 @@ import { deleteAccount, updateProfile, type ProfileState } from './actions'
 import Card from './Card'
 
 type DriverOption = DriverPages & { id: number; label: string; helmet: string | null } // helmet null = fora do grid
+type TeamOption = Exclude<DriverPages['team'], number | null | undefined> & { id: number }
 type Lock = { status: DriverLock; season: number; until: string | null; started: boolean }
 type CarOption = { number: string; label: string }
 type AvatarOption = { value: string; label: string }
@@ -22,6 +23,7 @@ export type ProfileValues = {
   nickname: string
   displayName: string
   favoriteDriver: number | null
+  favoriteTeam: number | null // null = a equipe do piloto principal
   otherDrivers: number[]
   wecCar: string | null
   avatar: string
@@ -46,11 +48,20 @@ function lockNote(lock: Lock, offGrid: boolean) {
   return 'Você ganha o capacete dele. Se trocar de piloto, o capacete troca junto.'
 }
 
+function teamNote(lock: Lock, locked: boolean) {
+  const base = 'É a sua torcida no duelo do bolão.'
+  if (locked) return `${base} Vale até o fim de ${lock.season}; o próximo ano começa com a escolha liberada.`
+  if (lock.started) return `${base} Se escolher uma, ela vale até o fim de ${lock.season}, sem troca.`
+  if (lock.until) return `${base} Troque à vontade até ${lock.until}. Depois disso, vale até o fim de ${lock.season}.`
+  return base
+}
+
 // useActionState: liga o formulário à Server Action e guarda a resposta (ok/erro)
 // para mostrar na tela, sem precisar de useState + fetch à mão.
 export function ProfileForm({
   values,
   drivers,
+  teams,
   cars,
   avatars,
   collection,
@@ -58,6 +69,7 @@ export function ProfileForm({
 }: {
   values: ProfileValues
   drivers: DriverOption[]
+  teams: TeamOption[]
   cars: CarOption[]
   avatars: AvatarOption[]
   collection: CollectionItem[]
@@ -68,9 +80,17 @@ export function ProfileForm({
   const [main, setMain] = useState(String(values.favoriteDriver ?? ''))
   const locked = lock.status === 'used'
   const mainDriver = drivers.find((d) => String(d.id) === main)
-  // Perfis parceiros dos pilotos escolhidos: a lista muda na hora, antes de salvar.
+  const [team, setTeam] = useState(String(values.favoriteTeam ?? ''))
+  const teamFixed = teamLocked({ started: lock.started, hasTeam: values.favoriteTeam !== null })
+  const ownTeam = teams.find((t) => String(t.id) === team)
+  const driverTeam = mainDriver?.team && typeof mainDriver.team === 'object' ? mainDriver.team.name : null
+  // Perfis parceiros dos pilotos e da equipe escolhidos: a lista muda na hora, antes de salvar.
   const [others, setOthers] = useState(values.otherDrivers.map(String))
-  const partners = partnersFor([main, ...others].flatMap((id) => drivers.find((d) => String(d.id) === id) ?? []))
+  const partners = partnersFor([
+    ...(mainDriver ? [mainDriver] : []),
+    ...(ownTeam ? [{ lastName: ownTeam.name, team: ownTeam }] : []),
+    ...others.flatMap((id) => drivers.find((d) => String(d.id) === id) ?? []),
+  ])
   // A pergunta só vale para o piloto que está no campo agora.
   const confirm = state.confirm && state.confirm.id === Number(main || 0) && !pending ? state.confirm : null
 
@@ -116,7 +136,7 @@ export function ProfileForm({
       // scroll-mb: quem navega com Tab não fica com o campo escondido atrás da barra de salvar
       className="flex flex-col gap-6 font-sans [&_:is(input,select,label)]:scroll-mb-32"
     >
-      <Card id="pilotos" title="Pilotos" hint={`Os que você acompanha, até ${MAX_DRIVERS}.`}>
+      <Card id="pilotos" title="Pilotos e equipe" hint={`Até ${MAX_DRIVERS} pilotos e a equipe do coração.`}>
         <div className="flex flex-col gap-2">
           <label htmlFor="favoriteDriver" className="text-sm text-c5">
             Principal <span className="text-xs">(aparece em destaque na home)</span>
@@ -173,10 +193,35 @@ export function ProfileForm({
             ))}
           </div>
         </fieldset>
+        <div className="mt-5 flex flex-col gap-2">
+          <label htmlFor="favoriteTeam" className="text-sm text-c5">
+            Equipe principal <span className="text-xs">(pode ser diferente da do seu piloto)</span>
+          </label>
+          <select
+            id="favoriteTeam"
+            name="favoriteTeam"
+            value={team}
+            onChange={(e) => setTeam(e.target.value)}
+            disabled={teamFixed}
+            aria-describedby="equipe-ajuda"
+            className={`${inputClass} disabled:opacity-60`}
+          >
+            <option value="">A do meu piloto{driverTeam ? ` (${driverTeam})` : ''}</option>
+            {teams.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+          {teamFixed && <input type="hidden" name="favoriteTeam" value={team} />}
+          <p id="equipe-ajuda" className="text-xs text-c5">
+            {teamNote(lock, teamFixed)}
+          </p>
+        </div>
         {partners.length > 0 && (
           <div className="mt-6 border-t border-b4 pt-5" aria-live="polite">
             <p className={legendClass}>
-              Perfis parceiros no X <span className="text-xs">(dos pilotos que você escolheu)</span>
+              Perfis parceiros no X <span className="text-xs">(dos pilotos e da equipe que você escolheu)</span>
             </p>
             <ul className="grid gap-2 sm:grid-cols-2">
               {partners.map((p) => (

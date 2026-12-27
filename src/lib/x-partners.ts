@@ -9,6 +9,7 @@ export type DriverPages = { lastName: string; xPages?: Pages; team?: number | { 
 export type Partner = { name: string; handle: string; note: string | null; about: string; color: string | null }
 
 // Ordem: perfis do piloto principal, da equipe dele e depois os dos outros pilotos que a pessoa acompanha.
+// Equipe principal escolhida à parte: quem chama a põe na lista logo depois do piloto principal.
 // O mesmo perfil pode estar em dois pilotos: aparece uma vez só.
 export function partnersFor(drivers: DriverPages[]): Partner[] {
   const seen = new Set<string>()

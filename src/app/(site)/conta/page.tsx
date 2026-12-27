@@ -36,6 +36,7 @@ export default async function AccountPage() {
   const main = fan.favoriteDriver && typeof fan.favoriteDriver === 'object' ? fan.favoriteDriver : null
   const [collection, lock] = await Promise.all([getCollection(p, fan), getDriverLock(p, fan, main)])
   const drivers = (await getAllDrivers()).map((d) => ({ id: d.id, label: `${d.firstName} ${d.lastName}`, helmet: helmetOf(d.slug) ?? null, lastName: d.lastName, xPages: d.xPages, team: d.team }))
+  const { docs: teams } = await p.find({ collection: 'teams', sort: 'name', pagination: false, depth: 0, select: { name: true, color: true, xPages: true } })
   const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : null)
 
   // Carros do WEC: com o cadastro da temporada, mostra a equipe; sem cadastro, só o número.
@@ -47,7 +48,7 @@ export default async function AccountPage() {
 
   const savedAvatar = isDriverHelmet(fan.avatar) ? DRIVER_AVATAR : (fan.avatar ?? DEFAULT_AVATAR)
   const nav = [
-    { id: 'pilotos', label: 'Pilotos' },
+    { id: 'pilotos', label: 'Pilotos e equipe' },
     { id: 'capacete', label: 'Capacete' },
     { id: 'dados', label: 'Seus dados' },
     { id: 'wec', label: 'Carro no WEC' },
@@ -119,6 +120,7 @@ export default async function AccountPage() {
                 nickname: fan.handle ?? '',
                 displayName: fan.displayName,
                 favoriteDriver: idOf(fan.favoriteDriver),
+                favoriteTeam: idOf(fan.favoriteTeam),
                 otherDrivers: (fan.otherDrivers ?? []).map(idOf).filter((id): id is number => id !== null),
                 wecCar: fan.wecCar ?? null,
                 avatar: savedAvatar,
@@ -127,6 +129,7 @@ export default async function AccountPage() {
                 newsletterTopic: fan.newsletterTopic ?? 'all',
               }}
               drivers={drivers}
+              teams={teams}
               cars={cars}
               // Os livres e o Oro; as edições especiais vão na coleção, inclusive as que faltam ganhar,
               // e o do piloto tem um cartão só dele no formulário.

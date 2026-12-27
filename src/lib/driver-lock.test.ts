@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { driverLock, seasonOf } from './driver-lock.ts'
+import { driverLock, seasonOf, teamLocked } from './driver-lock.ts'
 
 const lockAt = '2027-03-13T16:00:00.000Z'
 const base = { now: new Date('2027-05-01T12:00:00Z'), lockAt, changedAt: null, hasDriver: true, onGrid: true }
@@ -20,6 +20,12 @@ test('depois, uma troca só até o fim da temporada', () => {
 test('primeira escolha e piloto fora do grid não gastam a troca', () => {
   assert.equal(driverLock({ ...base, hasDriver: false, changedAt: '2027-04-10T12:00:00Z' }), 'free')
   assert.equal(driverLock({ ...base, onGrid: false, changedAt: '2027-04-10T12:00:00Z' }), 'free')
+})
+
+test('equipe: livre antes do 1º GP; depois, só para quem ainda não escolheu', () => {
+  assert.equal(teamLocked({ started: false, hasTeam: true }), false)
+  assert.equal(teamLocked({ started: true, hasTeam: false }), false)
+  assert.equal(teamLocked({ started: true, hasTeam: true }), true)
 })
 
 test('o ano vira no horário de Brasília', () => {

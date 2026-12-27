@@ -45,9 +45,9 @@ export default async function PoolPage() {
   const [season, drivers] = await Promise.all([getCurrentSeason(), getAllDrivers()])
   const p = await payload()
   const [{ open, mine, ranking, last }, duel] = await Promise.all([getPool(p, season, fan?.id ?? null), getDuel(p, season)])
-  // A torcida de quem está vendo: a equipe do piloto principal.
+  // A torcida de quem está vendo: a equipe escolhida ou, sem escolha, a do piloto principal.
   const favorite = fan?.favoriteDriver && typeof fan.favoriteDriver === 'object' ? fan.favoriteDriver.id : fan?.favoriteDriver
-  const myTeam = asTeam(drivers.find((d) => d.id === favorite)?.team)?.id ?? null
+  const myTeam = asTeam(fan?.favoriteTeam)?.id ?? asTeam(drivers.find((d) => d.id === favorite)?.team)?.id ?? null
   const edition = open && editionForRace(open.slug)
   const popular = open ? await getPopularPicks(p, open.id) : null
 
@@ -178,18 +178,11 @@ export default async function PoolPage() {
                 </p>
                 <FanDuel duel={duel} mine={myTeam} />
                 <p className="mt-4 border-t border-b4 pt-4 font-sans text-xs text-c5">
-                  A sua torcida é a equipe do seu piloto principal
-                  {fan && !myTeam && (
-                    <>
-                      {' '}
-                      (
-                      <Link href="/conta#pilotos" className="text-c1 underline">
-                        escolha o seu
-                      </Link>
-                      )
-                    </>
-                  )}
-                  . Como vale a média, torcida pequena também ganha: bastam {MIN_PLAYERS} pessoas palpitando.
+                  A sua torcida é a equipe principal que você escolhe em{' '}
+                  <Link href="/conta#pilotos" className="text-c1 underline">
+                    Minha conta
+                  </Link>
+                  . Sem escolha, vale a do seu piloto. Como vale a média, torcida pequena também ganha: bastam {MIN_PLAYERS} pessoas palpitando.
                 </p>
               </section>
             )}

@@ -114,7 +114,9 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
 
 ## Duelo de torcidas (bolão)
 
-- A torcida é a equipe do piloto principal. `src/lib/pool/duel.ts` tem as contas, em função pura com testes.
+- A torcida é a equipe principal, escolhida em Minha conta (`favoriteTeam`). Vazio = a do piloto principal (`coalesce` no SQL).
+  Trava no 1º GP do ano para quem já escolheu (`teamLocked`): ninguém pula para a torcida que está ganhando.
+- `src/lib/pool/duel.ts` tem as contas, em função pura com testes.
 - **Média, não soma**: compara torcidas de tamanhos diferentes. O mínimo de 3 pessoas evita que um palpite de sorte lidere.
 - Antes do primeiro resultado, mostra só quantas pessoas palpitaram, nunca o que palpitaram.
 - Nada fica gravado: como no ranking, os pontos são refeitos a partir dos palpites e do resultado oficial.

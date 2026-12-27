@@ -87,6 +87,13 @@ export const Fans: CollectionConfig = {
       admin: { description: 'O que aparece em destaque no card da home.' },
     },
     {
+      name: 'favoriteTeam',
+      label: 'Equipe principal',
+      type: 'relationship',
+      relationTo: 'teams',
+      admin: { description: 'A torcida da pessoa no duelo do bolão. Vazio = a equipe do piloto principal.' },
+    },
+    {
       name: 'driverChangedAt',
       label: 'Usou a troca de piloto em',
       type: 'date', // só a troca que conta: depois dos palpites do 1º GP da temporada

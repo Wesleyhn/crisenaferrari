@@ -123,7 +123,7 @@ export async function getPool(p: Payload, season: number, fanId: number | null, 
 }
 
 // O duelo de torcidas da temporada. Inclui palpites de GP aberto, mas só para contar gente: sem resultado, não há pontos.
-// Trocou de piloto principal, trocou de torcida: os palpites da pessoa vão junto.
+// Trocou de torcida: os palpites da pessoa vão junto.
 export async function getDuel(p: Payload, season: number) {
   const db = (p.db as unknown as PostgresAdapter).drizzle
   const [{ docs }, { rows }] = await Promise.all([
@@ -132,8 +132,8 @@ export async function getDuel(p: Payload, season: number) {
     db.execute(sql`
       select t.id, t.name, t.color, array_agg(f.id) as fans
       from public.fans f
-      join public.drivers d on d.id = f.favorite_driver_id
-      join public.teams t on t.id = d.team_id
+      left join public.drivers d on d.id = f.favorite_driver_id
+      join public.teams t on t.id = coalesce(f.favorite_team_id, d.team_id) -- sem equipe escolhida, vale a do piloto
       where f.blocked is not true
       group by t.id`),
   ])

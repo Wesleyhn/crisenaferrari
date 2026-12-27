@@ -565,6 +565,10 @@ export interface Fan {
    */
   favoriteDriver?: (number | null) | Driver;
   /**
+   * A torcida da pessoa no duelo do bolão. Vazio = a equipe do piloto principal.
+   */
+  favoriteTeam?: (number | null) | Team;
+  /**
    * Cada torcedor tem uma troca de piloto principal por temporada. Para devolver a troca a alguém, apague esta data.
    */
   driverChangedAt?: string | null;
@@ -1012,6 +1016,7 @@ export interface FansSelect<T extends boolean = true> {
   displayName?: T;
   handle?: T;
   favoriteDriver?: T;
+  favoriteTeam?: T;
   driverChangedAt?: T;
   otherDrivers?: T;
   wecCar?: T;

@@ -1,5 +1,5 @@
 // Duelo de torcidas. Só contas (nada de banco): testado em duel.test.ts.
-// A torcida de cada um é a equipe do seu piloto principal.
+// A torcida de cada um é a equipe principal dele: a escolhida em Minha conta ou, sem escolha, a do piloto.
 //
 // Vale a MÉDIA de pontos por palpite, não a soma: senão a maior torcida ganharia sempre.
 // E são precisos 3 torcedores: com um só, um palpite de sorte já lideraria.

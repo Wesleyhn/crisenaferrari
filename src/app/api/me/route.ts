@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { buildFanProfile, type FanProfile } from '@/lib/fan-profile'
 import { getAuthUser } from '@/lib/fans'
-import { asDriver } from '@/lib/f1/queries'
+import { asDriver, asTeam } from '@/lib/f1/queries'
 import { payload } from '@/lib/payload'
 import { partnersFor, type Partner } from '@/lib/x-partners'
 
@@ -28,9 +28,11 @@ export async function GET() {
   const fan = docs[0]
   if (!fan) return NextResponse.json(null, { status: 404, headers })
 
-  const drivers = [fan.favoriteDriver, ...(fan.otherDrivers ?? [])].map((d) => asDriver(d)).filter((d) => d !== null)
+  const asDrivers = (list: Parameters<typeof asDriver>[0][]) => list.map((d) => asDriver(d)).filter((d) => d !== null)
+  const team = asTeam(fan.favoriteTeam)
+  const chosen = [...asDrivers([fan.favoriteDriver]), ...(team ? [{ lastName: team.name, team }] : []), ...asDrivers(fan.otherDrivers ?? [])]
   return NextResponse.json(
-    { ...(await buildFanProfile(fan)), firstName: fan.displayName.split(' ')[0], partners: partnersFor(drivers) } satisfies MeResponse,
+    { ...(await buildFanProfile(fan)), firstName: fan.displayName.split(' ')[0], partners: partnersFor(chosen) } satisfies MeResponse,
     { headers },
   )
 }

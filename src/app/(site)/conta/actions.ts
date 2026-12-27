@@ -6,6 +6,7 @@ import { WEC_CAR_NUMBERS, helmetOf } from '@/lib/avatars'
 import { avatarToSave } from '@/lib/collection'
 import { getCollection, getDriverLock } from '@/lib/collection-db'
 import { MAX_OTHER_DRIVERS } from '@/lib/fan-limits'
+import { teamLocked } from '@/lib/driver-lock'
 import { deleteFanAccount, ensureFan, getAuthUser } from '@/lib/fans'
 import { cleanNickname, nicknameProblem } from '@/lib/nickname'
 import { payload } from '@/lib/payload'
@@ -65,6 +66,15 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   }
   const spendsChange = changing && lock.status === 'last'
 
+  // Equipe principal: vazio = a do piloto. Trava junto com o 1º GP (teamLocked, em driver-lock.ts).
+  const favoriteTeam = toId(formData.get('favoriteTeam'))
+  const currentTeam = fan.favoriteTeam && typeof fan.favoriteTeam === 'object' ? fan.favoriteTeam.id : (fan.favoriteTeam ?? null)
+  if (favoriteTeam !== currentTeam) {
+    if (teamLocked({ started: lock.started, hasTeam: currentTeam !== null })) return { error: `A sua equipe principal já vale até o fim de ${lock.season}.` }
+    const exists = favoriteTeam === null || (Number.isInteger(favoriteTeam) && (await p.count({ collection: 'teams', where: { id: { equals: favoriteTeam } } })).totalDocs > 0)
+    if (!exists) return { error: 'Equipe inválida.' }
+  }
+
   const rawCar = String(formData.get('wecCar') ?? '')
   const wecCar = (WEC_CAR_NUMBERS as readonly string[]).includes(rawCar) ? (rawCar as (typeof WEC_CAR_NUMBERS)[number]) : null
 
@@ -99,6 +109,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
         displayName,
         handle,
         favoriteDriver,
+        favoriteTeam,
         ...(spendsChange && { driverChangedAt: new Date().toISOString() }),
         otherDrivers,
         wecCar,

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 // Atualize a data sempre que mudar o texto (a LGPD pede transparência sobre mudanças).
-const UPDATED_AT = '26 de dezembro de 2026'
+const UPDATED_AT = '27 de dezembro de 2026'
 // Canal para pedidos sobre dados pessoais (LGPD, art. 18).
 const CONTACT = { label: 'mensagem direta no Instagram @criseferrari', href: 'https://www.instagram.com/criseferrari/' }
 
@@ -39,7 +39,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
           </li>
           <li>
             <strong>O que você escolhe no perfil</strong>: nickname (o seu nome público, único no site), avatar (um capacete desenhado, não uma
-            foto), os pilotos e o carro do WEC que acompanha e, se quiser, o ano em que começou a acompanhar a F1. Tudo
+            foto), os pilotos, a equipe e o carro do WEC que acompanha e, se quiser, o ano em que começou a acompanhar a F1. Tudo
             opcional, menos o nickname, e dá para mudar quando quiser.
           </li>
           <li>
@@ -141,7 +141,7 @@ const sections: { title: string; body: React.ReactNode }[] = [
       <>
         <p>
           Pela LGPD (art. 18) você pode ver, corrigir e apagar seus dados. Em <Link href="/conta">Minha conta</Link> você
-          muda o nome, o nickname e o piloto favorito e apaga a conta sozinho, sem precisar pedir a ninguém.
+          muda o nome, o nickname, o piloto e a equipe favoritos e apaga a conta sozinho, sem precisar pedir a ninguém.
         </p>
         <p>
           Para qualquer outro pedido ou dúvida, fale com a gente por{' '}
