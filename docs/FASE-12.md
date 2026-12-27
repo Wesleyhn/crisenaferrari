@@ -76,9 +76,17 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
 
 ## Minha conta no desktop
 
-- A partir de 1024 px (`lg:`), a página tem duas colunas: menu lateral (`AccountNav`) e os blocos (`Card`).
+- A partir de 1024 px (`lg:`), a página tem duas colunas: menu lateral (`SectionNav`) e os blocos (`Card`).
   No celular e no iPad em pé, uma coluna só, e o mesmo menu vira uma faixa de atalhos presa no topo.
 - **`position: sticky`**: o menu, a prévia do capacete e a barra de salvar grudam na tela sem JavaScript.
   O elemento só gruda enquanto o pai dele estiver à vista, por isso a barra some depois do formulário.
 - **Estado "sujo" (`dirty`)**: o `onChange` do `<form>` recebe a mudança de qualquer campo (o evento
   sobe até ele). É ele que liga o aviso "Alterações não salvas" e faz a barra grudar.
+
+## Guia de navegação na home
+
+- `SectionNav` serve à home e a Minha conta. Na home é a faixa (`variant="page"`) em todas as telas: os blocos
+  de lá usam a largura toda, e um menu lateral os espremeria.
+- Bloco novo na home: envolva em `<Block id="...">` em `page.tsx` e some uma linha em `SECTIONS`.
+- **Bloco que pode não existir** (sem posts, sem corrida): o componente mede a altura no navegador e tira o
+  atalho de quem está vazio. O `ResizeObserver` refaz a conta quando a página muda de tamanho.

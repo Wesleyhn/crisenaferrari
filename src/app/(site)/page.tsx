@@ -9,6 +9,7 @@ import Header from '@/components/Header'
 import ImageCarousel, { type Slide } from '@/components/ImageCarousel'
 import NextRaceCard from '@/components/NextRaceCard'
 import PostsSection from '@/components/PostsSection'
+import SectionNav from '@/components/SectionNav'
 import LastRace from '@/components/home/LastRace'
 import PoolCard from '@/components/home/PoolCard'
 import PrimaOraSection from '@/components/home/PrimaOraSection'
@@ -36,6 +37,31 @@ function getSlides(): Slide[] {
         .replace(/^\d+[-_ ]*/, '')
         .replace(/[-_]+/g, ' '),
     }))
+}
+
+// Os atalhos do guia, na ordem da página. Cada id é o de um <Block> (o Prima Ora já tem o dele).
+const SECTIONS = [
+  { id: 'corrida', label: 'Próxima corrida' },
+  { id: 'piloto', label: 'Seu piloto' },
+  { id: 'torcida', label: 'Torcida' },
+  { id: 'prima-ora', label: 'Prima Ora' },
+  { id: 'bolao', label: 'Bolão' },
+  { id: 'quiz', label: 'Quiz' },
+  { id: 'resultado', label: 'Resultado' },
+  { id: 'campeonato', label: 'Campeonato' },
+  { id: 'ferrari', label: 'Pilotos' },
+  { id: 'wec', label: 'WEC' },
+  { id: 'blog', label: 'Blog' },
+  { id: 'agenda', label: 'Agenda' },
+]
+
+// Destino de um atalho. scroll-mt: para abaixo da faixa presa no topo, sem ela cobrir o título.
+function Block({ id, className = '', children }: { id: string; className?: string; children: React.ReactNode }) {
+  return (
+    <div id={id} className={`scroll-mt-20 ${className}`}>
+      {children}
+    </div>
+  )
 }
 
 // A home é estática, mas se refaz a cada hora para a "próxima corrida" virar na hora certa.
@@ -74,30 +100,51 @@ export default async function Home() {
         </div>
         <ImageCarousel slides={slides} className="fade-in stagger-4 lg:justify-self-end" />
       </section>
+      <SectionNav items={SECTIONS} variant="page" label="Nesta página" />
       {/* Próxima corrida da Ferrari, na F1 ou no WEC (a que vier primeiro). */}
-      <NextRaceCard className="fade-in stagger-5" />
+      <Block id="corrida">
+        <NextRaceCard className="fade-in stagger-5" />
+      </Block>
       {/* Logado: o card do seu piloto. Visitante: o convite para criar conta.
           A página continua estática para todos; quem decide é o navegador. */}
-      <MyDriverCard />
-      <div className="container m-auto px-4">
+      <Block id="piloto">
+        <MyDriverCard />
+      </Block>
+      <Block id="torcida" className="container m-auto px-4">
         <TopDrivers />
-      </div>
+      </Block>
       {/* Os 100 primeiros torcedores: quantos números restam e quem escolheu aparecer. */}
       <PrimaOraSection />
-      <PoolCard />
-      <RaceQuiz />
+      <Block id="bolao">
+        <PoolCard />
+      </Block>
+      <Block id="quiz">
+        <RaceQuiz />
+      </Block>
       {/* Um resumo de cada seção do site, com link para a página completa. */}
-      <LastRace data={f1} />
-      <SeasonSnapshot data={f1} />
-      <OurDrivers data={f1} />
-      <WecBlock data={wec} />
-      <PostsSection
-        eyebrow="Direto do box"
-        title="Últimos do blog"
-        posts={recentPosts}
-        className="fade-in stagger-6 container m-auto mb-16 px-4"
-      />
-      <UpcomingRaces f1={f1} wec={wec} />
+      <Block id="resultado">
+        <LastRace data={f1} />
+      </Block>
+      <Block id="campeonato">
+        <SeasonSnapshot data={f1} />
+      </Block>
+      <Block id="ferrari">
+        <OurDrivers data={f1} />
+      </Block>
+      <Block id="wec">
+        <WecBlock data={wec} />
+      </Block>
+      <Block id="blog">
+        <PostsSection
+          eyebrow="Direto do box"
+          title="Últimos do blog"
+          posts={recentPosts}
+          className="fade-in stagger-6 container m-auto mb-16 px-4"
+        />
+      </Block>
+      <Block id="agenda">
+        <UpcomingRaces f1={f1} wec={wec} />
+      </Block>
       <Footer className="fade-in stagger-7" />
     </main>
   )

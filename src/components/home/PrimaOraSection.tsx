@@ -34,7 +34,7 @@ export default function PrimaOraSection() {
   const shown = all ? founders : founders.slice(0, FIRST)
 
   return (
-    <section id="prima-ora" aria-labelledby="titulo-prima-ora" className="fade-in container m-auto mb-12 scroll-mt-6 px-4">
+    <section id="prima-ora" aria-labelledby="titulo-prima-ora" className="fade-in container m-auto mb-12 scroll-mt-20 px-4">
       <div className="grid gap-8 rounded-2xl border border-b4 border-t-P5 bg-b2 p-6 max-md:p-4 lg:grid-cols-[2fr_3fr] lg:gap-12" style={{ borderTopWidth: 4 }}>
         <div className="flex flex-col gap-5">
           <div className="flex items-center gap-5">

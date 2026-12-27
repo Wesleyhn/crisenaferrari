@@ -6,6 +6,7 @@ import Header from '@/components/Header'
 import HelmetAvatar from '@/components/HelmetAvatar'
 import PageIntro from '@/components/PageIntro'
 import PrimaOraBadge from '@/components/PrimaOraBadge'
+import SectionNav from '@/components/SectionNav'
 import { ensureFan, getAuthUser, isStaff } from '@/lib/fans'
 import { DEFAULT_AVATAR, DRIVER_AVATAR, WEC_CAR_NUMBERS, avatarOptions, helmetOf, isDriverHelmet } from '@/lib/avatars'
 import { canUseAvatar } from '@/lib/collection'
@@ -14,7 +15,6 @@ import { getAllDrivers } from '@/lib/f1/queries'
 import { payload } from '@/lib/payload'
 import { getWecCars, getWecSeason } from '@/lib/wec/queries'
 import { DeleteAccountForm, ProfileForm } from './AccountForms'
-import AccountNav from './AccountNav'
 import { signOut } from './actions'
 import Card from './Card'
 import GroupAccess from './GroupAccess'
@@ -73,7 +73,7 @@ export default async function AccountPage() {
         )}
 
         <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10">
-          <AccountNav items={nav} variant="bar" />
+          <SectionNav items={nav} variant="bar" label="Minha conta" />
 
           {/* Só no desktop: quem é você, atalhos para cada bloco e sair. Fica parado enquanto a página rola. */}
           <aside className="sticky top-6 flex max-h-[calc(100dvh-3rem)] flex-col gap-6 overflow-y-auto max-lg:hidden">
@@ -85,7 +85,7 @@ export default async function AccountPage() {
                 <PrimaOraBadge number={fan.founderNumber} short />
               </div>
             </div>
-            <AccountNav items={nav} variant="side" />
+            <SectionNav items={nav} variant="side" label="Minha conta" />
             {staff && (
               <Link
                 href="/admin"

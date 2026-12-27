@@ -1,4 +1,4 @@
-// Bloco de Minha conta. O id é o destino do menu lateral (AccountNav) e dos links de outras páginas.
+// Bloco de Minha conta. O id é o destino do menu lateral (SectionNav) e dos links de outras páginas.
 export default function Card({
   id,
   title,
