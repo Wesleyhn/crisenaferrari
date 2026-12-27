@@ -117,6 +117,7 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
 - A torcida é a equipe principal, escolhida em Minha conta (`favoriteTeam`). Vazio = a do piloto principal (`coalesce` no SQL).
   Trava no 1º GP do ano para quem já escolheu (`teamLocked`): ninguém pula para a torcida que está ganhando.
 - `src/lib/pool/duel.ts` tem as contas, em função pura com testes.
+- O gráfico "A torcida por equipe" (home e painel) usa a mesma regra: `getTeamFans`, em `src/lib/f1/followers.ts`.
 - **Média, não soma**: compara torcidas de tamanhos diferentes. O mínimo de 3 pessoas evita que um palpite de sorte lidere.
 - Antes do primeiro resultado, mostra só quantas pessoas palpitaram, nunca o que palpitaram.
 - Nada fica gravado: como no ranking, os pontos são refeitos a partir dos palpites e do resultado oficial.

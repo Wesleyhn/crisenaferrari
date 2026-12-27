@@ -1,7 +1,7 @@
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { WEC_CAR_NUMBERS } from '@/lib/avatars'
-import { getDriverFollowers } from '@/lib/f1/followers'
+import { getDriverFollowers, getTeamFans } from '@/lib/f1/followers'
 import { getPopularPicks } from '@/lib/pool/popular-query'
 import { findOpenRace } from '@/lib/pool/save'
 
@@ -26,7 +26,7 @@ export async function getDashboardStats(payload: Payload) {
   const db = (payload.db as unknown as PostgresAdapter).drizzle
   const rows = async <T,>(q: ReturnType<typeof sql>) => (await db.execute(q)).rows as T[]
 
-  const [fans, auth, weeks, drivers, latestFans, posts, latestPosts, races, wecCars, years, pool, comments, latestComments, openPool] = await Promise.all([
+  const [fans, auth, weeks, drivers, teams, latestFans, posts, latestPosts, races, wecCars, years, pool, comments, latestComments, openPool] = await Promise.all([
     rows<Record<string, unknown>>(sql`
       select count(*) as total,
         count(*) filter (where created_at > now() - interval '7 days') as new7,
@@ -51,6 +51,7 @@ export async function getDashboardStats(payload: Payload) {
       left join public.fans f on date_trunc('week', f.created_at) = w.week
       group by w.week order by w.week`),
     getDriverFollowers(payload),
+    getTeamFans(payload),
     rows<{ id: number; nickname: string | null; driver: string | null; created_at: string; newsletter: boolean }>(sql`
       select f.id, f.handle as nickname, d.last_name as driver, f.created_at, f.newsletter
       from public.fans f left join public.drivers d on d.id = f.favorite_driver_id
@@ -119,6 +120,7 @@ export async function getDashboardStats(payload: Payload) {
     weeks: weeks.map((w) => ({ week: w.week, count: int(w.count) })),
     drivers: drivers.filter((d) => d.count > 0),
     driversUnfollowed: drivers.filter((d) => d.count === 0).map((d) => d.name),
+    teams,
     wec: {
       cars: WEC_CAR_NUMBERS.map((car) => ({ car, count: carCount(car) })).sort((x, y) => y.count - x.count),
       without: carCount(null),

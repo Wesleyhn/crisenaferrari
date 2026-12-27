@@ -4,6 +4,7 @@ import Link from 'next/link'
 import Footer from '@/components/Footer'
 import MyDriverCard from '@/components/f1/MyDriverCard'
 import TopDrivers from '@/components/f1/TopDrivers'
+import TopTeams from '@/components/f1/TopTeams'
 import GroupLink from '@/components/GroupLink'
 import Header from '@/components/Header'
 import ImageCarousel, { type Slide } from '@/components/ImageCarousel'
@@ -113,6 +114,7 @@ export default async function Home() {
       </Block>
       <Block id="torcida" className="container m-auto px-4">
         <TopDrivers />
+        <TopTeams />
       </Block>
       {/* Os 100 primeiros torcedores: quantos números restam e quem escolheu aparecer. */}
       <PrimaOraSection />

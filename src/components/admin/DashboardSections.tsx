@@ -67,6 +67,55 @@ export function DriversSection({
   )
 }
 
+// A torcida de cada um: a equipe escolhida em Minha conta ou, sem escolha, a do piloto principal.
+export function TeamsSection({ teams, total }: { teams: DashboardStats['teams']; total: number }) {
+  const followed = teams.filter((t) => t.count > 0)
+  const empty = teams.filter((t) => t.count === 0)
+  const max = Math.max(1, ...teams.map((t) => t.count))
+  return (
+    <>
+      <h3 className={s.section}>Torcida por equipe</h3>
+      <div className={`${s.card} ${s.block}`}>
+        <div className={s.cardHead}>
+          <h4 className={s.cardTitle}>
+            {followed.reduce((sum, t) => sum + t.count, 0)} de {total} torcedores têm equipe
+          </h4>
+          <span className={s.legend}>
+            <span><i className={s.keyMain} aria-hidden /> Escolheu a equipe</span>
+            <span><i className={s.keyOther} aria-hidden /> Vem do piloto principal</span>
+          </span>
+        </div>
+        {followed.length === 0 ? (
+          <p className={s.empty}>Ninguém tem equipe ainda.</p>
+        ) : (
+          <ol className={s.drivers}>
+            {followed.map((t) => (
+              <li key={t.slug} className={s.driverRow} title={`${t.name}: ${t.chosen} escolheu(ram) a equipe, ${t.count - t.chosen} pelo piloto principal`}>
+                <span className={s.rankName}>
+                  <span className={s.dot} style={{ background: t.color }} aria-hidden />
+                  {t.name}
+                </span>
+                <span className={s.split} aria-hidden>
+                  {t.chosen > 0 && <span className={s.bar} style={{ width: `${(t.chosen / max) * 100}%` }} />}
+                  {t.count > t.chosen && (
+                    <span className={`${s.bar} ${s.barOther}`} style={{ width: `${((t.count - t.chosen) / max) * 100}%` }} />
+                  )}
+                </span>
+                <span className={s.num}>{t.count}</span>
+                <span className={s.pct}>{pct(t.count, total)}%</span>
+              </li>
+            ))}
+          </ol>
+        )}
+        <p className={s.foot}>
+          É a mesma conta do duelo de torcidas do bolão; bloqueados ficam de fora.
+          {empty.length > 0 && ` Sem torcida ainda: ${empty.map((t) => t.name).join(', ')}.`}
+        </p>
+      </div>
+    </>
+  )
+}
+
 export function PoolSection({ pool }: { pool: DashboardStats['pool'] }) {
   const { open } = pool
   return (
