@@ -1,4 +1,4 @@
-import { AVATARS, EDITIONS, isAvatarKey, raceOf, type Avatar, type AvatarKey } from './avatars.ts'
+import { AVATARS, DRIVER_AVATAR, EDITIONS, helmetOf, isAvatarKey, isDriverHelmet, raceOf, type Avatar, type AvatarKey } from './avatars.ts'
 
 // Coleção de capacetes: quem pode usar o quê. Funções puras; o banco fica em collection-db.ts.
 
@@ -22,9 +22,17 @@ export const wonEditions = (granted: readonly string[], races: EditionRace[]) =>
 
 // O servidor usa isto ao salvar o perfil: esconder a opção na tela não basta, porque
 // qualquer um pode enviar o formulário à mão.
-export function canUseAvatar(avatar: unknown, fan: { founderNumber?: number | null; won: readonly string[] }): avatar is AvatarKey {
+export function canUseAvatar(avatar: unknown, fan: { founderNumber?: number | null; won: readonly string[]; driverSlug?: string | null }): avatar is AvatarKey {
   if (!isAvatarKey(avatar)) return false
   const a: Avatar = AVATARS[avatar]
   if (a.founderOnly) return Boolean(fan.founderNumber)
+  if (a.driver) return a.driver === fan.driverSlug
   return a.edition ? fan.won.includes(avatar) : true
+}
+
+// O capacete que fica depois de salvar. O de piloto acompanha o piloto principal: quem trocou de
+// piloto passa a usar o do novo, e quem ficou sem piloto (ou escolheu um sem capacete) volta ao padrão.
+export function avatarToSave(raw: unknown, fan: Parameters<typeof canUseAvatar>[1]): AvatarKey | null {
+  if (raw === DRIVER_AVATAR || isDriverHelmet(raw)) return helmetOf(fan.driverSlug) ?? null
+  return canUseAvatar(raw, fan) ? raw : null
 }

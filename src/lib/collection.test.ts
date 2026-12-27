@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { AVATARS, EDITIONS, avatarOptions, editionForRace, type Avatar } from './avatars.ts'
-import { canUseAvatar, editionStatus, wonEditions } from './collection.ts'
+import { AVATARS, DRIVER_AVATAR, EDITIONS, avatarOptions, editionForRace, helmetOf, isDriverHelmet, type Avatar } from './avatars.ts'
+import { avatarToSave, canUseAvatar, editionStatus, wonEditions } from './collection.ts'
 import { HELMET_ART } from './helmet-art.ts'
 
 const race = (closed: boolean, picked: boolean) => [{ slug: '2027-bahrein', closed, picked }]
@@ -29,7 +29,7 @@ test('formulário forjado não veste capacete que a pessoa não tem', () => {
 })
 
 test('os capacetes comuns continuam livres para todos', () => {
-  const free = avatarOptions.filter((o) => !(AVATARS[o.value] as Avatar).edition && !(AVATARS[o.value] as Avatar).founderOnly)
+  const free = avatarOptions.filter((o) => !(AVATARS[o.value] as Avatar).edition && !(AVATARS[o.value] as Avatar).founderOnly && !isDriverHelmet(o.value))
   assert.equal(free.length, 8)
   assert.ok(free.every((o) => canUseAvatar(o.value, { won: [] })))
 })
@@ -38,4 +38,21 @@ test('toda edição tem pintura, e o GP certo aponta para ela', () => {
   assert.ok(EDITIONS.every((e) => HELMET_ART[e.value]?.length > 0))
   assert.equal(editionForRace('2027-bahrein')?.value, 'bahrein')
   assert.equal(editionForRace('2027-monaco'), undefined)
+})
+
+test('capacete de piloto: 22 no grid, todos com pintura e número', () => {
+  const helmets = avatarOptions.filter((o) => isDriverHelmet(o.value))
+  assert.equal(helmets.length, 22)
+  assert.ok(helmets.every((o) => HELMET_ART[o.value]?.some((l) => l.top)))
+  assert.equal(helmetOf('max-verstappen'), 'verstappen')
+  assert.equal(helmetOf('ocon'), undefined)
+})
+
+test('o capacete de piloto acompanha o piloto principal', () => {
+  const fan = { won: [], driverSlug: 'leclerc' }
+  assert.equal(avatarToSave(DRIVER_AVATAR, fan), 'leclerc')
+  assert.equal(avatarToSave('hamilton', fan), 'leclerc') // forjado, ou de antes da troca
+  assert.equal(avatarToSave(DRIVER_AVATAR, { won: [], driverSlug: null }), null)
+  assert.equal(avatarToSave('nero', fan), 'nero')
+  assert.equal(avatarToSave('monaco', fan), null)
 })

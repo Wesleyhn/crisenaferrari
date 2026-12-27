@@ -199,7 +199,7 @@ const PREVIEW = ['Campeonato', 'Pontos', 'Vitórias', 'Pódios']
 const PERKS = [
   'Posição, pontos, vitórias e pódios do seu piloto, aqui na home',
   `Até ${MAX_DRIVERS} pilotos e o seu carro da Ferrari no WEC`,
-  'Seu capacete como avatar e, se quiser, os posts por e-mail',
+  'O capacete do seu piloto como avatar e, se quiser, os posts por e-mail',
 ]
 
 function GuestInvite() {

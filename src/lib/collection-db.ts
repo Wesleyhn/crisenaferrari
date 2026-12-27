@@ -1,9 +1,10 @@
 import type { Payload } from 'payload'
-import { EDITIONS, raceOf } from '@/lib/avatars'
+import { EDITIONS, helmetOf, raceOf } from '@/lib/avatars'
 import { formatDayLong, formatTime } from '@/lib/f1/format'
 import { closesAt } from '@/lib/pool/score'
 import { editionStatus, wonEditions, type EditionStatus } from '@/lib/collection'
-import type { Fan } from '@/payload-types'
+import { FIRST_LOCK_SEASON, driverLock, seasonOf } from '@/lib/driver-lock'
+import type { Driver, Fan } from '@/payload-types'
 
 export type CollectionItem = { value: string; label: string; status: EditionStatus; note: string }
 
@@ -36,4 +37,13 @@ export async function getCollection(p: Payload, fan: Pick<Fan, 'id' | 'helmets'>
     return [{ value: e.value, label: e.label, status, note }]
   })
   return { won: wonEditions(granted, mine), items }
+}
+
+// O torcedor pode trocar de piloto principal? lockAt é quando fecham os palpites do 1º GP do ano.
+export async function getDriverLock(p: Payload, fan: Pick<Fan, 'driverChangedAt'>, driver: Pick<Driver, 'slug'> | null, now = new Date()) {
+  const season = Math.max(seasonOf(now), FIRST_LOCK_SEASON)
+  const { docs } = await p.find({ collection: 'races', where: { season: { equals: season } }, sort: 'raceStart', limit: 1, depth: 0 })
+  const lockAt = docs[0] ? closesAt(docs[0]) : null
+  const status = driverLock({ now, lockAt, changedAt: fan.driverChangedAt, hasDriver: Boolean(driver), onGrid: Boolean(helmetOf(driver?.slug)) })
+  return { status, season, until: lockAt ? `${formatDayLong(lockAt)}, ${formatTime(lockAt)}` : null, started: lockAt !== null && new Date(lockAt) <= now }
 }

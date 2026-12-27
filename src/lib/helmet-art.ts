@@ -1,7 +1,10 @@
-// Pintura das edições especiais (os capacetes comuns só têm três cores, em avatars.ts).
+import { DRIVER_ART } from './helmet-art-drivers.ts'
+
+// Pintura das edições especiais e dos pilotos (os capacetes comuns só têm três cores, em avatars.ts).
 // Cada camada é um path de SVG, de baixo para cima, já desenhado dentro do casco. O brilho e as estrelas
 // são traços redondos de tamanho quase zero ("h.01") num path só: leve, mesmo com muitos pontos.
-export type ArtLayer = { d: string; fill?: string; stroke?: string; width?: number; opacity?: number }
+// top = vai por cima da sombra (o número do piloto).
+export type ArtLayer = { d: string; fill?: string; stroke?: string; width?: number; opacity?: number; top?: boolean }
 
 export const HELMET_ART: Record<string, ArtLayer[]> = {
   monaco: [
@@ -20,4 +23,5 @@ export const HELMET_ART: Record<string, ArtLayer[]> = {
     { d: 'M50 13 60 16 46 21 58 27 44 32 51 40 36 45 39 54 26 54 23 66 17 64 18 55 27 23z', fill: '#f5f5ee' },
     { d: 'M42 14 52 16 38 21 50 27 36 32 43 39 28 44 31 52 19 53 17.5 60 18 55 27 23z', fill: '#c8102e' },
   ],
+  ...DRIVER_ART,
 }

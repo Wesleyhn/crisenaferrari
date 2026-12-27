@@ -56,3 +56,19 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
   verdade é o `updateProfile`, porque um formulário pode ser forjado.
 - Para criar a edição de outro GP: uma linha em `avatars.ts`, a pintura em `helmet-art.ts` e uma
   migração (a lista de capacetes é um tipo do Postgres).
+
+## Capacete do piloto e a troca por temporada
+
+- `avatars.ts`: cada capacete de piloto tem `driver` (o slug dele no site). Só veste quem o tem como
+  piloto principal. A lista é também a do grid: quem não tem capacete não pode ser escolhido como principal.
+- `helmet-art-drivers.ts`: as pinturas. São nossas, sem logos nem patrocinadores.
+- `driver-lock.ts`: a regra da troca, em funções puras com testes. Livre até fecharem os palpites do
+  1º GP do ano; depois, uma troca até 31 de dezembro. A primeira escolha e a saída de um piloto que
+  deixou o grid não gastam a troca.
+- `driverChangedAt` (em Torcedores): a data da troca usada. Para devolver a troca, apague a data no painel.
+- O formulário envia `piloto`, e não o nome do capacete. O **servidor** descobre qual é pelo piloto
+  principal, então capacete e piloto não têm como discordar.
+- **Confirmação em duas etapas**: o servidor responde "tem certeza?" e só grava se o pedido voltar com
+  `confirmDriver` do mesmo piloto. Mudar a escolha no meio do caminho pede confirmação de novo.
+- **Quando o grid mudar**: piloto novo = uma linha em `avatars.ts`, a pintura e uma migração. Piloto que
+  saiu = apague a linha dele e a pintura: quem o seguia troca sem gastar, e o avatar volta ao padrão.

@@ -543,6 +543,10 @@ export interface Fan {
    * O que aparece em destaque no card da home.
    */
   favoriteDriver?: (number | null) | Driver;
+  /**
+   * Cada torcedor tem uma troca de piloto principal por temporada. Para devolver a troca a alguém, apague esta data.
+   */
+  driverChangedAt?: string | null;
   otherDrivers?: (number | Driver)[] | null;
   wecCar?: ('50' | '51' | '83') | null;
   avatar?:
@@ -558,6 +562,28 @@ export interface Fan {
         | 'oro'
         | 'bahrein'
         | 'monaco'
+        | 'hamilton'
+        | 'leclerc'
+        | 'antonelli'
+        | 'russell'
+        | 'norris'
+        | 'piastri'
+        | 'verstappen'
+        | 'hadjar'
+        | 'lawson'
+        | 'lindblad'
+        | 'gasly'
+        | 'colapinto'
+        | 'bortoleto'
+        | 'hulkenberg'
+        | 'camara'
+        | 'bearman'
+        | 'sainz'
+        | 'albon'
+        | 'alonso'
+        | 'stroll'
+        | 'perez'
+        | 'bottas'
       )
     | null;
   fanSince?: number | null;
@@ -906,6 +932,7 @@ export interface FansSelect<T extends boolean = true> {
   displayName?: T;
   handle?: T;
   favoriteDriver?: T;
+  driverChangedAt?: T;
   otherDrivers?: T;
   wecCar?: T;
   avatar?: T;

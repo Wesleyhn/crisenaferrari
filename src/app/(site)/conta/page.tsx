@@ -5,9 +5,9 @@ import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
 import { ensureFan, getAuthUser, isStaff } from '@/lib/fans'
-import { DEFAULT_AVATAR, WEC_CAR_NUMBERS, avatarOptions } from '@/lib/avatars'
+import { DEFAULT_AVATAR, DRIVER_AVATAR, WEC_CAR_NUMBERS, avatarOptions, helmetOf, isDriverHelmet } from '@/lib/avatars'
 import { canUseAvatar } from '@/lib/collection'
-import { getCollection } from '@/lib/collection-db'
+import { getCollection, getDriverLock } from '@/lib/collection-db'
 import { getAllDrivers } from '@/lib/f1/queries'
 import { payload } from '@/lib/payload'
 import { getWecCars, getWecSeason } from '@/lib/wec/queries'
@@ -28,8 +28,10 @@ export default async function AccountPage() {
   if (!user) redirect('/entrar?next=/conta')
 
   const [fan, staff] = await Promise.all([ensureFan(user), isStaff(user)])
-  const collection = await getCollection(await payload(), fan)
-  const drivers = (await getAllDrivers()).map((d) => ({ id: d.id, label: `${d.firstName} ${d.lastName}` }))
+  const p = await payload()
+  const main = fan.favoriteDriver && typeof fan.favoriteDriver === 'object' ? fan.favoriteDriver : null
+  const [collection, lock] = await Promise.all([getCollection(p, fan), getDriverLock(p, fan, main)])
+  const drivers = (await getAllDrivers()).map((d) => ({ id: d.id, label: `${d.firstName} ${d.lastName}`, helmet: helmetOf(d.slug) ?? null }))
   const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : null)
 
   // Carros do WEC: com o cadastro da temporada, mostra a equipe; sem cadastro, só o número.
@@ -77,16 +79,18 @@ export default async function AccountPage() {
               favoriteDriver: idOf(fan.favoriteDriver),
               otherDrivers: (fan.otherDrivers ?? []).map(idOf).filter((id): id is number => id !== null),
               wecCar: fan.wecCar ?? null,
-              avatar: fan.avatar ?? DEFAULT_AVATAR,
+              avatar: isDriverHelmet(fan.avatar) ? DRIVER_AVATAR : (fan.avatar ?? DEFAULT_AVATAR),
               fanSince: fan.fanSince ?? null,
               newsletter: Boolean(fan.newsletter),
               newsletterTopic: fan.newsletterTopic ?? 'all',
             }}
             drivers={drivers}
             cars={cars}
-            // Os livres e o Oro; as edições especiais vão na coleção, inclusive as que faltam ganhar.
+            // Os livres e o Oro; as edições especiais vão na coleção, inclusive as que faltam ganhar,
+            // e o do piloto tem um cartão só dele no formulário.
             avatars={avatarOptions.filter((a) => canUseAvatar(a.value, { founderNumber: fan.founderNumber, won: [] }))}
             collection={collection.items}
+            lock={lock}
           />
         </section>
 

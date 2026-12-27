@@ -1,10 +1,14 @@
 import { AVATARS, DEFAULT_AVATAR, isAvatarKey, type Avatar } from '@/lib/avatars'
-import { HELMET_ART } from '@/lib/helmet-art'
+import { HELMET_ART, type ArtLayer } from '@/lib/helmet-art'
 
 type Props = { avatar?: string | null; className?: string; title?: string }
 
 const INK = '#0b0b0c' // o traço preto
 const SHELL = 'M103 42C97 23 81 12 60 12c-14 0-25 4-33 11L11 46c-1 2 0 4 2 5l5 4c-2 14-1 28 3 41 15 13 36 18 59 18h29c3 0 5-2 5-5l3-25c0-2 0-4-1-6z'
+
+const layer = (l: ArtLayer, i: number) => (
+  <path key={i} d={l.d} fill={l.fill ?? 'none'} stroke={l.stroke} strokeWidth={l.width} strokeLinecap="round" strokeLinejoin="round" opacity={l.opacity} />
+)
 
 // Capacete de corrida visto de lado, num círculo. Só SVG (sem estado): funciona no servidor e no navegador.
 // Cada peça é uma camada, de baixo para cima. Luz e sombra são branco e preto transparentes, então servem para
@@ -12,7 +16,7 @@ const SHELL = 'M103 42C97 23 81 12 60 12c-14 0-25 4-33 11L11 46c-1 2 0 4 2 5l5 4
 export default function HelmetAvatar({ avatar, className = 'size-12', title }: Props) {
   const key = isAvatarKey(avatar) ? avatar : DEFAULT_AVATAR
   const a: Avatar = AVATARS[key]
-  const art = HELMET_ART[key] // só as edições especiais têm
+  const art = HELMET_ART[key] // as edições especiais e os pilotos têm
   return (
     <svg
       viewBox="0 0 128 128"
@@ -26,13 +30,12 @@ export default function HelmetAvatar({ avatar, className = 'size-12', title }: P
       <g transform="translate(9.5 10.5) scale(.84)">
         {/* entrada de ar no topo */}
         <path d="M54 13 62 7c1-1 2-1 3-1l16 4c2 1 3 2 4 4l3 6z" fill={INK} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
-        <path d="m64 9 16 4 2 4-21-5z" fill={a.stripe} />
+        <path d="m64 9 16 4 2 4-21-5z" fill={a.scoop ?? a.stripe} />
         {/* casco, pintura da edição especial e a parte de baixo na sombra */}
         <path d={SHELL} fill={a.shell} />
-        {art?.map((l, i) => (
-          <path key={i} d={l.d} fill={l.fill ?? 'none'} stroke={l.stroke} strokeWidth={l.width} strokeLinecap="round" strokeLinejoin="round" opacity={l.opacity} />
-        ))}
+        {art?.filter((l) => !l.top).map(layer)}
         <path d="M18 55c-2 14-1 28 3 41 15 13 36 18 59 18h29c3 0 5-2 5-5l1-10c-30 6-70 0-97-44z" fill="#000" opacity=".2" />
+        {art?.filter((l) => l.top).map(layer)}
         {/* pintura comum: aerofólio, linha do alto e queixo */}
         <path d="M27 23 11 46c-1 2 0 4 2 5l5 4c8-3 14-9 17-17 2-5 1-11-8-15z" fill={a.stripe} />
         {!art && (
@@ -45,6 +48,7 @@ export default function HelmetAvatar({ avatar, className = 'size-12', title }: P
         {/* placa lateral, viseira e reflexo */}
         <path d="M104 42C86 37 64 36 50 40c-13 4-15 17-6 27 11 12 33 18 56 18 6 0 12-1 17-4z" fill={INK} />
         <path d="M102 46c-9-2-18-3-27-3-3 9-2 19 3 28 8 5 18 8 28 8 3 0 6-1 8-1z" fill={a.visor} />
+        {a.strip && <path d="M102 46c-9-2-18-3-27-3l-1 5c10 0 20 1 30 4z" fill={a.strip} />}
         <path d="M80 46c6 0 12 0 17 1L88 74c-3-1-6-2-8-4-4-8-4-16 0-24z" fill="#fff" opacity=".22" />
         {/* parafuso da viseira, trava e presilha */}
         <circle cx="54" cy="55" r="7" fill="#3a3a41" />

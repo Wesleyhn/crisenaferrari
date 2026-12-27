@@ -72,6 +72,10 @@ const sections: { title: string; body: React.ReactNode }[] = [
             equipe liberar para você. Os outros só veem o que você estiver usando.
           </li>
           <li>
+            <strong>Quando você usou a troca de piloto principal</strong> da temporada, para o site saber se ainda resta
+            uma. Só você e a equipe do site têm acesso a essa data.
+          </li>
+          <li>
             <strong>Data em que aceitou esta política.</strong>
           </li>
           <li>

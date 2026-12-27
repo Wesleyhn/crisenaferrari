@@ -1,13 +1,16 @@
 'use client'
 
-import { startTransition, useActionState } from 'react'
+import { startTransition, useActionState, useState } from 'react'
 import HelmetAvatar from '@/components/HelmetAvatar'
+import { DRIVER_AVATAR } from '@/lib/avatars'
 import type { CollectionItem } from '@/lib/collection-db'
+import type { DriverLock } from '@/lib/driver-lock'
 import { MAX_DRIVERS, MAX_OTHER_DRIVERS } from '@/lib/fan-limits'
 import { NICKNAME_MAX, NICKNAME_MIN } from '@/lib/nickname'
 import { deleteAccount, updateProfile, type ProfileState } from './actions'
 
-type DriverOption = { id: number; label: string }
+type DriverOption = { id: number; label: string; helmet: string | null } // helmet null = fora do grid
+type Lock = { status: DriverLock; season: number; until: string | null; started: boolean }
 type CarOption = { number: string; label: string }
 type AvatarOption = { value: string; label: string }
 
@@ -30,6 +33,15 @@ const legendClass = 'mb-2 text-sm text-c5'
 const chipClass =
   'flex cursor-pointer items-center justify-center rounded-xl border border-b4 bg-b2 text-sm text-c5 transition-colors hover:border-c5 has-[:checked]:border-P4 has-[:checked]:text-c1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-c1'
 
+function lockNote(lock: Lock, offGrid: boolean) {
+  if (offGrid) return 'Este piloto não está no grid: escolha outro sem gastar a sua troca.'
+  if (lock.status === 'used') return `Você já usou a troca de ${lock.season}. O próximo ano começa com a escolha liberada.`
+  if (lock.status === 'last') return `Você ainda pode trocar uma vez em ${lock.season}. O capacete vai junto com o piloto.`
+  if (lock.started) return `Vale pela temporada: depois de escolher, dá para trocar uma vez só em ${lock.season}.`
+  if (lock.until) return `Troque à vontade até ${lock.until}. Depois disso, só uma troca até o fim de ${lock.season}.`
+  return 'Você ganha o capacete dele. Se trocar de piloto, o capacete troca junto.'
+}
+
 // useActionState: liga o formulário à Server Action e guarda a resposta (ok/erro)
 // para mostrar na tela, sem precisar de useState + fetch à mão.
 export function ProfileForm({
@@ -38,15 +50,22 @@ export function ProfileForm({
   cars,
   avatars,
   collection,
+  lock,
 }: {
   values: ProfileValues
   drivers: DriverOption[]
   cars: CarOption[]
   avatars: AvatarOption[]
   collection: CollectionItem[]
+  lock: Lock
 }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfile, {})
   const year = new Date().getFullYear()
+  const [main, setMain] = useState(String(values.favoriteDriver ?? ''))
+  const locked = lock.status === 'used'
+  const mainDriver = drivers.find((d) => String(d.id) === main)
+  // A pergunta só vale para o piloto que está no campo agora.
+  const confirm = state.confirm && state.confirm.id === Number(main || 0) && !pending ? state.confirm : null
 
   return (
     // onSubmit em vez de action={...}: o React limpa o formulário depois de uma action,
@@ -54,13 +73,79 @@ export function ProfileForm({
     <form
       onSubmit={(e) => {
         e.preventDefault()
-        const data = new FormData(e.currentTarget)
+        // o botão clicado vai junto: é ele que leva a confirmação da troca
+        const data = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter)
         startTransition(() => action(data))
       }}
       className="flex flex-col gap-6 font-sans"
     >
+      <fieldset className="flex flex-col gap-2">
+        <legend className={legendClass}>Pilotos que você acompanha (até {MAX_DRIVERS})</legend>
+        <label htmlFor="favoriteDriver" className="text-xs text-c5">
+          Principal <span>(aparece em destaque na home)</span>
+        </label>
+        <select
+          id="favoriteDriver"
+          name="favoriteDriver"
+          value={main}
+          onChange={(e) => setMain(e.target.value)}
+          disabled={locked}
+          aria-describedby="piloto-ajuda"
+          className={`${inputClass} disabled:opacity-60`}
+        >
+          <option value="">Nenhum (sofro com todos)</option>
+          {/* só quem corre na temporada; quem já segue um piloto que saiu continua vendo o dele */}
+          {drivers
+            .filter((d) => d.helmet || d.id === values.favoriteDriver)
+            .map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+        </select>
+        {/* campo desativado não vai no formulário: este manda o piloto atual */}
+        {locked && <input type="hidden" name="favoriteDriver" value={main} />}
+        <p id="piloto-ajuda" className="mb-2 text-xs text-c5">
+          {lockNote(lock, Boolean(values.favoriteDriver && !drivers.find((d) => d.id === values.favoriteDriver)?.helmet))}
+        </p>
+        <p className="text-xs text-c5">Outros (troque quando quiser; não dão capacete)</p>
+        {Array.from({ length: MAX_OTHER_DRIVERS }, (_, i) => (
+          <select
+            key={i}
+            name="otherDrivers"
+            aria-label={`Outro piloto ${i + 1} (opcional)`}
+            defaultValue={values.otherDrivers[i] ?? ''}
+            className={`${inputClass} mt-1`}
+          >
+            <option value="">{i === 0 ? '+ Outro piloto (opcional)' : '+ Mais um (opcional)'}</option>
+            {drivers.map((d) => (
+              <option key={d.id} value={d.id}>
+                {d.label}
+              </option>
+            ))}
+          </select>
+        ))}
+      </fieldset>
+
       <fieldset>
         <legend className={legendClass}>Avatar</legend>
+        <label className={`${chipClass} mb-2 justify-start! gap-3 p-3 ${mainDriver?.helmet ? '' : 'cursor-not-allowed! hover:border-b4!'}`}>
+          <input
+            type="radio"
+            name="avatar"
+            value={DRIVER_AVATAR}
+            defaultChecked={values.avatar === DRIVER_AVATAR}
+            disabled={!mainDriver?.helmet}
+            className="sr-only"
+          />
+          <HelmetAvatar avatar={mainDriver?.helmet ?? 'carbonio'} className={`size-14 shrink-0 ${mainDriver?.helmet ? '' : 'opacity-50 grayscale'}`} />
+          <span>
+            <span className="block font-medium text-c1">Capacete do seu piloto</span>
+            <span className="block text-xs">
+              {mainDriver?.helmet ? `${mainDriver.label}. Se trocar de piloto, ele troca junto.` : 'Escolha um piloto principal do grid para liberar.'}
+            </span>
+          </span>
+        </label>
         <div className="grid grid-cols-4 gap-2">
           {avatars.map((a) => (
             <label key={a.value} className={`${chipClass} flex-col gap-1 p-2 ${a.value === 'oro' ? 'col-span-4' : ''}`} title={a.label}>
@@ -159,37 +244,6 @@ export function ProfileForm({
         </div>
       </div>
 
-      <fieldset className="flex flex-col gap-2">
-        <legend className={legendClass}>Pilotos que você acompanha (até {MAX_DRIVERS})</legend>
-        <label htmlFor="favoriteDriver" className="text-xs text-c5">
-          Principal <span>(aparece em destaque na home)</span>
-        </label>
-        <select id="favoriteDriver" name="favoriteDriver" defaultValue={values.favoriteDriver ?? ''} className={inputClass}>
-          <option value="">Nenhum (sofro com todos)</option>
-          {drivers.map((d) => (
-            <option key={d.id} value={d.id}>
-              {d.label}
-            </option>
-          ))}
-        </select>
-        {Array.from({ length: MAX_OTHER_DRIVERS }, (_, i) => (
-          <select
-            key={i}
-            name="otherDrivers"
-            aria-label={`Outro piloto ${i + 1} (opcional)`}
-            defaultValue={values.otherDrivers[i] ?? ''}
-            className={`${inputClass} mt-1`}
-          >
-            <option value="">{i === 0 ? '+ Outro piloto (opcional)' : '+ Mais um (opcional)'}</option>
-            {drivers.map((d) => (
-              <option key={d.id} value={d.id}>
-                {d.label}
-              </option>
-            ))}
-          </select>
-        ))}
-      </fieldset>
-
       <fieldset>
         <legend className={legendClass}>Seu carro no WEC</legend>
         <div className="grid grid-cols-4 gap-2">
@@ -225,13 +279,37 @@ export function ProfileForm({
         </div>
       </fieldset>
 
-      <button
-        type="submit"
-        disabled={pending}
-        className="h-12 rounded-xl bg-P4 font-medium text-c1 transition-opacity disabled:opacity-40"
-      >
-        {pending ? 'Salvando…' : 'Salvar perfil'}
-      </button>
+      {confirm ? (
+        <div role="alert" className="flex flex-col gap-3 rounded-xl border border-P5/50 bg-P5/10 p-4 text-sm text-c5">
+          <p>
+            <strong className="block text-base text-c1">
+              Trocar {confirm.from} por {confirm.to}?
+            </strong>
+            Esta é a sua única troca de {confirm.season}: depois dela, o piloto principal fica até o fim do ano. O capacete
+            de {confirm.from} sai da sua conta.
+          </p>
+          <div className="flex gap-2 max-sm:flex-col">
+            <button type="submit" name="confirmDriver" value={confirm.id} className="h-12 flex-1 rounded-xl bg-P4 px-4 font-medium text-c1">
+              Confirmar troca e salvar
+            </button>
+            <button
+              type="button"
+              onClick={() => setMain(String(values.favoriteDriver ?? ''))}
+              className="h-12 flex-1 rounded-xl border border-b4 px-4 font-medium text-c1 transition-colors hover:border-c5"
+            >
+              Ficar com {confirm.from}
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="submit"
+          disabled={pending}
+          className="h-12 rounded-xl bg-P4 font-medium text-c1 transition-opacity disabled:opacity-40"
+        >
+          {pending ? 'Salvando…' : 'Salvar perfil'}
+        </button>
+      )}
 
       <p aria-live="polite" className="min-h-5 text-sm">
         {state.ok && !pending && <span className="text-P6">Perfil salvo.</span>}

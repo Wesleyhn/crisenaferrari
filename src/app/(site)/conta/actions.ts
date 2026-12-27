@@ -2,9 +2,9 @@
 
 import { refresh } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { WEC_CAR_NUMBERS } from '@/lib/avatars'
-import { canUseAvatar } from '@/lib/collection'
-import { getCollection } from '@/lib/collection-db'
+import { WEC_CAR_NUMBERS, helmetOf } from '@/lib/avatars'
+import { avatarToSave } from '@/lib/collection'
+import { getCollection, getDriverLock } from '@/lib/collection-db'
 import { MAX_OTHER_DRIVERS } from '@/lib/fan-limits'
 import { deleteFanAccount, ensureFan, getAuthUser } from '@/lib/fans'
 import { cleanNickname, nicknameProblem } from '@/lib/nickname'
@@ -15,7 +15,8 @@ import { createClient } from '@/lib/supabase/server'
 // Por isso CADA ação confere de novo quem está logado e valida tudo o que recebe,
 // sem confiar no que o formulário mostrou na tela.
 
-export type ProfileState = { ok?: boolean; error?: string }
+// confirm: a troca de piloto gasta a única da temporada, então o formulário pergunta antes.
+export type ProfileState = { ok?: boolean; error?: string; confirm?: { id: number; from: string; to: string; season: number } }
 
 // Letras (com acento), números, espaço e . _ - '
 const NAME_PATTERN = /^[\p{L}\p{N} ._'’-]+$/u
@@ -50,22 +51,37 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   if (otherDrivers.length > MAX_OTHER_DRIVERS) return { error: `Escolha no máximo ${MAX_OTHER_DRIVERS} pilotos além do principal.` }
   const ids = [favoriteDriver, ...otherDrivers].filter((id): id is number => id !== null)
   if (ids.some((id) => !Number.isInteger(id))) return { error: 'Piloto inválido.' }
-  if (ids.length > 0) {
-    const found = await p.count({ collection: 'drivers', where: { id: { in: ids } } })
-    if (found.totalDocs !== ids.length) return { error: 'Piloto inválido.' }
+  const found = ids.length ? (await p.find({ collection: 'drivers', where: { id: { in: ids } }, pagination: false, depth: 0 })).docs : []
+  if (found.length !== ids.length) return { error: 'Piloto inválido.' }
+
+  // Piloto principal: livre até o 1º GP da temporada; depois, uma troca só (regra em driver-lock.ts).
+  const current = fan.favoriteDriver && typeof fan.favoriteDriver === 'object' ? fan.favoriteDriver : null
+  const chosen = found.find((d) => d.id === favoriteDriver) ?? null
+  const changing = (chosen?.id ?? null) !== (current?.id ?? null)
+  const lock = await getDriverLock(p, fan, current)
+  if (changing) {
+    if (lock.status === 'used') return { error: `Você já usou a troca de piloto principal de ${lock.season}.` }
+    if (chosen && !helmetOf(chosen.slug)) return { error: `${chosen.fullName} não está no grid. Escolha outro piloto principal.` }
   }
+  const spendsChange = changing && lock.status === 'last'
 
   const rawCar = String(formData.get('wecCar') ?? '')
   const wecCar = (WEC_CAR_NUMBERS as readonly string[]).includes(rawCar) ? (rawCar as (typeof WEC_CAR_NUMBERS)[number]) : null
 
   const rawAvatar = formData.get('avatar')
   const { won } = await getCollection(p, fan)
-  const avatar = canUseAvatar(rawAvatar, { founderNumber: fan.founderNumber, won }) ? rawAvatar : null
+  const avatar = avatarToSave(rawAvatar, { founderNumber: fan.founderNumber, won, driverSlug: chosen?.slug })
 
   const rawSince = String(formData.get('fanSince') ?? '').trim()
   const fanSince = rawSince ? Number(rawSince) : null
   if (fanSince !== null && (!Number.isInteger(fanSince) || fanSince < 1950 || fanSince > new Date().getFullYear())) {
     return { error: `"Acompanha a F1 desde" precisa ser um ano entre 1950 e ${new Date().getFullYear()}.` }
+  }
+
+  // Por último, com o resto já conferido: a troca que não tem volta pede confirmação para ESTE piloto.
+  const target = favoriteDriver ?? 0 // 0 = ficar sem piloto principal
+  if (spendsChange && formData.get('confirmDriver') !== String(target)) {
+    return { confirm: { id: target, from: current?.fullName ?? '', to: chosen?.fullName ?? 'nenhum piloto', season: lock.season } }
   }
 
   // Newsletter: checkbox marcado chega como "on"; desmarcado nem chega no formulário.
@@ -79,7 +95,19 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     await p.update({
       collection: 'fans',
       id: fan.id,
-      data: { displayName, handle, favoriteDriver, otherDrivers, wecCar, avatar, fanSince, newsletter, newsletterConsentAt, newsletterTopic },
+      data: {
+        displayName,
+        handle,
+        favoriteDriver,
+        ...(spendsChange && { driverChangedAt: new Date().toISOString() }),
+        otherDrivers,
+        wecCar,
+        avatar,
+        fanSince,
+        newsletter,
+        newsletterConsentAt,
+        newsletterTopic,
+      },
     })
   } catch (err) {
     // Duas pessoas pediram o mesmo nickname no mesmo instante: o banco só aceita a primeira.

@@ -77,6 +77,16 @@ export const Fans: CollectionConfig = {
       admin: { description: 'O que aparece em destaque no card da home.' },
     },
     {
+      name: 'driverChangedAt',
+      label: 'Usou a troca de piloto em',
+      type: 'date', // só a troca que conta: depois dos palpites do 1º GP da temporada
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime' },
+        description: 'Cada torcedor tem uma troca de piloto principal por temporada. Para devolver a troca a alguém, apague esta data.',
+      },
+    },
+    {
       name: 'otherDrivers',
       label: 'Outros pilotos que acompanha',
       type: 'relationship',
