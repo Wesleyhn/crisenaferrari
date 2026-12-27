@@ -2,15 +2,17 @@
 
 import { startTransition, useActionState, useState } from 'react'
 import HelmetAvatar from '@/components/HelmetAvatar'
+import PartnerCard from '@/components/PartnerCard'
 import { AVATARS, DEFAULT_AVATAR, DRIVER_AVATAR, isAvatarKey } from '@/lib/avatars'
 import type { CollectionItem } from '@/lib/collection-db'
 import type { DriverLock } from '@/lib/driver-lock'
 import { MAX_DRIVERS, MAX_OTHER_DRIVERS } from '@/lib/fan-limits'
 import { NICKNAME_MAX, NICKNAME_MIN } from '@/lib/nickname'
+import { partnersFor, type DriverPages } from '@/lib/x-partners'
 import { deleteAccount, updateProfile, type ProfileState } from './actions'
 import Card from './Card'
 
-type DriverOption = { id: number; label: string; helmet: string | null } // helmet null = fora do grid
+type DriverOption = DriverPages & { id: number; label: string; helmet: string | null } // helmet null = fora do grid
 type Lock = { status: DriverLock; season: number; until: string | null; started: boolean }
 type CarOption = { number: string; label: string }
 type AvatarOption = { value: string; label: string }
@@ -65,6 +67,9 @@ export function ProfileForm({
   const [main, setMain] = useState(String(values.favoriteDriver ?? ''))
   const locked = lock.status === 'used'
   const mainDriver = drivers.find((d) => String(d.id) === main)
+  // Perfis parceiros dos pilotos escolhidos: a lista muda na hora, antes de salvar.
+  const [others, setOthers] = useState(values.otherDrivers.map(String))
+  const partners = partnersFor([main, ...others].flatMap((id) => drivers.find((d) => String(d.id) === id) ?? []), 6)
   // A pergunta só vale para o piloto que está no campo agora.
   const confirm = state.confirm && state.confirm.id === Number(main || 0) && !pending ? state.confirm : null
 
@@ -119,7 +124,10 @@ export function ProfileForm({
             {lockNote(lock, Boolean(values.favoriteDriver && !drivers.find((d) => d.id === values.favoriteDriver)?.helmet))}
           </p>
         </div>
-        <fieldset className="mt-5">
+        <fieldset
+          className="mt-5"
+          onChange={(e) => setOthers([...e.currentTarget.querySelectorAll('select')].map((s) => s.value))}
+        >
           <legend className={legendClass}>
             Outros <span className="text-xs">(opcionais; troque quando quiser, não dão capacete)</span>
           </legend>
@@ -142,6 +150,20 @@ export function ProfileForm({
             ))}
           </div>
         </fieldset>
+        {partners.length > 0 && (
+          <div className="mt-6 border-t border-b4 pt-5" aria-live="polite">
+            <p className={legendClass}>
+              Perfis parceiros no X <span className="text-xs">(para quem acompanha os seus pilotos)</span>
+            </p>
+            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+              {partners.map((p) => (
+                <li key={p.handle}>
+                  <PartnerCard partner={p} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
       </Card>
 
       <Card id="capacete" title="Capacete" hint="É a sua foto no bolão, nos comentários e no seu perfil.">

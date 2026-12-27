@@ -27,6 +27,7 @@ import {
   getStandingsSeason,
 } from '@/lib/f1/queries'
 import { getPostsAbout } from '@/lib/payload'
+import { partnersFor } from '@/lib/x-partners'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -164,7 +165,7 @@ export default async function PilotoPage({ params }: Props) {
           )}
         </section>
 
-        <XPages pages={driver.xPages} driverName={driver.lastName} />
+        <XPages partners={partnersFor([driver], 6)} driverName={driver.lastName} />
 
         <PostsSection
           eyebrow="No blog"

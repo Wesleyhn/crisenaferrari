@@ -35,7 +35,7 @@ export default async function AccountPage() {
   const p = await payload()
   const main = fan.favoriteDriver && typeof fan.favoriteDriver === 'object' ? fan.favoriteDriver : null
   const [collection, lock] = await Promise.all([getCollection(p, fan), getDriverLock(p, fan, main)])
-  const drivers = (await getAllDrivers()).map((d) => ({ id: d.id, label: `${d.firstName} ${d.lastName}`, helmet: helmetOf(d.slug) ?? null }))
+  const drivers = (await getAllDrivers()).map((d) => ({ id: d.id, label: `${d.firstName} ${d.lastName}`, helmet: helmetOf(d.slug) ?? null, lastName: d.lastName, xPages: d.xPages, team: d.team }))
   const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : null)
 
   // Carros do WEC: com o cadastro da temporada, mostra a equipe; sem cadastro, só o número.

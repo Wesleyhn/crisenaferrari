@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import type { MeResponse } from '@/app/api/me/route'
 import HelmetAvatar from '@/components/HelmetAvatar'
 import PrimaOraBadge from '@/components/PrimaOraBadge'
+import PartnersSection from '@/components/home/PartnersSection'
 import { AVATARS } from '@/lib/avatars'
 import { MAX_DRIVERS } from '@/lib/fan-limits'
 import { useSessionState } from '@/lib/use-signed-in'
@@ -35,24 +36,27 @@ export default function MyDriverCard() {
   // Logado, mas sem piloto principal: convite para completar o perfil (e o resto que já escolheu).
   if (!me.driver) {
     return (
-      <section className="fade-in container m-auto mb-12 px-4">
-        <Link
-          href="/conta"
-          className="flex items-center justify-between gap-4 rounded-2xl border border-b4 bg-b2 p-6 font-sans transition-colors hover:border-c5"
-        >
-          <span className="flex items-center gap-4 text-c5">
-            <HelmetAvatar avatar={me.avatar} className="size-10 shrink-0" />
-            <span>
-              <strong className="text-c1">Forza, {me.firstName}!</strong> Escolha seu piloto principal para
-              acompanhar ele aqui.
+      <>
+        <section className="fade-in container m-auto mb-12 px-4">
+          <Link
+            href="/conta"
+            className="flex items-center justify-between gap-4 rounded-2xl border border-b4 bg-b2 p-6 font-sans transition-colors hover:border-c5"
+          >
+            <span className="flex items-center gap-4 text-c5">
+              <HelmetAvatar avatar={me.avatar} className="size-10 shrink-0" />
+              <span>
+                <strong className="text-c1">Forza, {me.firstName}!</strong> Escolha seu piloto principal para
+                acompanhar ele aqui.
+              </span>
             </span>
-          </span>
-          <span className="text-c1" aria-hidden="true">
-            →
-          </span>
-        </Link>
-        <Extras me={me} />
-      </section>
+            <span className="text-c1" aria-hidden="true">
+              →
+            </span>
+          </Link>
+          <Extras me={me} />
+        </section>
+        <PartnersSection partners={me.partners} mainAbout={[]} />
+      </>
     )
   }
 
@@ -66,84 +70,87 @@ export default function MyDriverCard() {
   ]
 
   return (
-    <section className="fade-in container m-auto mb-12 px-4" aria-labelledby="seu-piloto">
-      <div
-        className="relative overflow-hidden rounded-2xl border border-b4 bg-b2"
-        style={{ borderTopColor: d.color, borderTopWidth: 4 }}
-      >
-        <div className="flex items-stretch gap-6 max-md:flex-col max-md:gap-0">
-          {/* Foto com o número do piloto ao fundo, na cor da equipe */}
-          <div
-            className="relative aspect-square w-56 shrink-0 max-md:w-full max-md:max-h-64"
-            style={{ background: `linear-gradient(160deg, ${d.color}55, transparent 70%)` }}
-          >
-            {d.number != null && (
-              <span
-                className="absolute top-2 left-4 font-display text-8xl font-bold opacity-30"
-                style={{ color: d.color }}
-                aria-hidden="true"
-              >
-                {d.number}
-              </span>
-            )}
-            {d.headshotUrl && (
-              <Image src={d.headshotUrl} alt="" fill sizes="(max-width: 768px) 100vw, 224px" className="object-contain object-bottom" />
-            )}
-          </div>
-
-          <div className="flex flex-1 flex-col justify-center gap-4 p-6 max-md:pt-4">
-            <div>
-              {me.founderNumber && (
-                <Link href="/#prima-ora" className="mb-3 inline-block">
-                  <PrimaOraBadge number={me.founderNumber} />
-                </Link>
-              )}
-              <span className="flex items-center gap-3 font-sans text-xs tracking-widest text-c5 uppercase">
-                <HelmetAvatar avatar={me.avatar} className="size-7 shrink-0" />
-                <span>
-                  Seu piloto · Forza, {me.firstName}!
-                  {me.fanSince && <span className="normal-case tracking-normal"> · acompanha a F1 desde {me.fanSince}</span>}
+    <>
+      <section className="fade-in container m-auto mb-12 px-4" aria-labelledby="seu-piloto">
+        <div
+          className="relative overflow-hidden rounded-2xl border border-b4 bg-b2"
+          style={{ borderTopColor: d.color, borderTopWidth: 4 }}
+        >
+          <div className="flex items-stretch gap-6 max-md:flex-col max-md:gap-0">
+            {/* Foto com o número do piloto ao fundo, na cor da equipe */}
+            <div
+              className="relative aspect-square w-56 shrink-0 max-md:w-full max-md:max-h-64"
+              style={{ background: `linear-gradient(160deg, ${d.color}55, transparent 70%)` }}
+            >
+              {d.number != null && (
+                <span
+                  className="absolute top-2 left-4 font-display text-8xl font-bold opacity-30"
+                  style={{ color: d.color }}
+                  aria-hidden="true"
+                >
+                  {d.number}
                 </span>
-              </span>
-              <h2 id="seu-piloto" className="mt-1 font-display text-5xl leading-none font-bold text-c1 uppercase max-md:text-4xl">
-                <span className="block text-2xl font-medium text-c5 normal-case">{d.firstName}</span>
-                {d.lastName}
-              </h2>
-              {d.team && <p className="mt-1 font-sans text-sm text-c5">{d.team}</p>}
+              )}
+              {d.headshotUrl && (
+                <Image src={d.headshotUrl} alt="" fill sizes="(max-width: 768px) 100vw, 224px" className="object-contain object-bottom" />
+              )}
             </div>
 
-            <dl className="grid grid-cols-4 gap-3 max-md:grid-cols-2">
-              {stats.map((s) => (
-                <div key={s.label} className="rounded-xl border border-b4 bg-b1 px-3 py-2">
-                  <dt className="font-sans text-[11px] tracking-wider text-c5 uppercase">{s.label}</dt>
-                  <dd className="font-mono text-xl text-c1">{s.value}</dd>
-                </div>
-              ))}
-            </dl>
+            <div className="flex flex-1 flex-col justify-center gap-4 p-6 max-md:pt-4">
+              <div>
+                {me.founderNumber && (
+                  <Link href="/#prima-ora" className="mb-3 inline-block">
+                    <PrimaOraBadge number={me.founderNumber} />
+                  </Link>
+                )}
+                <span className="flex items-center gap-3 font-sans text-xs tracking-widest text-c5 uppercase">
+                  <HelmetAvatar avatar={me.avatar} className="size-7 shrink-0" />
+                  <span>
+                    Seu piloto · Forza, {me.firstName}!
+                    {me.fanSince && <span className="normal-case tracking-normal"> · acompanha a F1 desde {me.fanSince}</span>}
+                  </span>
+                </span>
+                <h2 id="seu-piloto" className="mt-1 font-display text-5xl leading-none font-bold text-c1 uppercase max-md:text-4xl">
+                  <span className="block text-2xl font-medium text-c5 normal-case">{d.firstName}</span>
+                  {d.lastName}
+                </h2>
+                {d.team && <p className="mt-1 font-sans text-sm text-c5">{d.team}</p>}
+              </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-sans text-sm">
-              {d.lastRace ? (
-                <Link href={`/gp/${d.lastRace.slug}`} className="text-c5 transition-colors hover:text-c1">
-                  Última corrida: <span className="text-c1">{d.lastRace.name}</span> ·{' '}
-                  <span className="font-mono text-c1">{result}</span>
-                </Link>
-              ) : (
-                <span className="text-c5">Ainda sem corridas nesta temporada.</span>
-              )}
-              <span className="flex gap-4">
-                <Link href={`/pilotos/${d.slug}`} className="text-c1 underline transition-colors hover:text-P4">
-                  Ver piloto
-                </Link>
-                <Link href="/conta" className="text-c5 underline transition-colors hover:text-c1">
-                  Trocar
-                </Link>
-              </span>
+              <dl className="grid grid-cols-4 gap-3 max-md:grid-cols-2">
+                {stats.map((s) => (
+                  <div key={s.label} className="rounded-xl border border-b4 bg-b1 px-3 py-2">
+                    <dt className="font-sans text-[11px] tracking-wider text-c5 uppercase">{s.label}</dt>
+                    <dd className="font-mono text-xl text-c1">{s.value}</dd>
+                  </div>
+                ))}
+              </dl>
+
+              <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 font-sans text-sm">
+                {d.lastRace ? (
+                  <Link href={`/gp/${d.lastRace.slug}`} className="text-c5 transition-colors hover:text-c1">
+                    Última corrida: <span className="text-c1">{d.lastRace.name}</span> ·{' '}
+                    <span className="font-mono text-c1">{result}</span>
+                  </Link>
+                ) : (
+                  <span className="text-c5">Ainda sem corridas nesta temporada.</span>
+                )}
+                <span className="flex gap-4">
+                  <Link href={`/pilotos/${d.slug}`} className="text-c1 underline transition-colors hover:text-P4">
+                    Ver piloto
+                  </Link>
+                  <Link href="/conta" className="text-c5 underline transition-colors hover:text-c1">
+                    Trocar
+                  </Link>
+                </span>
+              </div>
             </div>
           </div>
         </div>
-      </div>
-      <Extras me={me} />
-    </section>
+        <Extras me={me} />
+      </section>
+      <PartnersSection partners={me.partners} mainAbout={[d.lastName, ...(d.team ? [d.team] : [])]} />
+    </>
   )
 }
 

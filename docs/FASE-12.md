@@ -102,3 +102,11 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
 - **Índice único composto** (`partner` + `fan`): dois cliques ao mesmo tempo não contam duas vezes.
 - **Campo virtual** (`virtual: true`): "Contas novas" e "Já tinham conta" são contados ao abrir o painel.
 - Parceiro novo = uma linha em `avatars.ts` com `edition: { partner: true }`, a pintura e uma migração.
+
+## Perfis parceiros no X (home e Minha conta)
+
+- Cadastro no painel: em **Pilotos** (perfil de um piloto) ou em **Equipes** (perfil da equipe inteira).
+- `src/lib/x-partners.ts` decide a ordem: piloto principal, equipe dele, outros pilotos. É uma função pura, usada
+  no servidor (`/api/me`, página do piloto) e no navegador (Minha conta, onde a lista muda ao trocar o piloto).
+- Na home, a seção fica dentro de `MyDriverCard`: a página é estática e só ali existem os dados de quem está logado.
+- **Um campo, duas coleções**: `xPagesField` (`src/collections/f1/x-pages.ts`) evita repetir a configuração.

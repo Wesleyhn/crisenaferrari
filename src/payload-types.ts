@@ -279,7 +279,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas. Menos as páginas do X, que são cadastradas aqui.
+ * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas. Menos os perfis parceiros, que são cadastrados aqui.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "drivers".
@@ -307,7 +307,7 @@ export interface Driver {
    */
   headshotUrl?: string | null;
   /**
-   * Aparecem na página do piloto. Combine com a página antes de publicar. O robô não mexe aqui.
+   * Aparecem na página do piloto e, para quem acompanha ele, na home e em Minha conta. Combine com o perfil antes de publicar. O robô não mexe aqui.
    */
   xPages?:
     | {
@@ -327,7 +327,7 @@ export interface Driver {
   createdAt: string;
 }
 /**
- * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
+ * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas. Menos os perfis parceiros, que são cadastrados aqui.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "teams".
@@ -345,6 +345,23 @@ export interface Team {
    * Hexadecimal sem #, vindo da OpenF1 (ex.: E8002D).
    */
   color?: string | null;
+  /**
+   * Para perfis que falam da equipe inteira. Aparecem para quem acompanha qualquer piloto dela. Combine com o perfil antes de publicar. O robô não mexe aqui.
+   */
+  xPages?:
+    | {
+        name: string;
+        /**
+         * Pode colar o link do perfil.
+         */
+        handle: string;
+        /**
+         * Opcional. Ex.: Notícias e estatísticas em português.
+         */
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -1160,6 +1177,14 @@ export interface TeamsSelect<T extends boolean = true> {
   name?: T;
   nationality?: T;
   color?: T;
+  xPages?:
+    | T
+    | {
+        name?: T;
+        handle?: T;
+        note?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }

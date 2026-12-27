@@ -43,6 +43,7 @@ function getSlides(): Slide[] {
 const SECTIONS = [
   { id: 'corrida', label: 'Próxima corrida' },
   { id: 'piloto', label: 'Seu piloto' },
+  { id: 'parceiros', label: 'Parceiros' }, // só para quem está logado e tem perfil para ver (MyDriverCard)
   { id: 'torcida', label: 'Torcida' },
   { id: 'prima-ora', label: 'Prima Ora' },
   { id: 'bolao', label: 'Bolão' },
