@@ -225,9 +225,9 @@ export async function syncF1(payload: Payload, options: SyncOptions = {}): Promi
 
 // ---------- Transform: JSON da API → linhas das nossas tabelas ----------
 
-const raceApiId = (race: ApiRace) => `${race.season}-${race.round}`
+export const raceApiId = (race: ApiRace) => `${race.season}-${race.round}`
 
-function raceData(race: ApiRace): Data {
+export function raceData(race: ApiRace): Data {
   const season = Number(race.season)
   const name = gpNamePt(race.raceName)
   return {

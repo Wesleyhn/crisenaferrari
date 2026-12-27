@@ -6,7 +6,7 @@ import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
 import TopDrivers from '@/components/f1/TopDrivers'
 import { formatPoints, nationalityFlag, teamColor } from '@/lib/f1/format'
-import { getAllDrivers, getCurrentSeason, getDriverStandings } from '@/lib/f1/queries'
+import { getAllDrivers, getDriverStandings, getStandingsSeason } from '@/lib/f1/queries'
 
 export const metadata: Metadata = {
   title: 'Pilotos da F1',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
 export const revalidate = 3600
 
 export default async function Pilotos() {
-  const season = await getCurrentSeason()
+  const season = await getStandingsSeason()
   const standings = await getDriverStandings(season)
   // Antes da 1ª corrida do ano não existe classificação: mostra os pilotos cadastrados, sem posição nem pontos.
   const preseason = standings.length === 0

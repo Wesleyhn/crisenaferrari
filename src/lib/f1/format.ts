@@ -23,6 +23,7 @@ const COUNTRIES: Record<string, [string, string]> = {
   'Saudi Arabia': ['Arábia Saudita', '🇸🇦'],
   Singapore: ['Singapura', '🇸🇬'],
   Spain: ['Espanha', '🇪🇸'],
+  Turkey: ['Turquia', '🇹🇷'],
   UAE: ['Emirados Árabes', '🇦🇪'],
   UK: ['Reino Unido', '🇬🇧'],
   USA: ['Estados Unidos', '🇺🇸'],

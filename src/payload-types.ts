@@ -414,6 +414,7 @@ export interface WecEvent {
         | 'Portugal'
         | 'UK'
         | 'Singapore'
+        | 'Turkey'
       )
     | null;
   /**

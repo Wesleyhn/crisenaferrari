@@ -14,7 +14,8 @@ export const asDriver = (v: number | Driver | null | undefined) => (v && typeof 
 export const asTeam = (v: number | Team | null | undefined) => (v && typeof v === 'object' ? v : null)
 export const asRace = (v: number | Race | null | undefined) => (v && typeof v === 'object' ? v : null)
 
-// Temporada mais recente que existe no banco.
+// Temporada do CALENDÁRIO: a mais recente com GPs no banco. Vira o ano assim que as datas
+// novas entram, meses antes da 1ª corrida. Para pontos e resultados, use getStandingsSeason.
 export const getCurrentSeason = cache(async () => {
   const { docs } = await (await payload()).find({
     collection: 'races',
@@ -23,6 +24,31 @@ export const getCurrentSeason = cache(async () => {
     depth: 0,
   })
   return docs[0]?.season ?? new Date().getFullYear()
+})
+
+// Temporada da CLASSIFICAÇÃO: a mais recente que já tem pontos. Entre o fim de um campeonato
+// e a 1ª corrida do seguinte, continua no que terminou, em vez de mostrar tudo vazio.
+export const getStandingsSeason = cache(async () => {
+  const { docs } = await (await payload()).find({
+    collection: 'driver-standings',
+    sort: '-season',
+    limit: 1,
+    depth: 0,
+  })
+  return docs[0]?.season ?? getCurrentSeason()
+})
+
+// Todas as temporadas com GPs no banco, da mais nova para a mais antiga.
+export const getAllSeasons = cache(async () => {
+  const { docs } = await (await payload()).find({
+    collection: 'races',
+    where: { round: { equals: 1 } }, // uma linha por temporada
+    sort: '-season',
+    pagination: false,
+    depth: 0,
+    select: { season: true },
+  })
+  return docs.map((race) => race.season)
 })
 
 // ---------- GPs ----------

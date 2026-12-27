@@ -1,7 +1,7 @@
 import { cache } from 'react'
 import type { Fan } from '@/payload-types'
 import { formatPoints, positionLabel, teamColor } from '@/lib/f1/format'
-import { asDriver, asRace, asTeam, getCurrentSeason, getDriverSeason, getDriverStandings } from '@/lib/f1/queries'
+import { asDriver, asRace, asTeam, getDriverSeason, getDriverStandings, getStandingsSeason } from '@/lib/f1/queries'
 import { payload } from '@/lib/payload'
 import { asCar, getWecCars, getWecEvents, getWecSeason } from '@/lib/wec/queries'
 
@@ -54,7 +54,7 @@ export const getPublicFan = cache(async (handle: string) => {
 
 // `fan` precisa vir com depth 2 (piloto principal → equipe).
 export async function buildFanProfile(fan: Fan): Promise<FanProfile> {
-  const season = await getCurrentSeason()
+  const season = await getStandingsSeason()
   const [otherDrivers, wecCar] = await Promise.all([
     summarizeOthers((fan.otherDrivers ?? []).map((d) => asDriver(d)).filter((d) => d !== null), season),
     summarizeWecCar(fan.wecCar ?? null),

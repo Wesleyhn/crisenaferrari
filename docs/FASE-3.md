@@ -41,6 +41,7 @@ O site **nunca** chama as APIs quando alguém abre uma página: elas têm limite
   | Página | O que mostra |
   | --- | --- |
   | `/calendario` | GPs da temporada, vencedor de cada um, próximo GP com contagem regressiva |
+  | `/calendario/[temporada]` | O mesmo para temporadas anteriores (ex.: `/calendario/2026`) |
   | `/classificacao` | Mundial de pilotos (com diferença para o líder) e de construtores |
   | `/pilotos` | Cards de todos os pilotos, com foto e cor da equipe |
   | `/pilotos/[slug]` | Números do piloto na temporada e resultado em cada GP |
@@ -126,3 +127,26 @@ group by d.full_name;
 
 Cursos da Alura que ajudam: SQL com PostgreSQL (JOIN, GROUP BY), consumo de APIs REST
 com JavaScript/TypeScript e Node.js.
+
+## Virada de ano
+
+O calendário novo sai meses antes da 1ª corrida. Por isso existem duas "temporadas atuais"
+em `src/lib/f1/queries.ts`:
+
+| Função | Responde | Usada em |
+| --- | --- | --- |
+| `getCurrentSeason` | a mais recente com GPs | calendário, próximos GPs, agenda da home, bolão |
+| `getStandingsSeason` | a mais recente com pontos | classificação, pilotos, números da home, perfis |
+
+Nas férias elas são diferentes (calendário de 2027, classificação de 2026); na 1ª corrida
+com resultado, voltam a ser a mesma sozinhas.
+
+Se a Jolpica ainda não tiver a temporada nova, dá para cadastrar os GPs antes:
+
+```bash
+npm run f1:calendario             # mostra os 24 GPs de 2027, sem gravar
+npm run f1:calendario -- gravar   # grava os que faltam (nunca altera os que existem)
+```
+
+Quando a Jolpica publicar, o robô encontra as mesmas linhas pelo `apiId` ("2027-1") e passa
+a cuidar delas. O script usa a mesma função `raceData` do robô, para os dois gravarem igual.

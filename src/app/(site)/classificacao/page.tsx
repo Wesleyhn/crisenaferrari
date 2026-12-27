@@ -5,7 +5,7 @@ import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
 import TeamStripe from '@/components/f1/TeamStripe'
 import { formatPoints, nationalityFlag, teamColor } from '@/lib/f1/format'
-import { getCurrentSeason, getDriverStandings, getTeamStandings } from '@/lib/f1/queries'
+import { getDriverStandings, getStandingsSeason, getTeamStandings } from '@/lib/f1/queries'
 
 export const metadata: Metadata = {
   title: 'Classificação da F1',
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
 }
 
 export default async function Classificacao() {
-  const season = await getCurrentSeason()
+  const season = await getStandingsSeason()
   const [drivers, teams] = await Promise.all([getDriverStandings(season), getTeamStandings(season)])
   const afterRound = drivers[0]?.afterRound
   const leaderPoints = drivers[0]?.points ?? 0

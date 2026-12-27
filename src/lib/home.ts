@@ -7,6 +7,7 @@ import {
   getDriverStandings,
   getRaceResults,
   getSeasonRaces,
+  getStandingsSeason,
   getTeamStandings,
 } from '@/lib/f1/queries'
 import { FERRARI_SLUG } from '@/lib/f1/names'
@@ -16,9 +17,12 @@ import { getWecCars, getWecEvents, getWecSeason } from '@/lib/wec/queries'
 // A home é estática (refeita a cada hora), então isso roda no build/revalidação, não a cada visita.
 
 export const getHomeF1 = cache(async () => {
-  const season = await getCurrentSeason()
-  const [races, driverStandings, teamStandings] = await Promise.all([
+  // Números e última corrida vêm da temporada com pontos; a agenda, do calendário mais novo.
+  // Durante o ano são a mesma; nas férias, o calendário já é o do ano seguinte.
+  const [season, calendarSeason] = await Promise.all([getStandingsSeason(), getCurrentSeason()])
+  const [races, calendar, driverStandings, teamStandings] = await Promise.all([
     getSeasonRaces(season),
+    getSeasonRaces(calendarSeason),
     getDriverStandings(season),
     getTeamStandings(season),
   ])
@@ -58,7 +62,7 @@ export const getHomeF1 = cache(async () => {
 
   return {
     season,
-    races,
+    calendar, // GPs da agenda
     driverStandings,
     teamStandings,
     lastRace,
@@ -84,7 +88,7 @@ export const getHomeWec = cache(async () => {
 // Próximas corridas da F1 e do WEC juntas, em ordem de data.
 export function listUpcoming(f1: HomeF1, wec: HomeWec, limit: number, now = new Date()) {
   return [
-    ...f1.races.map((r) => ({
+    ...f1.calendar.map((r) => ({
       key: `f1-${r.id}`,
       series: 'F1' as const,
       name: r.name,

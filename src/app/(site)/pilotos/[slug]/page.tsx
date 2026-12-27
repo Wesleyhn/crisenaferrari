@@ -21,9 +21,9 @@ import {
   asRace,
   asTeam,
   getAllDriverSlugs,
-  getCurrentSeason,
   getDriverBySlug,
   getDriverSeason,
+  getStandingsSeason,
 } from '@/lib/f1/queries'
 import { getPostsAbout } from '@/lib/payload'
 
@@ -48,7 +48,7 @@ export default async function PilotoPage({ params }: Props) {
   const driver = await getDriverBySlug((await params).slug)
   if (!driver) notFound()
 
-  const season = await getCurrentSeason()
+  const season = await getStandingsSeason()
   const team = asTeam(driver.team)
   const [{ results, standing, stats }, posts] = await Promise.all([
     getDriverSeason(driver.id, season),
