@@ -1,6 +1,9 @@
+import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import type { Prediction, Race } from '@/payload-types'
+import { teamColor } from '@/lib/f1/format'
 import { FERRARI_SLUG } from '@/lib/f1/names'
+import { duel } from './duel'
 import { findOpenRace } from './save'
 import { closesAt, outcomeFrom, rank, scorePick, type Pick, type Score } from './score'
 
@@ -14,6 +17,27 @@ const toPick = (d: Prediction): Pick => ({
     { driver: d.ferrariOtherDriver ? idOf(d.ferrariOtherDriver) : null, position: d.ferrariOther },
   ],
 })
+
+// Resultado oficial de cada GP. Sem resultado ainda = fica fora do mapa e não pontua.
+async function getOutcomes(p: Payload, raceIds: number[]) {
+  const [results, ferrari] = await Promise.all([
+    p.find({
+      collection: 'results',
+      where: { race: { in: raceIds }, type: { equals: 'race' } },
+      pagination: false,
+      depth: 0,
+    }),
+    p.find({ collection: 'teams', where: { slug: { equals: FERRARI_SLUG } }, limit: 1, depth: 0 }),
+  ])
+  return new Map(
+    raceIds.flatMap((id) => {
+      const lines = results.docs
+        .filter((r) => idOf(r.race) === id)
+        .map((r) => ({ ...r, driver: idOf(r.driver), team: idOf(r.team) }))
+      return lines.length > 0 ? [[id, outcomeFrom(lines, ferrari.docs[0]?.id ?? null)] as const] : []
+    }),
+  )
+}
 
 export type Player = { fanId: number; name: string; avatar: string | null; founder: number | null }
 export type RankRow = Player & { points: number; exact: number; races: number; position: number }
@@ -35,15 +59,9 @@ export async function getPool(p: Payload, season: number, fanId: number | null, 
     .sort((a, b) => b.raceStart.localeCompare(a.raceStart))
   const closedIds = closed.map((r) => r.id)
 
-  const [predictions, results, ferrari, mine] = await Promise.all([
+  const [predictions, outcomes, mine] = await Promise.all([
     p.find({ collection: 'predictions', where: { race: { in: closedIds } }, pagination: false, depth: 0 }),
-    p.find({
-      collection: 'results',
-      where: { race: { in: closedIds }, type: { equals: 'race' } },
-      pagination: false,
-      depth: 0,
-    }),
-    p.find({ collection: 'teams', where: { slug: { equals: FERRARI_SLUG } }, limit: 1, depth: 0 }),
+    getOutcomes(p, closedIds),
     open && fanId
       ? p.find({
           collection: 'predictions',
@@ -63,16 +81,6 @@ export async function getPool(p: Payload, season: number, fanId: number | null, 
     select: { handle: true, avatar: true, founderNumber: true },
   })
   const players = new Map(fans.map((f) => [f.id, { fanId: f.id, name: f.handle ? `@${f.handle}` : 'Torcedor', avatar: f.avatar ?? null, founder: f.founderNumber ?? null }]))
-
-  // Resultado oficial de cada GP. Sem resultado ainda = fica fora do mapa e não pontua.
-  const outcomes = new Map(
-    closedIds.flatMap((id) => {
-      const lines = results.docs
-        .filter((r) => idOf(r.race) === id)
-        .map((r) => ({ ...r, driver: idOf(r.driver), team: idOf(r.team) }))
-      return lines.length > 0 ? [[id, outcomeFrom(lines, ferrari.docs[0]?.id ?? null)] as const] : []
-    }),
-  )
 
   const entriesByRace = new Map<number, Entry[]>()
   const totals = new Map<number, Player & { points: number; exact: number; races: number }>()
@@ -112,4 +120,33 @@ export async function getPool(p: Payload, season: number, fanId: number | null, 
         }
       : null,
   }
+}
+
+// O duelo de torcidas da temporada. Inclui palpites de GP aberto, mas só para contar gente: sem resultado, não há pontos.
+// Trocou de piloto principal, trocou de torcida: os palpites da pessoa vão junto.
+export async function getDuel(p: Payload, season: number) {
+  const db = (p.db as unknown as PostgresAdapter).drizzle
+  const [{ docs }, { rows }] = await Promise.all([
+    p.find({ collection: 'predictions', where: { 'race.season': { equals: season } }, pagination: false, depth: 0 }),
+    // Uma linha por equipe, com os ids dos torcedores dela (menos os bloqueados, que não jogam).
+    db.execute(sql`
+      select t.id, t.name, t.color, array_agg(f.id) as fans
+      from public.fans f
+      join public.drivers d on d.id = f.favorite_driver_id
+      join public.teams t on t.id = d.team_id
+      where f.blocked is not true
+      group by t.id`),
+  ])
+  const teams = rows as { id: number; name: string; color: string | null; fans: number[] }[]
+  const teamOf = new Map(teams.flatMap((t) => t.fans.map((fan) => [fan, t.id] as const)))
+  const outcomes = await getOutcomes(p, [...new Set(docs.map((d) => idOf(d.race)))])
+  return duel(
+    teams.map((t) => ({ id: t.id, name: t.name, color: teamColor(t.color), fans: t.fans.length })),
+    docs.flatMap((d) => {
+      const fan = idOf(d.fan)
+      const team = teamOf.get(fan)
+      const outcome = outcomes.get(idOf(d.race))
+      return team ? [{ fan, team, points: outcome ? scorePick(toPick(d), outcome).total : null }] : []
+    }),
+  )
 }

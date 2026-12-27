@@ -111,3 +111,10 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
 - Aparecem os perfis de todos os pilotos escolhidos, em cartões de uma linha com a borda na cor da equipe.
 - Na home, a seção fica dentro de `MyDriverCard`: a página é estática e só ali existem os dados de quem está logado.
 - **Um campo, duas coleções**: `xPagesField` (`src/collections/f1/x-pages.ts`) evita repetir a configuração.
+
+## Duelo de torcidas (bolão)
+
+- A torcida é a equipe do piloto principal. `src/lib/pool/duel.ts` tem as contas, em função pura com testes.
+- **Média, não soma**: compara torcidas de tamanhos diferentes. O mínimo de 3 pessoas evita que um palpite de sorte lidere.
+- Antes do primeiro resultado, mostra só quantas pessoas palpitaram, nunca o que palpitaram.
+- Nada fica gravado: como no ranking, os pontos são refeitos a partir dos palpites e do resultado oficial.

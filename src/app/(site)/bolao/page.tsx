@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import FanDuel from '@/components/FanDuel'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import HelmetAvatar from '@/components/HelmetAvatar'
@@ -13,7 +14,8 @@ import { ensureFan, getAuthUser } from '@/lib/fans'
 import { payload } from '@/lib/payload'
 import { ferrariLineup } from '@/lib/pool/lineup'
 import { getPopularPicks } from '@/lib/pool/popular-query'
-import { getPool, type Entry, type RankRow } from '@/lib/pool/queries'
+import { MIN_PLAYERS } from '@/lib/pool/duel'
+import { getDuel, getPool, type Entry, type RankRow } from '@/lib/pool/queries'
 import { DNF, MAX_POINTS, POINTS, closesAt, type FerrariPlace } from '@/lib/pool/score'
 import PickForm from './PickForm'
 
@@ -42,7 +44,10 @@ export default async function PoolPage() {
   const fan = user ? await ensureFan(user) : null
   const [season, drivers] = await Promise.all([getCurrentSeason(), getAllDrivers()])
   const p = await payload()
-  const { open, mine, ranking, last } = await getPool(p, season, fan?.id ?? null)
+  const [{ open, mine, ranking, last }, duel] = await Promise.all([getPool(p, season, fan?.id ?? null), getDuel(p, season)])
+  // A torcida de quem está vendo: a equipe do piloto principal.
+  const favorite = fan?.favoriteDriver && typeof fan.favoriteDriver === 'object' ? fan.favoriteDriver.id : fan?.favoriteDriver
+  const myTeam = asTeam(drivers.find((d) => d.id === favorite)?.team)?.id ?? null
   const edition = open && editionForRace(open.slug)
   const popular = open ? await getPopularPicks(p, open.id) : null
 
@@ -161,6 +166,34 @@ export default async function PoolPage() {
           </div>
 
           <div className="fade-in stagger-4 flex min-w-0 flex-col gap-10">
+            {duel.rows.length > 0 && (
+              <section aria-labelledby="duelo" className={cardClass}>
+                <h2 id="duelo" className="font-display text-3xl font-semibold text-c1">
+                  Duelo de torcidas
+                </h2>
+                <p className="mt-1 mb-4 font-sans text-sm text-c5">
+                  {duel.started
+                    ? 'Média de pontos por palpite na temporada.'
+                    : 'Quem já palpitou em cada torcida. A disputa por pontos começa no primeiro resultado.'}
+                </p>
+                <FanDuel duel={duel} mine={myTeam} />
+                <p className="mt-4 border-t border-b4 pt-4 font-sans text-xs text-c5">
+                  A sua torcida é a equipe do seu piloto principal
+                  {fan && !myTeam && (
+                    <>
+                      {' '}
+                      (
+                      <Link href="/conta#pilotos" className="text-c1 underline">
+                        escolha o seu
+                      </Link>
+                      )
+                    </>
+                  )}
+                  . Como vale a média, torcida pequena também ganha: bastam {MIN_PLAYERS} pessoas palpitando.
+                </p>
+              </section>
+            )}
+
             <section aria-labelledby="ranking">
               <h2 id="ranking" className={h2Class}>
                 Ranking
