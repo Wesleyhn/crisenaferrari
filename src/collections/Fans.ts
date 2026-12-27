@@ -2,6 +2,7 @@ import type { CollectionConfig } from 'payload'
 import { isAdmin, loggedIn } from '../access'
 import { WEC_CAR_NUMBERS, avatarOptions } from '../lib/avatars'
 import { removeAllFrom } from '../lib/comments/save'
+import { MAX_OTHER_DRIVERS } from '../lib/fan-limits'
 import { cleanNickname, nicknameProblem } from '../lib/nickname'
 
 // Perfil dos torcedores que criam conta no site.
@@ -81,7 +82,7 @@ export const Fans: CollectionConfig = {
       type: 'relationship',
       relationTo: 'drivers',
       hasMany: true,
-      maxRows: 2, // com o principal, no máximo 3
+      maxRows: MAX_OTHER_DRIVERS, // além do principal
     },
     {
       name: 'wecCar',

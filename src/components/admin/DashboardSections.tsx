@@ -1,4 +1,5 @@
 import type { DashboardStats } from '@/lib/admin/stats'
+import { MAX_DRIVERS } from '@/lib/fan-limits'
 import s from './Dashboard.module.css'
 
 // Seções do dashboard sobre o que a comunidade acompanha: pilotos da F1,
@@ -57,7 +58,7 @@ export function DriversSection({
           </ol>
         )}
         <p className={s.foot}>
-          Cada torcedor pode acompanhar até 3 pilotos, então as porcentagens somam mais de 100%.
+          Cada torcedor pode acompanhar até {MAX_DRIVERS} pilotos, então as porcentagens somam mais de 100%.
           {unfollowed.length > 0 && ` Ninguém acompanha ainda: ${unfollowed.join(', ')}.`}
         </p>
       </div>

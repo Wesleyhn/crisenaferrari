@@ -3,6 +3,7 @@
 import { refresh } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { WEC_CAR_NUMBERS, isAvatarKey } from '@/lib/avatars'
+import { MAX_OTHER_DRIVERS } from '@/lib/fan-limits'
 import { deleteFanAccount, ensureFan, getAuthUser } from '@/lib/fans'
 import { cleanNickname, nicknameProblem } from '@/lib/nickname'
 import { payload } from '@/lib/payload'
@@ -44,7 +45,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const otherDrivers = [...new Set(formData.getAll('otherDrivers').map(toId))].filter(
     (id): id is number => id !== null && id !== favoriteDriver,
   )
-  if (otherDrivers.length > 2) return { error: 'Escolha no máximo 2 pilotos além do principal.' }
+  if (otherDrivers.length > MAX_OTHER_DRIVERS) return { error: `Escolha no máximo ${MAX_OTHER_DRIVERS} pilotos além do principal.` }
   const ids = [favoriteDriver, ...otherDrivers].filter((id): id is number => id !== null)
   if (ids.some((id) => !Number.isInteger(id))) return { error: 'Piloto inválido.' }
   if (ids.length > 0) {

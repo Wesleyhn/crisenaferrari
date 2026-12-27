@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState } from 'react'
 import HelmetAvatar from '@/components/HelmetAvatar'
+import { MAX_DRIVERS, MAX_OTHER_DRIVERS } from '@/lib/fan-limits'
 import { NICKNAME_MAX, NICKNAME_MIN } from '@/lib/nickname'
 import { deleteAccount, updateProfile, type ProfileState } from './actions'
 
@@ -133,7 +134,7 @@ export function ProfileForm({
       </div>
 
       <fieldset className="flex flex-col gap-2">
-        <legend className={legendClass}>Pilotos que você acompanha (até 3)</legend>
+        <legend className={legendClass}>Pilotos que você acompanha (até {MAX_DRIVERS})</legend>
         <label htmlFor="favoriteDriver" className="text-xs text-c5">
           Principal <span>(aparece em destaque na home)</span>
         </label>
@@ -145,7 +146,7 @@ export function ProfileForm({
             </option>
           ))}
         </select>
-        {[0, 1].map((i) => (
+        {Array.from({ length: MAX_OTHER_DRIVERS }, (_, i) => (
           <select
             key={i}
             name="otherDrivers"

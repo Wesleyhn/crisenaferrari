@@ -6,6 +6,7 @@ import { useEffect, useState } from 'react'
 import type { MeResponse } from '@/app/api/me/route'
 import HelmetAvatar from '@/components/HelmetAvatar'
 import { AVATARS } from '@/lib/avatars'
+import { MAX_DRIVERS } from '@/lib/fan-limits'
 import { useSessionState } from '@/lib/use-signed-in'
 
 // Cartão "Seu piloto" da home. Logado: os dados do seu piloto. Visitante: o convite para criar conta.
@@ -191,7 +192,7 @@ function Extras({ me }: { me: MeResponse }) {
 const PREVIEW = ['Campeonato', 'Pontos', 'Vitórias', 'Pódios']
 const PERKS = [
   'Posição, pontos, vitórias e pódios do seu piloto, aqui na home',
-  'Até 3 pilotos e o seu carro da Ferrari no WEC',
+  `Até ${MAX_DRIVERS} pilotos e o seu carro da Ferrari no WEC`,
   'Seu capacete como avatar e, se quiser, os posts por e-mail',
 ]
 

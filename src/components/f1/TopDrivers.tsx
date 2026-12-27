@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { getDriverFollowers } from '@/lib/f1/followers'
+import { MAX_DRIVERS } from '@/lib/fan-limits'
 import { payload } from '@/lib/payload'
 
 const LIMIT = 10
@@ -55,7 +56,7 @@ export default async function TopDrivers() {
       </ol>
 
       <p className="mt-4 font-sans text-xs text-c5">
-        Cada torcedor pode acompanhar até 3 pilotos.{' '}
+        Cada torcedor pode acompanhar até {MAX_DRIVERS} pilotos.{' '}
         <Link href="/conta" prefetch={false} className="text-c1 underline">
           Escolha os seus
         </Link>

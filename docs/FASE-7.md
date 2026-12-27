@@ -90,7 +90,7 @@ Um torcedor pediu para escolher mais de um piloto. Aproveitamos e completamos o 
 
 | O quê | Como funciona | Onde |
 | --- | --- | --- |
-| Até 3 pilotos | 1 principal (o card grande da home) + até 2 em "Também acompanha" | `otherDrivers` em `src/collections/Fans.ts` |
+| Até 4 pilotos | 1 principal (o card grande da home) + até 3 em "Também acompanha". Eram 3; o quarto foi pedido de torcedores, para caber a dupla favorita e os dois brasileiros | `otherDrivers` em `src/collections/Fans.ts`; o limite fica em `src/lib/fan-limits.ts` |
 | Carro no WEC | #50, #51 ou #83; o card mostra o último resultado dele | `wecCar`; `summarizeWecCar` em `src/app/api/me/route.ts` |
 | Avatar | 8 capacetes desenhados em SVG, nas cores da Ferrari e da Itália | `src/lib/avatars.ts`, `src/components/HelmetAvatar.tsx` |
 | Acompanha a F1 desde | Ano em que começou a acompanhar a F1 (opcional; nem todo mundo aqui é tifoso) | `fanSince` |
