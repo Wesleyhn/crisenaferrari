@@ -1,6 +1,6 @@
 import type { CollectionConfig } from 'payload'
 import { isAdmin, loggedIn } from '../access'
-import { WEC_CAR_NUMBERS, avatarOptions } from '../lib/avatars'
+import { EDITIONS, WEC_CAR_NUMBERS, avatarOptions } from '../lib/avatars'
 import { removeAllFrom } from '../lib/comments/save'
 import { MAX_OTHER_DRIVERS } from '../lib/fan-limits'
 import { cleanNickname, nicknameProblem } from '../lib/nickname'
@@ -96,6 +96,16 @@ export const Fans: CollectionConfig = {
         { name: 'avatar', label: 'Avatar', type: 'select', options: avatarOptions, admin: { width: '50%' } },
         { name: 'fanSince', label: 'Acompanha a F1 desde', type: 'number', min: 1950, max: 2100, admin: { width: '50%' } },
       ],
+    },
+    {
+      name: 'helmets',
+      label: 'Capacetes liberados',
+      type: 'select',
+      hasMany: true,
+      options: EDITIONS,
+      admin: {
+        description: 'Edições especiais dadas à mão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.',
+      },
     },
     {
       name: 'blocked',

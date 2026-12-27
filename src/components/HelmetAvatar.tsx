@@ -1,4 +1,5 @@
-import { AVATARS, DEFAULT_AVATAR, isAvatarKey } from '@/lib/avatars'
+import { AVATARS, DEFAULT_AVATAR, isAvatarKey, type Avatar } from '@/lib/avatars'
+import { HELMET_ART } from '@/lib/helmet-art'
 
 type Props = { avatar?: string | null; className?: string; title?: string }
 
@@ -10,8 +11,8 @@ const SHELL = 'M103 42C97 23 81 12 60 12c-14 0-25 4-33 11L11 46c-1 2 0 4 2 5l5 4
 // todas as cores e não precisam de <defs> com id (que se repetiria com vários capacetes na mesma página).
 export default function HelmetAvatar({ avatar, className = 'size-12', title }: Props) {
   const key = isAvatarKey(avatar) ? avatar : DEFAULT_AVATAR
-  const a = AVATARS[key]
-  const gold = key === 'oro' // anel dourado: só no capacete Prima Ora
+  const a: Avatar = AVATARS[key]
+  const art = HELMET_ART[key] // só as edições especiais têm
   return (
     <svg
       viewBox="0 0 128 128"
@@ -21,19 +22,26 @@ export default function HelmetAvatar({ avatar, className = 'size-12', title }: P
       aria-hidden={title ? undefined : true}
     >
       <circle cx="64" cy="64" r="64" fill="#2b2b31" />
-      <circle cx="64" cy="64" r={gold ? 61.5 : 63} fill="none" stroke={gold ? '#e8c15a' : '#45454d'} strokeWidth={gold ? 5 : 2} />
+      <circle cx="64" cy="64" r={a.ring ? 61.5 : 63} fill="none" stroke={a.ring ?? '#45454d'} strokeWidth={a.ring ? 5 : 2} />
       <g transform="translate(9.5 10.5) scale(.84)">
         {/* entrada de ar no topo */}
         <path d="M54 13 62 7c1-1 2-1 3-1l16 4c2 1 3 2 4 4l3 6z" fill={INK} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
         <path d="m64 9 16 4 2 4-21-5z" fill={a.stripe} />
-        {/* casco, com a parte de baixo na sombra */}
+        {/* casco, pintura da edição especial e a parte de baixo na sombra */}
         <path d={SHELL} fill={a.shell} />
+        {art?.map((l, i) => (
+          <path key={i} d={l.d} fill={l.fill ?? 'none'} stroke={l.stroke} strokeWidth={l.width} strokeLinecap="round" strokeLinejoin="round" opacity={l.opacity} />
+        ))}
         <path d="M18 55c-2 14-1 28 3 41 15 13 36 18 59 18h29c3 0 5-2 5-5l1-10c-30 6-70 0-97-44z" fill="#000" opacity=".2" />
-        {/* pintura: aerofólio, linha do alto e queixo */}
+        {/* pintura comum: aerofólio, linha do alto e queixo */}
         <path d="M27 23 11 46c-1 2 0 4 2 5l5 4c8-3 14-9 17-17 2-5 1-11-8-15z" fill={a.stripe} />
-        <path d="M89 39c-1-6-5-11-12-12-12-3-25-4-38-3" fill="none" stroke={a.stripe} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M44 85c14 4 29 8 45 11l10 17H80c-14 0-27-2-38-6 6-6 7-14 2-22z" fill={a.stripe} />
-        <path d="M44 85c14 4 29 8 45 11l10 17H80c-14 0-27-2-38-6 6-6 7-14 2-22z" fill="#000" opacity=".14" />
+        {!art && (
+          <>
+            <path d="M89 39c-1-6-5-11-12-12-12-3-25-4-38-3" fill="none" stroke={a.stripe} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="M44 85c14 4 29 8 45 11l10 17H80c-14 0-27-2-38-6 6-6 7-14 2-22z" fill={a.stripe} />
+            <path d="M44 85c14 4 29 8 45 11l10 17H80c-14 0-27-2-38-6 6-6 7-14 2-22z" fill="#000" opacity=".14" />
+          </>
+        )}
         {/* placa lateral, viseira e reflexo */}
         <path d="M104 42C86 37 64 36 50 40c-13 4-15 17-6 27 11 12 33 18 56 18 6 0 12-1 17-4z" fill={INK} />
         <path d="M102 46c-9-2-18-3-27-3-3 9-2 19 3 28 8 5 18 8 28 8 3 0 6-1 8-1z" fill={a.visor} />

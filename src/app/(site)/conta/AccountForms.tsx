@@ -2,6 +2,7 @@
 
 import { startTransition, useActionState } from 'react'
 import HelmetAvatar from '@/components/HelmetAvatar'
+import type { CollectionItem } from '@/lib/collection-db'
 import { MAX_DRIVERS, MAX_OTHER_DRIVERS } from '@/lib/fan-limits'
 import { NICKNAME_MAX, NICKNAME_MIN } from '@/lib/nickname'
 import { deleteAccount, updateProfile, type ProfileState } from './actions'
@@ -36,11 +37,13 @@ export function ProfileForm({
   drivers,
   cars,
   avatars,
+  collection,
 }: {
   values: ProfileValues
   drivers: DriverOption[]
   cars: CarOption[]
   avatars: AvatarOption[]
+  collection: CollectionItem[]
 }) {
   const [state, action, pending] = useActionState<ProfileState, FormData>(updateProfile, {})
   const year = new Date().getFullYear()
@@ -67,6 +70,29 @@ export function ProfileForm({
             </label>
           ))}
         </div>
+
+        {collection.length > 0 && (
+          <div id="colecao" className="mt-5 scroll-mt-24">
+            <p className="mb-2 text-sm text-c5">
+              Edições especiais <span className="text-xs">(ganhou, é sua para sempre)</span>
+            </p>
+            <div className="flex flex-col gap-2">
+              {collection.map((c) => {
+                const owned = c.status === 'won'
+                return (
+                  <label key={c.value} className={`${chipClass} justify-start! gap-3 p-3 ${owned ? '' : 'cursor-not-allowed! hover:border-b4!'}`}>
+                    <input type="radio" name="avatar" value={c.value} defaultChecked={owned && values.avatar === c.value} disabled={!owned} className="sr-only" />
+                    <HelmetAvatar avatar={c.value} className={`size-14 shrink-0 ${owned ? '' : c.status === 'waiting' ? 'opacity-70' : 'opacity-50 grayscale'}`} />
+                    <span>
+                      <span className="block font-medium text-c1">{c.label}</span>
+                      <span className="block text-xs">{c.note}</span>
+                    </span>
+                  </label>
+                )
+              })}
+            </div>
+          </div>
+        )}
       </fieldset>
 
       <div className="flex flex-col gap-2">

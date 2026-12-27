@@ -1,5 +1,7 @@
 import Link from 'next/link'
+import HelmetAvatar from '@/components/HelmetAvatar'
 import { PicksChart } from '@/components/PopularPicks'
+import { editionForRace } from '@/lib/avatars'
 import { formatDayLong, formatTime } from '@/lib/f1/format'
 import { payload } from '@/lib/payload'
 import { getPopularPicks } from '@/lib/pool/popular-query'
@@ -11,6 +13,7 @@ import { MAX_POINTS, closesAt } from '@/lib/pool/score'
 export default async function PoolCard() {
   const p = await payload()
   const race = await findOpenRace(p)
+  const edition = race && editionForRace(race.slug)
   const popular = race ? await getPopularPicks(p, race.id) : null
 
   return (
@@ -30,6 +33,14 @@ export default async function PoolCard() {
                 ? `Até ${formatDayLong(closesAt(race))}, ${formatTime(closesAt(race))} (Brasília). Vale até ${MAX_POINTS} pontos.`
                 : 'Palpite no pódio e na posição das Ferraris. Abre com o próximo GP; veja como funciona.'}
             </span>
+            {edition && (
+              <span className="mt-4 flex items-center gap-3 font-sans text-sm text-c5">
+                <HelmetAvatar avatar={edition.value} className="size-12 shrink-0" />
+                <span>
+                  Quem palpitar ganha o capacete <strong className="font-medium text-c1">{edition.label}</strong>.
+                </span>
+              </span>
+            )}
           </span>
           <span aria-hidden="true" className="font-sans text-2xl text-c1 transition-transform group-hover:translate-x-1">
             →

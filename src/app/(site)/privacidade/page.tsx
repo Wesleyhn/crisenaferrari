@@ -68,6 +68,10 @@ const sections: { title: string; body: React.ReactNode }[] = [
             em que você ativou.
           </li>
           <li>
+            <strong>Capacetes especiais que você ganhou</strong>: os do bolão saem dos seus palpites, e guardamos os que a
+            equipe liberar para você. Os outros só veem o que você estiver usando.
+          </li>
+          <li>
             <strong>Data em que aceitou esta política.</strong>
           </li>
           <li>

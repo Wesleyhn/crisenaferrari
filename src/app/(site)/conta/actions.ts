@@ -2,12 +2,13 @@
 
 import { refresh } from 'next/cache'
 import { redirect } from 'next/navigation'
-import { WEC_CAR_NUMBERS, isAvatarKey } from '@/lib/avatars'
+import { WEC_CAR_NUMBERS } from '@/lib/avatars'
+import { canUseAvatar } from '@/lib/collection'
+import { getCollection } from '@/lib/collection-db'
 import { MAX_OTHER_DRIVERS } from '@/lib/fan-limits'
 import { deleteFanAccount, ensureFan, getAuthUser } from '@/lib/fans'
 import { cleanNickname, nicknameProblem } from '@/lib/nickname'
 import { payload } from '@/lib/payload'
-import { canUseAvatar } from '@/lib/prima-ora'
 import { createClient } from '@/lib/supabase/server'
 
 // Server Actions são endpoints públicos: qualquer um pode chamá-las com qualquer dado.
@@ -58,7 +59,8 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const wecCar = (WEC_CAR_NUMBERS as readonly string[]).includes(rawCar) ? (rawCar as (typeof WEC_CAR_NUMBERS)[number]) : null
 
   const rawAvatar = formData.get('avatar')
-  const avatar = isAvatarKey(rawAvatar) && canUseAvatar(rawAvatar, fan.founderNumber) ? rawAvatar : null
+  const { won } = await getCollection(p, fan)
+  const avatar = canUseAvatar(rawAvatar, { founderNumber: fan.founderNumber, won }) ? rawAvatar : null
 
   const rawSince = String(formData.get('fanSince') ?? '').trim()
   const fanSince = rawSince ? Number(rawSince) : null

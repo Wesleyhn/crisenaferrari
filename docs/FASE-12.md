@@ -43,3 +43,16 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
   JavaScript do site, mesmo sem ver o botão.
 - `GroupLink.tsx` é só um atalho: manda para `/conta#grupo` ou para a criação de conta.
 - Conta bloqueada não vê o convite.
+
+## Coleção de capacetes (edições especiais)
+
+- `avatars.ts`: cada edição tem `edition`. Com `race`, ganha quem palpitar no bolão daquele GP.
+  Sem `race` (Monaco Rosa), só a equipe libera, no painel: Torcedores → Capacetes liberados.
+- `collection.ts`: as regras, em funções puras com testes. `collection-db.ts`: busca no banco.
+- `helmet-art.ts`: a pintura de cada edição, em camadas de SVG.
+- **Dado derivado**: quem ganhou pelo bolão não é gravado em lugar nenhum. O site olha o palpite e o
+  prazo e conclui. Não precisa de robô, e não há duas informações que possam discordar.
+- **Autorização no servidor**: o capacete bloqueado fica desativado na tela, mas quem recusa de
+  verdade é o `updateProfile`, porque um formulário pode ser forjado.
+- Para criar a edição de outro GP: uma linha em `avatars.ts`, a pintura em `helmet-art.ts` e uma
+  migração (a lista de capacetes é um tipo do Postgres).

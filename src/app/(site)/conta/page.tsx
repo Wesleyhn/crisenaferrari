@@ -6,8 +6,10 @@ import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
 import { ensureFan, getAuthUser, isStaff } from '@/lib/fans'
 import { DEFAULT_AVATAR, WEC_CAR_NUMBERS, avatarOptions } from '@/lib/avatars'
-import { canUseAvatar } from '@/lib/prima-ora'
+import { canUseAvatar } from '@/lib/collection'
+import { getCollection } from '@/lib/collection-db'
 import { getAllDrivers } from '@/lib/f1/queries'
+import { payload } from '@/lib/payload'
 import { getWecCars, getWecSeason } from '@/lib/wec/queries'
 import { DeleteAccountForm, ProfileForm } from './AccountForms'
 import { signOut } from './actions'
@@ -26,6 +28,7 @@ export default async function AccountPage() {
   if (!user) redirect('/entrar?next=/conta')
 
   const [fan, staff] = await Promise.all([ensureFan(user), isStaff(user)])
+  const collection = await getCollection(await payload(), fan)
   const drivers = (await getAllDrivers()).map((d) => ({ id: d.id, label: `${d.firstName} ${d.lastName}` }))
   const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : null)
 
@@ -81,7 +84,9 @@ export default async function AccountPage() {
             }}
             drivers={drivers}
             cars={cars}
-            avatars={avatarOptions.filter((a) => canUseAvatar(a.value, fan.founderNumber))}
+            // Os livres e o Oro; as edições especiais vão na coleção, inclusive as que faltam ganhar.
+            avatars={avatarOptions.filter((a) => canUseAvatar(a.value, { founderNumber: fan.founderNumber, won: [] }))}
+            collection={collection.items}
           />
         </section>
 

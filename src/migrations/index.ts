@@ -13,6 +13,7 @@ import * as migration_20261226_222612_perfil_publico from './20261226_222612_per
 import * as migration_20261226_230204_comentarios from './20261226_230204_comentarios';
 import * as migration_20261227_010152_paginas_x from './20261227_010152_paginas_x';
 import * as migration_20261227_021317_prima_ora from './20261227_021317_prima_ora';
+import * as migration_20261227_031838_capacetes from './20261227_031838_capacetes';
 
 export const migrations = [
   {
@@ -88,6 +89,11 @@ export const migrations = [
   {
     up: migration_20261227_021317_prima_ora.up,
     down: migration_20261227_021317_prima_ora.down,
-    name: '20261227_021317_prima_ora'
+    name: '20261227_021317_prima_ora',
+  },
+  {
+    up: migration_20261227_031838_capacetes.up,
+    down: migration_20261227_031838_capacetes.down,
+    name: '20261227_031838_capacetes'
   },
 ];

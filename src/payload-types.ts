@@ -545,8 +545,26 @@ export interface Fan {
   favoriteDriver?: (number | null) | Driver;
   otherDrivers?: (number | Driver)[] | null;
   wecCar?: ('50' | '51' | '83') | null;
-  avatar?: ('rosso' | 'giallo' | 'nero' | 'bianco' | 'tricolore' | 'verde' | 'azzurro' | 'carbonio' | 'oro') | null;
+  avatar?:
+    | (
+        | 'rosso'
+        | 'giallo'
+        | 'nero'
+        | 'bianco'
+        | 'tricolore'
+        | 'verde'
+        | 'azzurro'
+        | 'carbonio'
+        | 'oro'
+        | 'bahrein'
+        | 'monaco'
+      )
+    | null;
   fanSince?: number | null;
+  /**
+   * Edições especiais dadas à mão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.
+   */
+  helmets?: ('bahrein' | 'monaco')[] | null;
   /**
    * Torcedor bloqueado não consegue editar o perfil nem participa do bolão, e os comentários dele somem do site.
    */
@@ -892,6 +910,7 @@ export interface FansSelect<T extends boolean = true> {
   wecCar?: T;
   avatar?: T;
   fanSince?: T;
+  helmets?: T;
   blocked?: T;
   founderNumber?: T;
   founderPublicAt?: T;

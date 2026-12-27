@@ -8,6 +8,7 @@ import PopularPicks from '@/components/PopularPicks'
 import PrimaOraBadge from '@/components/PrimaOraBadge'
 import { countryFlag, formatDayLong, formatTime } from '@/lib/f1/format'
 import { asTeam, getAllDrivers, getCurrentSeason } from '@/lib/f1/queries'
+import { editionForRace } from '@/lib/avatars'
 import { ensureFan, getAuthUser } from '@/lib/fans'
 import { payload } from '@/lib/payload'
 import { getPopularPicks } from '@/lib/pool/popular-query'
@@ -39,6 +40,7 @@ export default async function PoolPage() {
   const [season, drivers] = await Promise.all([getCurrentSeason(), getAllDrivers()])
   const p = await payload()
   const { open, mine, ranking, last } = await getPool(p, season, fan?.id ?? null)
+  const edition = open && editionForRace(open.slug)
   const popular = open ? await getPopularPicks(p, open.id) : null
 
   const options = drivers.map((d) => {
@@ -68,6 +70,24 @@ export default async function PoolPage() {
                     Palpites até {formatDayLong(closesAt(open))}, {formatTime(closesAt(open))} (Brasília)
                     {open.sessions?.qualifying ? ', quando começa a classificação.' : ', na largada.'}
                   </p>
+                  {edition && (
+                    <p className="mb-6 flex items-center gap-3 rounded-xl border border-b4 bg-b1 p-3 font-sans text-sm text-c5">
+                      <HelmetAvatar avatar={edition.value} className="size-14 shrink-0" />
+                      <span>
+                        {mine ? (
+                          <>
+                            O capacete <strong className="text-c1">{edition.label}</strong> já é seu: aparece em Minha conta quando
+                            os palpites fecharem.
+                          </>
+                        ) : (
+                          <>
+                            Quem palpitar neste GP ganha o capacete <strong className="text-c1">{edition.label}</strong>. Depois que
+                            os palpites fecharem, ninguém mais consegue.
+                          </>
+                        )}
+                      </span>
+                    </p>
+                  )}
                   {!fan ? (
                     <div className="font-sans">
                       <p className="mb-4 text-c5">Para jogar, entre com a sua conta de torcedor. É grátis.</p>
