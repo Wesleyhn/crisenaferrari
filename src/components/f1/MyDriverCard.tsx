@@ -55,7 +55,7 @@ export default function MyDriverCard() {
           </Link>
           <Extras me={me} />
         </section>
-        <PartnersSection partners={me.partners} mainAbout={[]} />
+        <PartnersSection partners={me.partners} />
       </>
     )
   }
@@ -149,7 +149,7 @@ export default function MyDriverCard() {
         </div>
         <Extras me={me} />
       </section>
-      <PartnersSection partners={me.partners} mainAbout={[d.lastName, ...(d.team ? [d.team] : [])]} />
+      <PartnersSection partners={me.partners} />
     </>
   )
 }

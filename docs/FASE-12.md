@@ -108,5 +108,6 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
 - Cadastro no painel: em **Pilotos** (perfil de um piloto) ou em **Equipes** (perfil da equipe inteira).
 - `src/lib/x-partners.ts` decide a ordem: piloto principal, equipe dele, outros pilotos. É uma função pura, usada
   no servidor (`/api/me`, página do piloto) e no navegador (Minha conta, onde a lista muda ao trocar o piloto).
+- Aparecem os perfis de todos os pilotos escolhidos, em cartões de uma linha com a borda na cor da equipe.
 - Na home, a seção fica dentro de `MyDriverCard`: a página é estática e só ali existem os dados de quem está logado.
 - **Um campo, duas coleções**: `xPagesField` (`src/collections/f1/x-pages.ts`) evita repetir a configuração.

@@ -12,8 +12,6 @@ import { partnersFor, type Partner } from '@/lib/x-partners'
 // (CDN, navegador) poderia mostrar o piloto de um torcedor para outro.
 const headers = { 'Cache-Control': 'private, no-store' }
 
-const MAX_PARTNERS = 3 // uma linha na home
-
 // firstName: só para o "Forza, …!" de quem está logado. Nunca entra no perfil público.
 export type MeResponse = FanProfile & { firstName: string; partners: Partner[] }
 
@@ -32,7 +30,7 @@ export async function GET() {
 
   const drivers = [fan.favoriteDriver, ...(fan.otherDrivers ?? [])].map((d) => asDriver(d)).filter((d) => d !== null)
   return NextResponse.json(
-    { ...(await buildFanProfile(fan)), firstName: fan.displayName.split(' ')[0], partners: partnersFor(drivers, MAX_PARTNERS) } satisfies MeResponse,
+    { ...(await buildFanProfile(fan)), firstName: fan.displayName.split(' ')[0], partners: partnersFor(drivers) } satisfies MeResponse,
     { headers },
   )
 }

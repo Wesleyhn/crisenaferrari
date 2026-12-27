@@ -165,7 +165,7 @@ export default async function PilotoPage({ params }: Props) {
           )}
         </section>
 
-        <XPages partners={partnersFor([driver], 6)} driverName={driver.lastName} />
+        <XPages partners={partnersFor([driver])} driverName={driver.lastName} />
 
         <PostsSection
           eyebrow="No blog"

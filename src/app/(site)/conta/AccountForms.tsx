@@ -69,7 +69,7 @@ export function ProfileForm({
   const mainDriver = drivers.find((d) => String(d.id) === main)
   // Perfis parceiros dos pilotos escolhidos: a lista muda na hora, antes de salvar.
   const [others, setOthers] = useState(values.otherDrivers.map(String))
-  const partners = partnersFor([main, ...others].flatMap((id) => drivers.find((d) => String(d.id) === id) ?? []), 6)
+  const partners = partnersFor([main, ...others].flatMap((id) => drivers.find((d) => String(d.id) === id) ?? []))
   // A pergunta só vale para o piloto que está no campo agora.
   const confirm = state.confirm && state.confirm.id === Number(main || 0) && !pending ? state.confirm : null
 
@@ -153,9 +153,9 @@ export function ProfileForm({
         {partners.length > 0 && (
           <div className="mt-6 border-t border-b4 pt-5" aria-live="polite">
             <p className={legendClass}>
-              Perfis parceiros no X <span className="text-xs">(para quem acompanha os seus pilotos)</span>
+              Perfis parceiros no X <span className="text-xs">(dos pilotos que você escolheu)</span>
             </p>
-            <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+            <ul className="grid gap-2 sm:grid-cols-2">
               {partners.map((p) => (
                 <li key={p.handle}>
                   <PartnerCard partner={p} />

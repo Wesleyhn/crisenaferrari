@@ -3,27 +3,27 @@
 
 type Page = { name: string; handle: string; note?: string | null }
 type Pages = Page[] | null | undefined
-export type DriverPages = { lastName: string; xPages?: Pages; team?: number | { name: string; xPages?: Pages } | null }
+export type DriverPages = { lastName: string; xPages?: Pages; team?: number | { name: string; color?: string | null; xPages?: Pages } | null }
 
-// about: o piloto ou a equipe de que o perfil fala.
-export type Partner = { name: string; handle: string; note: string | null; about: string }
+// about: o piloto ou a equipe de que o perfil fala. color: a da equipe, para a borda do cartão.
+export type Partner = { name: string; handle: string; note: string | null; about: string; color: string | null }
 
 // Ordem: perfis do piloto principal, da equipe dele e depois os dos outros pilotos que a pessoa acompanha.
 // O mesmo perfil pode estar em dois pilotos: aparece uma vez só.
-export function partnersFor(drivers: DriverPages[], max: number): Partner[] {
+export function partnersFor(drivers: DriverPages[]): Partner[] {
   const seen = new Set<string>()
   return drivers
     .flatMap((d) => {
       const team = d.team && typeof d.team === 'object' ? d.team : null
+      const color = team?.color ?? null
       return [
-        ...(d.xPages ?? []).map((page) => ({ page, about: d.lastName })),
-        ...(team ? (team.xPages ?? []).map((page) => ({ page, about: team.name })) : []),
+        ...(d.xPages ?? []).map((page) => ({ page, about: d.lastName, color })),
+        ...(team ? (team.xPages ?? []).map((page) => ({ page, about: team.name, color })) : []),
       ]
     })
     .filter(({ page }) => {
       const key = page.handle.toLowerCase() // no X, maiúscula e minúscula são o mesmo perfil
       return !seen.has(key) && Boolean(seen.add(key))
     })
-    .slice(0, max)
-    .map(({ page, about }) => ({ name: page.name, handle: page.handle, note: page.note ?? null, about }))
+    .map(({ page, about, color }) => ({ name: page.name, handle: page.handle, note: page.note ?? null, about, color }))
 }

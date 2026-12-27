@@ -12,7 +12,7 @@ export default function XPages({ partners, driverName }: { partners: Partner[]; 
       <ul className="grid gap-3 md:grid-cols-3">
         {partners.map((p) => (
           <li key={p.handle}>
-            <PartnerCard partner={p} />
+            <PartnerCard partner={p} showNote />
           </li>
         ))}
       </ul>
