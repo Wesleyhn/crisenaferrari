@@ -75,7 +75,7 @@ export default function PublicProfile({ nickname, active }: { nickname: string |
           className={
             path
               ? 'text-c5 underline transition-colors hover:text-c1 disabled:opacity-40'
-              : 'h-12 w-full rounded-xl bg-P4 font-medium text-c1 transition-opacity disabled:opacity-40'
+              : 'h-12 w-full rounded-xl bg-P4 px-8 font-medium text-c1 transition-opacity disabled:opacity-40 lg:w-auto'
           }
         >
           {pending ? 'Salvando…' : path ? 'Desativar perfil público' : 'Ativar perfil público'}

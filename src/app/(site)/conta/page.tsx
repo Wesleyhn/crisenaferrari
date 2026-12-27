@@ -3,7 +3,9 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
+import HelmetAvatar from '@/components/HelmetAvatar'
 import PageIntro from '@/components/PageIntro'
+import PrimaOraBadge from '@/components/PrimaOraBadge'
 import { ensureFan, getAuthUser, isStaff } from '@/lib/fans'
 import { DEFAULT_AVATAR, DRIVER_AVATAR, WEC_CAR_NUMBERS, avatarOptions, helmetOf, isDriverHelmet } from '@/lib/avatars'
 import { canUseAvatar } from '@/lib/collection'
@@ -12,7 +14,9 @@ import { getAllDrivers } from '@/lib/f1/queries'
 import { payload } from '@/lib/payload'
 import { getWecCars, getWecSeason } from '@/lib/wec/queries'
 import { DeleteAccountForm, ProfileForm } from './AccountForms'
+import AccountNav from './AccountNav'
 import { signOut } from './actions'
+import Card from './Card'
 import GroupAccess from './GroupAccess'
 import PrimaOra from './PrimaOra'
 import PublicProfile from './PublicProfile'
@@ -41,12 +45,25 @@ export default async function AccountPage() {
     label: wecCars.find((c) => String(c.number) === number)?.team ?? 'Ferrari',
   }))
 
+  const savedAvatar = isDriverHelmet(fan.avatar) ? DRIVER_AVATAR : (fan.avatar ?? DEFAULT_AVATAR)
+  const nav = [
+    { id: 'pilotos', label: 'Pilotos' },
+    { id: 'capacete', label: 'Capacete' },
+    { id: 'dados', label: 'Seus dados' },
+    { id: 'wec', label: 'Carro no WEC' },
+    { id: 'emails', label: 'Novidades por e-mail' },
+    ...(fan.blocked ? [] : [{ id: 'grupo', label: 'Grupo do WhatsApp' }]),
+    ...(fan.founderNumber && !fan.blocked ? [{ id: 'prima-ora', label: 'Prima Ora' }] : []),
+    ...(fan.blocked ? [] : [{ id: 'compartilhar', label: 'Perfil para compartilhar' }]),
+    { id: 'seguranca', label: 'Senha e conta' },
+  ]
+
   return (
     <>
       <Header />
-      <main className="container m-auto max-w-lg px-4 py-12">
+      <main className="container m-auto px-4 py-12 max-lg:max-w-2xl">
         <PageIntro eyebrow="Conta de torcedor" title={`Forza, ${fan.displayName.split(' ')[0]}!`}>
-          Entrou como <span className="text-c1">{user.email ?? 'torcedor'}</span>. Só você vê o seu e-mail e o seu nome.
+          Entrou como <span className="break-words text-c1">{user.email ?? 'torcedor'}</span>. Só você vê o seu e-mail e o seu nome.
         </PageIntro>
 
         {fan.blocked && (
@@ -55,91 +72,122 @@ export default async function AccountPage() {
           </p>
         )}
 
-        {staff && (
-          <Link
-            href="/admin"
-            prefetch={false}
-            className="fade-in stagger-3 group mb-6 flex items-center justify-between gap-4 rounded-2xl bg-P1 p-6 transition-colors hover:bg-P2"
-          >
-            <span>
-              <span className="block font-sans text-xs tracking-widest text-c1/80 uppercase">Você é da equipe do site</span>
-              <span className="mt-1 block font-display text-2xl font-bold text-c1 uppercase">Abrir o painel administrativo</span>
-              <span className="mt-1 block font-sans text-sm text-c1/80">Posts, torcedores e dados da F1 e do WEC.</span>
-            </span>
-            <span aria-hidden="true" className="font-sans text-2xl text-c1 transition-transform group-hover:translate-x-1">→</span>
-          </Link>
-        )}
+        <div className="lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-start lg:gap-10">
+          <AccountNav items={nav} variant="bar" />
 
-        <section className="fade-in stagger-3 rounded-2xl border border-b4 bg-b1 p-6">
-          <h2 className="mb-5 font-display text-2xl font-bold text-c1 uppercase">Perfil</h2>
-          <ProfileForm
-            values={{
-              nickname: fan.handle ?? '',
-              displayName: fan.displayName,
-              favoriteDriver: idOf(fan.favoriteDriver),
-              otherDrivers: (fan.otherDrivers ?? []).map(idOf).filter((id): id is number => id !== null),
-              wecCar: fan.wecCar ?? null,
-              avatar: isDriverHelmet(fan.avatar) ? DRIVER_AVATAR : (fan.avatar ?? DEFAULT_AVATAR),
-              fanSince: fan.fanSince ?? null,
-              newsletter: Boolean(fan.newsletter),
-              newsletterTopic: fan.newsletterTopic ?? 'all',
-            }}
-            drivers={drivers}
-            cars={cars}
-            // Os livres e o Oro; as edições especiais vão na coleção, inclusive as que faltam ganhar,
-            // e o do piloto tem um cartão só dele no formulário.
-            avatars={avatarOptions.filter((a) => canUseAvatar(a.value, { founderNumber: fan.founderNumber, won: [] }))}
-            collection={collection.items}
-            lock={lock}
-          />
-        </section>
+          {/* Só no desktop: quem é você, atalhos para cada bloco e sair. Fica parado enquanto a página rola. */}
+          <aside className="sticky top-6 flex max-h-[calc(100dvh-3rem)] flex-col gap-6 overflow-y-auto max-lg:hidden">
+            <div className="flex items-center gap-3">
+              <HelmetAvatar avatar={fan.avatar} className="size-14 shrink-0" />
+              <div className="min-w-0 font-sans text-sm">
+                <p className="truncate font-medium text-c1">{fan.handle ? `@${fan.handle}` : 'Sem nickname'}</p>
+                {main && <p className="truncate text-c5">{`${main.firstName} ${main.lastName}`}</p>}
+                <PrimaOraBadge number={fan.founderNumber} short />
+              </div>
+            </div>
+            <AccountNav items={nav} variant="side" />
+            {staff && (
+              <Link
+                href="/admin"
+                prefetch={false}
+                className="rounded-xl bg-P1 px-4 py-3 text-center font-sans text-sm font-medium text-c1 transition-colors hover:bg-P2"
+              >
+                Painel administrativo
+              </Link>
+            )}
+            <SignOut className="px-4" />
+          </aside>
 
-        {!fan.blocked && (
-          <section id="grupo" className="mt-6 scroll-mt-24 rounded-2xl border border-b4 bg-b1 p-6">
-            <h2 className="mb-2 font-display text-2xl font-bold text-c1 uppercase">Grupo do WhatsApp</h2>
-            <GroupAccess />
-          </section>
-        )}
+          <div className="flex max-w-4xl min-w-0 flex-col gap-6">
+            {staff && (
+              <Link
+                href="/admin"
+                prefetch={false}
+                className="group flex items-center justify-between gap-4 rounded-2xl bg-P1 p-6 transition-colors hover:bg-P2 lg:hidden"
+              >
+                <span>
+                  <span className="block font-sans text-xs tracking-widest text-c1/80 uppercase">Você é da equipe do site</span>
+                  <span className="mt-1 block font-display text-2xl font-bold text-c1 uppercase">Abrir o painel administrativo</span>
+                  <span className="mt-1 block font-sans text-sm text-c1/80">Posts, torcedores e dados da F1 e do WEC.</span>
+                </span>
+                <span aria-hidden="true" className="font-sans text-2xl text-c1 transition-transform group-hover:translate-x-1">→</span>
+              </Link>
+            )}
 
-        {fan.founderNumber && !fan.blocked && (
-          <section id="prima-ora" className="mt-6 scroll-mt-24 rounded-2xl border border-P5/40 bg-b1 p-6">
-            <h2 className="mb-3 font-display text-2xl font-bold text-c1 uppercase">Prima Ora</h2>
-            <PrimaOra number={fan.founderNumber} nickname={fan.handle ?? null} listed={Boolean(fan.founderPublicAt)} />
-          </section>
-        )}
+            <ProfileForm
+              values={{
+                nickname: fan.handle ?? '',
+                displayName: fan.displayName,
+                favoriteDriver: idOf(fan.favoriteDriver),
+                otherDrivers: (fan.otherDrivers ?? []).map(idOf).filter((id): id is number => id !== null),
+                wecCar: fan.wecCar ?? null,
+                avatar: savedAvatar,
+                fanSince: fan.fanSince ?? null,
+                newsletter: Boolean(fan.newsletter),
+                newsletterTopic: fan.newsletterTopic ?? 'all',
+              }}
+              drivers={drivers}
+              cars={cars}
+              // Os livres e o Oro; as edições especiais vão na coleção, inclusive as que faltam ganhar,
+              // e o do piloto tem um cartão só dele no formulário.
+              avatars={avatarOptions.filter((a) => canUseAvatar(a.value, { founderNumber: fan.founderNumber, won: [] }))}
+              collection={collection.items}
+              lock={lock}
+            />
 
-        {!fan.blocked && (
-          <section className="mt-6 rounded-2xl border border-b4 bg-b1 p-6">
-            <h2 className="mb-2 font-display text-2xl font-bold text-c1 uppercase">Perfil para compartilhar</h2>
-            <PublicProfile nickname={fan.handle ?? null} active={Boolean(fan.publicProfileAt)} />
-          </section>
-        )}
+            {!fan.blocked && (
+              <div className={`grid gap-6 ${fan.founderNumber ? 'xl:grid-cols-2' : ''}`}>
+                <Card id="grupo" title="Grupo do WhatsApp">
+                  <GroupAccess />
+                </Card>
+                {fan.founderNumber && (
+                  <Card id="prima-ora" title="Prima Ora" className="border-P5/40">
+                    <PrimaOra number={fan.founderNumber} nickname={fan.handle ?? null} listed={Boolean(fan.founderPublicAt)} />
+                  </Card>
+                )}
+              </div>
+            )}
 
-        <Link
-          href="/conta/senha"
-          className="mt-6 flex items-center justify-between rounded-2xl border border-b4 bg-b1 px-6 py-4 font-sans text-sm text-c1 transition-colors hover:border-c5"
-        >
-          <span>
-            <span className="block font-medium">Senha</span>
-            <span className="block text-c5">Crie ou troque a senha para entrar sem esperar e-mail.</span>
-          </span>
-          <span aria-hidden="true">→</span>
-        </Link>
+            {!fan.blocked && (
+              <Card id="compartilhar" title="Perfil para compartilhar">
+                <PublicProfile nickname={fan.handle ?? null} active={Boolean(fan.publicProfileAt)} />
+              </Card>
+            )}
 
-        <form action={signOut} className="mt-6">
-          <button type="submit" className="font-sans text-sm text-c5 underline transition-colors hover:text-c1">
-            Sair da conta
-          </button>
-        </form>
+            <Card id="seguranca" title="Senha e conta">
+              <Link
+                href="/conta/senha"
+                className="flex items-center justify-between gap-4 rounded-xl border border-b4 bg-b2 px-4 py-3 font-sans text-sm text-c1 transition-colors hover:border-c5"
+              >
+                <span>
+                  <span className="block font-medium">Senha</span>
+                  <span className="block text-c5">Crie ou troque a senha para entrar sem esperar e-mail.</span>
+                </span>
+                <span aria-hidden="true">→</span>
+              </Link>
+              <details className="mt-6 font-sans">
+                <summary className="cursor-pointer text-sm text-c5 hover:text-c1">Apagar minha conta</summary>
+                <div className="mt-4 max-w-lg">
+                  <DeleteAccountForm />
+                </div>
+              </details>
+            </Card>
 
-        <details className="mt-12 rounded-2xl border border-b4 p-6 font-sans">
-          <summary className="cursor-pointer text-sm text-c5">Apagar minha conta</summary>
-          <div className="mt-4">
-            <DeleteAccountForm />
+            <SignOut className="lg:hidden" />
           </div>
-        </details>
+        </div>
       </main>
       <Footer />
     </>
+  )
+}
+
+function SignOut({ className }: { className: string }) {
+  return (
+    <form action={signOut} className={className}>
+      <button type="submit" className="font-sans text-sm text-c5 underline transition-colors hover:text-c1">
+        Sair da conta
+      </button>
+    </form>
   )
 }

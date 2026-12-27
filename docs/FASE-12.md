@@ -73,3 +73,12 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
   `confirmDriver` do mesmo piloto. Mudar a escolha no meio do caminho pede confirmação de novo.
 - **Quando o grid mudar**: piloto novo = uma linha em `avatars.ts`, a pintura e uma migração. Piloto que
   saiu = apague a linha dele e a pintura: quem o seguia troca sem gastar, e o avatar volta ao padrão.
+
+## Minha conta no desktop
+
+- A partir de 1024 px (`lg:`), a página tem duas colunas: menu lateral (`AccountNav`) e os blocos (`Card`).
+  No celular e no iPad em pé, uma coluna só, e o mesmo menu vira uma faixa de atalhos presa no topo.
+- **`position: sticky`**: o menu, a prévia do capacete e a barra de salvar grudam na tela sem JavaScript.
+  O elemento só gruda enquanto o pai dele estiver à vista, por isso a barra some depois do formulário.
+- **Estado "sujo" (`dirty`)**: o `onChange` do `<form>` recebe a mudança de qualquer campo (o evento
+  sobe até ele). É ele que liga o aviso "Alterações não salvas" e faz a barra grudar.
