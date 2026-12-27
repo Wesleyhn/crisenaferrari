@@ -114,9 +114,9 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     if (await isTaken()) return taken
     throw err
   }
-  // Perfil salvo: volta para a home, que mostra o cartão do piloto escolhido.
-  // (redirect lança um "erro" especial que o Next transforma em navegação; nada roda depois dele.)
-  redirect('/')
+  // Continua em Minha conta: refresh() redesenha a página com o que ficou gravado.
+  refresh()
+  return { ok: true }
 }
 
 // Liga ou desliga o perfil público (/torcedor/…). Nasce desligado; só o dono muda.

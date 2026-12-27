@@ -1,6 +1,7 @@
 'use client'
 
-import { startTransition, useActionState, useState } from 'react'
+import Link from 'next/link'
+import { startTransition, useActionState, useEffect, useState } from 'react'
 import HelmetAvatar from '@/components/HelmetAvatar'
 import PartnerCard from '@/components/PartnerCard'
 import { AVATARS, DEFAULT_AVATAR, DRIVER_AVATAR, isAvatarKey } from '@/lib/avatars'
@@ -79,6 +80,27 @@ export function ProfileForm({
   // Mexeu em algo e ainda não salvou. Depois de salvar, volta a falso no envio.
   const [dirty, setDirty] = useState(false)
 
+  // Chegou a resposta de "salvo": os campos voltam a mostrar o que ficou gravado (o servidor arruma o nickname
+  // e tira piloto repetido). A `key` nova recria esses campos. Quem mexeu em algo durante o envio não perde nada.
+  const [seen, setSeen] = useState(state)
+  const [version, setVersion] = useState(0)
+  const [justSaved, setJustSaved] = useState(false)
+  if (state !== seen) {
+    setSeen(state)
+    setJustSaved(Boolean(state.ok))
+    if (state.ok && !dirty) {
+      setVersion(version + 1)
+      setOthers(values.otherDrivers.map(String))
+      setAvatar(values.avatar)
+    }
+  }
+  // O aviso fica à vista por alguns segundos; depois a barra volta para o fim do formulário.
+  useEffect(() => {
+    if (!justSaved) return
+    const timer = setTimeout(() => setJustSaved(false), 6000)
+    return () => clearTimeout(timer)
+  }, [justSaved, state])
+
   return (
     // onSubmit em vez de action={...}: o React limpa o formulário depois de uma action,
     // e quem escolhesse um nickname já usado perderia o resto do que preencheu.
@@ -125,6 +147,7 @@ export function ProfileForm({
           </p>
         </div>
         <fieldset
+          key={version}
           className="mt-5"
           onChange={(e) => setOthers([...e.currentTarget.querySelectorAll('select')].map((s) => s.value))}
         >
@@ -168,6 +191,7 @@ export function ProfileForm({
 
       <Card id="capacete" title="Capacete" hint="É a sua foto no bolão, nos comentários e no seu perfil.">
         <fieldset
+          key={version}
           aria-labelledby="capacete-titulo"
           onChange={(e) => {
             const input = e.target as unknown as HTMLInputElement
@@ -244,6 +268,7 @@ export function ProfileForm({
                 @
               </span>
               <input
+                key={version}
                 id="nickname"
                 name="nickname"
                 defaultValue={values.nickname}
@@ -338,7 +363,7 @@ export function ProfileForm({
           gruda no pé da tela para ninguém precisar rolar até ela. */}
       <div
         className={`rounded-2xl border border-b4 bg-b2 p-3 ${
-          dirty || pending || confirm || state.error
+          dirty || pending || confirm || state.error || justSaved
             ? 'sticky bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-10 shadow-[0_0_24px_#000a]'
             : ''
         }`}
@@ -375,8 +400,14 @@ export function ProfileForm({
                 <span className="text-P4">{state.error}</span>
               ) : dirty ? (
                 <span className="text-P5">Alterações não salvas</span>
+              ) : state.ok ? (
+                <>
+                  <span className="text-P6">Perfil salvo.</span>{' '}
+                  <Link href="/" className="whitespace-nowrap underline transition-colors hover:text-c1">
+                    Ver na home
+                  </Link>
+                </>
               ) : (
-                // salvou: o servidor leva para a home, então não há aviso de "salvo" aqui
                 'Nenhuma alteração para salvar'
               )}
             </p>
