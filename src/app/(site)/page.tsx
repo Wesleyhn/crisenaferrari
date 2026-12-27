@@ -1,16 +1,19 @@
 import { readdirSync } from 'node:fs'
 import path from 'node:path'
+import Link from 'next/link'
 import Footer from '@/components/Footer'
 import MyDriverCard from '@/components/f1/MyDriverCard'
 import TopDrivers from '@/components/f1/TopDrivers'
+import GroupLink from '@/components/GroupLink'
 import Header from '@/components/Header'
 import ImageCarousel, { type Slide } from '@/components/ImageCarousel'
-import LinkCards from '@/components/LinkCards'
 import NextRaceCard from '@/components/NextRaceCard'
 import PostsSection from '@/components/PostsSection'
 import LastRace from '@/components/home/LastRace'
 import PoolCard from '@/components/home/PoolCard'
+import PrimaOraSection from '@/components/home/PrimaOraSection'
 import OurDrivers from '@/components/home/OurDrivers'
+import RaceQuiz from '@/components/home/RaceQuiz'
 import SeasonSnapshot from '@/components/home/SeasonSnapshot'
 import UpcomingRaces from '@/components/home/UpcomingRaces'
 import WecBlock from '@/components/home/WecBlock'
@@ -48,26 +51,28 @@ export default async function Home() {
   return (
     <main className="bg-b1">
       <Header />
-      <section className="container m-auto my-12 flex justify-around gap-4 px-4 py-6 max-md:flex-col max-md:py-4">
-        <div className="flex flex-col gap-4 max-md:flex-col-reverse">
-          <div className="text-balance">
-            <span className="fade-in stagger-1 flex items-center gap-3 font-sans text-xs tracking-widest text-c5 uppercase">
-              <span className="size-2 rounded-full bg-P4" aria-hidden="true" />
-              Passione senza fine
-            </span>
-            <h1 className="fade-in stagger-2 mt-2 mb-4 font-display text-8xl font-bold text-c1 max-md:text-4xl">
-              A paixão nos move.
-            </h1>
-            <p className="fade-in stagger-3 font-sans text-sm text-c5">
-              O corno do ADM 2 ainda está desenvolvendo esse site. Aguardem novidades.
-            </p>
+      <section className="container m-auto my-12 grid items-center gap-8 px-4 py-6 max-md:my-4 max-md:py-4 lg:grid-cols-2 lg:gap-12">
+        <div className="text-balance">
+          <span className="fade-in stagger-1 flex items-center gap-3 font-sans text-xs tracking-widest text-c5 uppercase">
+            <span className="size-2 rounded-full bg-P4" aria-hidden="true" />
+            Passione senza fine
+          </span>
+          <h1 className="fade-in stagger-2 mt-2 mb-4 font-display text-8xl font-bold text-c1 max-md:text-5xl">
+            A paixão nos move.
+          </h1>
+          <p className="fade-in stagger-3 font-sans text-sm text-c5">
+            O corno do ADM 2 ainda está desenvolvendo esse site. Aguardem novidades.
+          </p>
+          {/* O convite do grupo fica em Minha conta: só entra quem tem conta no site. */}
+          <div className="fade-in stagger-4 mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">
+            <GroupLink />
+            <Link href="/comunidade" className="font-sans text-sm text-c1 underline transition-colors hover:text-P4">
+              Ver as regras
+            </Link>
           </div>
-          <ImageCarousel slides={slides} className="fade-in stagger-4" />
+          <p className="fade-in stagger-4 mt-3 font-sans text-xs text-c5">Só para quem tem conta no site. É grátis.</p>
         </div>
-
-        <div className="flex flex-col justify-center min-lg:m-auto">
-          <LinkCards />
-        </div>
+        <ImageCarousel slides={slides} className="fade-in stagger-4 lg:justify-self-end" />
       </section>
       {/* Próxima corrida da Ferrari, na F1 ou no WEC (a que vier primeiro). */}
       <NextRaceCard className="fade-in stagger-5" />
@@ -77,7 +82,10 @@ export default async function Home() {
       <div className="container m-auto px-4">
         <TopDrivers />
       </div>
+      {/* Os 100 primeiros torcedores: quantos números restam e quem escolheu aparecer. */}
+      <PrimaOraSection />
       <PoolCard />
+      <RaceQuiz />
       {/* Um resumo de cada seção do site, com link para a página completa. */}
       <LastRace data={f1} />
       <SeasonSnapshot data={f1} />

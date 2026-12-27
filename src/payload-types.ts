@@ -545,12 +545,20 @@ export interface Fan {
   favoriteDriver?: (number | null) | Driver;
   otherDrivers?: (number | Driver)[] | null;
   wecCar?: ('50' | '51' | '83') | null;
-  avatar?: ('rosso' | 'giallo' | 'nero' | 'bianco' | 'tricolore' | 'verde' | 'azzurro' | 'carbonio') | null;
+  avatar?: ('rosso' | 'giallo' | 'nero' | 'bianco' | 'tricolore' | 'verde' | 'azzurro' | 'carbonio' | 'oro') | null;
   fanSince?: number | null;
   /**
    * Torcedor bloqueado não consegue editar o perfil nem participa do bolão, e os comentários dele somem do site.
    */
   blocked?: boolean | null;
+  /**
+   * Selo dos 100 primeiros. O site dá o número sozinho, pela ordem de chegada.
+   */
+  founderNumber?: number | null;
+  /**
+   * Só o próprio torcedor liga ou desliga, em /conta.
+   */
+  founderPublicAt?: string | null;
   /**
    * Só o próprio torcedor liga ou desliga, em /conta.
    */
@@ -885,6 +893,8 @@ export interface FansSelect<T extends boolean = true> {
   avatar?: T;
   fanSince?: T;
   blocked?: T;
+  founderNumber?: T;
+  founderPublicAt?: T;
   publicProfileAt?: T;
   newsletter?: T;
   newsletterTopic?: T;

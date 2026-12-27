@@ -38,7 +38,7 @@ const CloseIcon = () => (
 )
 
 // Componente de cliente: precisa de estado (menu aberto/fechado) e de saber a página atual.
-// No desktop mostra os links em linha; no celular, o botão ☰ abre o menu em tela cheia.
+// No computador mostra os links em linha; no celular e no iPad em pé, o botão ☰ abre o menu em tela cheia.
 export default function SiteNav() {
   const [open, setOpen] = useState(false)
   const pathname = usePathname()
@@ -78,7 +78,7 @@ export default function SiteNav() {
   return (
     <nav aria-label="Principal">
       {/* Desktop */}
-      <ul className="flex items-center gap-4 font-sans text-sm max-md:hidden lg:gap-6">
+      <ul className="flex items-center gap-4 font-sans text-sm max-lg:hidden xl:gap-6">
         {nav.map((item) => (
           <li key={item.href}>
             <Link
@@ -118,7 +118,7 @@ export default function SiteNav() {
         aria-expanded={open}
         aria-haspopup="dialog"
         aria-label="Abrir menu"
-        className="flex size-11 items-center justify-center rounded-lg border border-b4 text-c1 md:hidden"
+        className="flex size-11 items-center justify-center rounded-lg border border-b4 text-c1 lg:hidden"
       >
         <MenuIcon />
       </button>
@@ -134,7 +134,7 @@ export default function SiteNav() {
             aria-label="Menu"
             // Clicar em qualquer lugar do fundo (fora dos links) fecha o menu.
             onClick={close}
-            className="fixed inset-0 z-50 flex flex-col bg-b1/75 backdrop-blur-md motion-safe:animate-menu-in md:hidden"
+            className="fixed inset-0 z-50 flex flex-col bg-b1/75 backdrop-blur-md motion-safe:animate-menu-in lg:hidden"
           >
             <div className="flex justify-end px-4 py-4">
               <button

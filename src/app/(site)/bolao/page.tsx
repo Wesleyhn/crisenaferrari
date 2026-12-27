@@ -4,6 +4,7 @@ import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import HelmetAvatar from '@/components/HelmetAvatar'
 import PageIntro from '@/components/PageIntro'
+import PrimaOraBadge from '@/components/PrimaOraBadge'
 import { countryFlag, formatDayLong, formatTime } from '@/lib/f1/format'
 import { asTeam, getAllDrivers, getCurrentSeason } from '@/lib/f1/queries'
 import { ensureFan, getAuthUser } from '@/lib/fans'
@@ -202,7 +203,7 @@ function Ranking({ rows, me }: { rows: RankRow[]; me: number | null }) {
                 <HelmetAvatar avatar={r.avatar} className="size-7 shrink-0" />
                 <span className="break-words [word-break:break-word]">
                   {r.name}
-                  {r.fanId === me && <span className="text-c5"> (você)</span>}
+                  {r.fanId === me && <span className="text-c5"> (você)</span>} <PrimaOraBadge number={r.founder} short />
                 </span>
               </span>
             </th>
@@ -223,7 +224,7 @@ function EntryItem({ entry, me, nameOf }: { entry: Entry; me: boolean; nameOf: (
       <div className="min-w-0 flex-1">
         <p className="text-c1 [word-break:break-word]">
           {entry.name}
-          {me && <span className="text-c5"> (você)</span>}
+          {me && <span className="text-c5"> (você)</span>} <PrimaOraBadge number={entry.founder} short />
         </p>
         <p className="text-c5">
           {pick.podium.map(nameOf).join(', ')} · larga em 1º: {nameOf(pick.pole)} · Ferraris: {pick.ferraris.map(place).join(' e ')}

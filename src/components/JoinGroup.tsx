@@ -1,18 +1,18 @@
 'use client'
 
-// Só esta parte da página /comunidade precisa rodar no navegador (o checkbox tem estado).
-// O resto da página continua sendo Server Component e chega pronto em HTML.
+// Só esta parte precisa rodar no navegador (o checkbox tem estado). O endereço do grupo chega
+// por prop, do servidor, e só para quem está logado: nunca escreva o link aqui, porque este
+// arquivo vai para o navegador de todo mundo e o repositório é público.
 
 import { useState } from 'react'
 
-const WHATSAPP_URL = 'https://chat.whatsapp.com/JF7Le0SvI3JBr0jhqOwIGj'
-
-export default function JoinGroup({ className = '' }: { className?: string }) {
+export default function JoinGroup({ url }: { url: string }) {
   const [accepted, setAccepted] = useState(false)
+  const buttonClass = 'flex h-12 items-center justify-center rounded-xl px-5 text-center font-medium transition-colors'
 
   return (
-    <div className={`flex flex-col gap-4 ${className}`}>
-      <label className="flex cursor-pointer items-center gap-3 font-sans text-sm text-c1">
+    <div className="flex flex-col gap-4">
+      <label className="flex cursor-pointer items-center gap-3 text-c1">
         <input
           type="checkbox"
           checked={accepted}
@@ -23,20 +23,11 @@ export default function JoinGroup({ className = '' }: { className?: string }) {
       </label>
 
       {accepted ? (
-        <a
-          href={WHATSAPP_URL}
-          target="_blank"
-          rel="noreferrer"
-          className="rounded-xl bg-P1 px-6 py-4 text-center font-display text-2xl font-semibold text-c1 transition-colors hover:bg-P2"
-        >
+        <a href={url} target="_blank" rel="noreferrer" className={`${buttonClass} bg-P4 text-c1 hover:bg-P2`}>
           Entrar no grupo do WhatsApp
         </a>
       ) : (
-        <button
-          type="button"
-          disabled
-          className="cursor-not-allowed rounded-xl bg-b3 px-6 py-4 font-display text-2xl font-semibold text-c5"
-        >
+        <button type="button" disabled className={`${buttonClass} cursor-not-allowed bg-b3 text-c5`}>
           Entrar no grupo do WhatsApp
         </button>
       )}

@@ -62,6 +62,12 @@ const sections: { title: string; body: React.ReactNode }[] = [
             (como no WhatsApp) pode continuar aparecendo lá.
           </li>
           <li>
+            <strong>Seu número Prima Ora</strong>, se você estiver entre os 100 primeiros torcedores. Ele aparece ao lado
+            do seu nickname onde você já aparece (bolão, comentários e perfil público). Na seção Prima Ora da página inicial, seu nickname,
+            avatar e número só entram se você ativar em Minha conta, e saem em até 1 minuto quando você desativar. Guardamos a data
+            em que você ativou.
+          </li>
+          <li>
             <strong>Data em que aceitou esta política.</strong>
           </li>
           <li>

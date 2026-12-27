@@ -2,6 +2,7 @@ import { ImageResponse } from 'next/og'
 import { cloneElement } from 'react'
 import HelmetAvatar from '@/components/HelmetAvatar'
 import { buildFanProfile, getPublicFan } from '@/lib/fan-profile'
+import { primaOraLabel } from '@/lib/prima-ora'
 
 // A imagem que aparece quando o link é colado no WhatsApp, Instagram, X...
 // ImageResponse desenha um PNG a partir de JSX. Só entende flexbox e estilos simples:
@@ -11,7 +12,7 @@ export const size = { width: 1200, height: 630 }
 export const contentType = 'image/png'
 export const dynamic = 'force-dynamic'
 
-const colors = { bg: '#0b0b0c', text: '#f5f5ee', muted: '#a7a7ac', red: '#d91720' }
+const colors = { bg: '#0b0b0c', text: '#f5f5ee', muted: '#a7a7ac', red: '#d91720', gold: '#ffe45c' }
 
 // A foto vem de outro site. Se ele demorar ou falhar, o cartão sai sem foto em vez de quebrar.
 async function loadPhoto(url: string | null | undefined) {
@@ -52,9 +53,11 @@ export default async function FanImage({ params }: { params: Promise<{ handle: s
             </div>
             <div style={{ display: 'flex', flexDirection: 'column', width: photo ? 510 : 900 }}>
               <div style={{ display: 'flex', fontSize: nameSize, lineHeight: 1.1, wordBreak: 'break-all' }}>{name}</div>
-              {me.fanSince ? (
-                <div style={{ display: 'flex', marginTop: 10, fontSize: 30, color: colors.muted }}>{`Acompanha a F1 desde ${me.fanSince}`}</div>
-              ) : null}
+              {/* Numa linha só: com o perfil completo, cada linha a mais empurra o rodapé. */}
+              <div style={{ display: 'flex', marginTop: 10, fontSize: 30, color: colors.muted }}>
+                {me.founderNumber ? <div style={{ display: 'flex', marginRight: 20, color: colors.gold }}>{primaOraLabel(me.founderNumber)}</div> : null}
+                {me.fanSince ? <div style={{ display: 'flex' }}>{me.founderNumber ? `F1 desde ${me.fanSince}` : `Acompanha a F1 desde ${me.fanSince}`}</div> : null}
+              </div>
             </div>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column' }}>

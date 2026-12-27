@@ -9,6 +9,7 @@ export type CommentView = {
     body: string
     nickname: string
     avatar: string | null
+    founder: number | null // selo Prima Ora
     profile: string | null // link, só para quem ativou o perfil público
     mine: boolean
     reported: boolean
@@ -33,7 +34,7 @@ export async function getComments(p: Payload, postId: number, fanId: number | nu
     where: { id: { in: fanIds }, blocked: { not_equals: true } }, // bloqueado: os comentários somem
     pagination: false,
     depth: 0,
-    select: { handle: true, avatar: true, publicProfileAt: true },
+    select: { handle: true, avatar: true, founderNumber: true, publicProfileAt: true },
   })
   const authors = new Map(fans.map((f) => [f.id, f]))
 
@@ -48,6 +49,7 @@ export async function getComments(p: Payload, postId: number, fanId: number | nu
               body: c.body,
               nickname: author.handle ? `@${author.handle}` : 'Torcedor',
               avatar: author.avatar ?? null,
+              founder: author.founderNumber ?? null,
               profile: author.handle && author.publicProfileAt ? `/torcedor/${author.handle}` : null,
               mine: author.id === fanId,
               reported: fanId !== null && (c.reportedBy ?? []).some((r) => idOf(r) === fanId),

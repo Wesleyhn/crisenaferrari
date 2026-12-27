@@ -18,7 +18,7 @@ export const Fans: CollectionConfig = {
   admin: {
     group: 'Comunidade',
     useAsTitle: 'handle',
-    defaultColumns: ['handle', 'favoriteDriver', 'wecCar', 'newsletter', 'blocked', 'createdAt'],
+    defaultColumns: ['handle', 'founderNumber', 'favoriteDriver', 'wecCar', 'newsletter', 'blocked', 'createdAt'],
     description: 'Contas criadas no site. Para apagar a conta de alguém (pedido LGPD), use a página /conta do próprio torcedor ou peça ao admin.',
   },
   access: {
@@ -106,6 +106,21 @@ export const Fans: CollectionConfig = {
         position: 'sidebar',
         description: 'Torcedor bloqueado não consegue editar o perfil nem participa do bolão, e os comentários dele somem do site.',
       },
+    },
+    {
+      name: 'founderNumber',
+      label: 'Prima Ora nº',
+      type: 'number',
+      unique: true, // o banco garante: cada número tem um dono só
+      index: true,
+      access: { update: () => false },
+      admin: { position: 'sidebar', readOnly: true, description: 'Selo dos 100 primeiros. O site dá o número sozinho, pela ordem de chegada.' },
+    },
+    {
+      name: 'founderPublicAt',
+      label: 'Aparece em Prima Ora desde',
+      type: 'date', // vazio = não aparece. A data registra a autorização (LGPD)
+      admin: { position: 'sidebar', readOnly: true, description: 'Só o próprio torcedor liga ou desliga, em /conta.' },
     },
     {
       name: 'publicProfileAt',

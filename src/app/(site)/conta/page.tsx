@@ -6,10 +6,13 @@ import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
 import { ensureFan, getAuthUser, isStaff } from '@/lib/fans'
 import { DEFAULT_AVATAR, WEC_CAR_NUMBERS, avatarOptions } from '@/lib/avatars'
+import { canUseAvatar } from '@/lib/prima-ora'
 import { getAllDrivers } from '@/lib/f1/queries'
 import { getWecCars, getWecSeason } from '@/lib/wec/queries'
 import { DeleteAccountForm, ProfileForm } from './AccountForms'
 import { signOut } from './actions'
+import GroupAccess from './GroupAccess'
+import PrimaOra from './PrimaOra'
 import PublicProfile from './PublicProfile'
 
 export const metadata: Metadata = {
@@ -78,9 +81,23 @@ export default async function AccountPage() {
             }}
             drivers={drivers}
             cars={cars}
-            avatars={avatarOptions}
+            avatars={avatarOptions.filter((a) => canUseAvatar(a.value, fan.founderNumber))}
           />
         </section>
+
+        {!fan.blocked && (
+          <section id="grupo" className="mt-6 scroll-mt-24 rounded-2xl border border-b4 bg-b1 p-6">
+            <h2 className="mb-2 font-display text-2xl font-bold text-c1 uppercase">Grupo do WhatsApp</h2>
+            <GroupAccess />
+          </section>
+        )}
+
+        {fan.founderNumber && !fan.blocked && (
+          <section id="prima-ora" className="mt-6 scroll-mt-24 rounded-2xl border border-P5/40 bg-b1 p-6">
+            <h2 className="mb-3 font-display text-2xl font-bold text-c1 uppercase">Prima Ora</h2>
+            <PrimaOra number={fan.founderNumber} nickname={fan.handle ?? null} listed={Boolean(fan.founderPublicAt)} />
+          </section>
+        )}
 
         {!fan.blocked && (
           <section className="mt-6 rounded-2xl border border-b4 bg-b1 p-6">

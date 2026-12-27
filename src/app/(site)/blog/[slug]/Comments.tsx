@@ -4,6 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import type { CommentsResponse } from '@/app/api/comentarios/route'
 import HelmetAvatar from '@/components/HelmetAvatar'
+import PrimaOraBadge from '@/components/PrimaOraBadge'
 import type { CommentView } from '@/lib/comments/queries'
 import type { CommentResult } from '@/lib/comments/save'
 import { COMMENT_MAX } from '@/lib/comments/text'
@@ -246,7 +247,7 @@ function Item({
           ) : (
             <span className="font-medium text-c1">{c.nickname}</span>
           )}
-          {c.mine && ' (você)'} · <time dateTime={comment.createdAt}>{timeAgo(comment.createdAt)}</time>
+          {c.mine && ' (você)'} <PrimaOraBadge number={c.founder} short /> · <time dateTime={comment.createdAt}>{timeAgo(comment.createdAt)}</time>
         </p>
         <p className="mt-1 leading-relaxed whitespace-pre-line text-c1 [overflow-wrap:anywhere]">{c.body}</p>
         <div className="mt-2 flex flex-wrap gap-4 text-sm empty:hidden">

@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { useEffect, useState } from 'react'
 import type { MeResponse } from '@/app/api/me/route'
 import HelmetAvatar from '@/components/HelmetAvatar'
+import PrimaOraBadge from '@/components/PrimaOraBadge'
 import { AVATARS } from '@/lib/avatars'
 import { MAX_DRIVERS } from '@/lib/fan-limits'
 import { useSessionState } from '@/lib/use-signed-in'
@@ -92,6 +93,11 @@ export default function MyDriverCard() {
 
           <div className="flex flex-1 flex-col justify-center gap-4 p-6 max-md:pt-4">
             <div>
+              {me.founderNumber && (
+                <Link href="/#prima-ora" className="mb-3 inline-block">
+                  <PrimaOraBadge number={me.founderNumber} />
+                </Link>
+              )}
               <span className="flex items-center gap-3 font-sans text-xs tracking-widest text-c5 uppercase">
                 <HelmetAvatar avatar={me.avatar} className="size-7 shrink-0" />
                 <span>

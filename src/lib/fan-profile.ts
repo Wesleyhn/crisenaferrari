@@ -22,6 +22,7 @@ export type FanProfile = {
   nickname: string | null
   avatar: string | null
   fanSince: number | null
+  founderNumber: number | null
   otherDrivers: OtherDriver[]
   wecCar: WecCarSummary | null
   driver: {
@@ -63,6 +64,7 @@ export async function buildFanProfile(fan: Fan): Promise<FanProfile> {
     nickname: fan.handle ?? null,
     avatar: fan.avatar ?? null,
     fanSince: fan.fanSince ?? null,
+    founderNumber: fan.founderNumber ?? null,
     otherDrivers,
     wecCar,
   }

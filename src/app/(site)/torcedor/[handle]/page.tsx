@@ -5,6 +5,7 @@ import { notFound } from 'next/navigation'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import HelmetAvatar from '@/components/HelmetAvatar'
+import PrimaOraBadge from '@/components/PrimaOraBadge'
 import { getCurrentSeason } from '@/lib/f1/queries'
 import { buildFanProfile, getPublicFan } from '@/lib/fan-profile'
 import { payload } from '@/lib/payload'
@@ -52,6 +53,11 @@ export default async function FanPage({ params }: Props) {
             <h1 className="mt-1 font-display text-5xl leading-none font-bold text-c1 [overflow-wrap:anywhere] max-md:text-4xl">
               @{me.nickname}
             </h1>
+            {me.founderNumber && (
+              <Link href="/#prima-ora" className="mt-2 inline-block">
+                <PrimaOraBadge number={me.founderNumber} />
+              </Link>
+            )}
             {me.fanSince && <p className="mt-2 font-sans text-c5">Acompanha a F1 desde {me.fanSince}</p>}
           </div>
         </div>

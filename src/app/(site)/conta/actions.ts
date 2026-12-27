@@ -7,6 +7,7 @@ import { MAX_OTHER_DRIVERS } from '@/lib/fan-limits'
 import { deleteFanAccount, ensureFan, getAuthUser } from '@/lib/fans'
 import { cleanNickname, nicknameProblem } from '@/lib/nickname'
 import { payload } from '@/lib/payload'
+import { canUseAvatar } from '@/lib/prima-ora'
 import { createClient } from '@/lib/supabase/server'
 
 // Server Actions são endpoints públicos: qualquer um pode chamá-las com qualquer dado.
@@ -57,7 +58,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const wecCar = (WEC_CAR_NUMBERS as readonly string[]).includes(rawCar) ? (rawCar as (typeof WEC_CAR_NUMBERS)[number]) : null
 
   const rawAvatar = formData.get('avatar')
-  const avatar = isAvatarKey(rawAvatar) ? rawAvatar : null
+  const avatar = isAvatarKey(rawAvatar) && canUseAvatar(rawAvatar, fan.founderNumber) ? rawAvatar : null
 
   const rawSince = String(formData.get('fanSince') ?? '').trim()
   const fanSince = rawSince ? Number(rawSince) : null
@@ -107,6 +108,27 @@ export async function setPublicProfile(_prev: ProfileState, formData: FormData):
     collection: 'fans',
     id: fan.id,
     data: { publicProfileAt: fan.publicProfileAt ?? new Date().toISOString() },
+  })
+  refresh()
+  return { ok: true }
+}
+
+// Aparecer (ou não) na seção Prima Ora da home. Também nasce desligado; só o dono muda.
+export async function setFounderPublic(_prev: ProfileState, formData: FormData): Promise<ProfileState> {
+  const user = await getAuthUser()
+  if (!user) redirect('/entrar?next=/conta')
+  const fan = await ensureFan(user)
+  const show = formData.get('public') === '1'
+
+  if (show) {
+    if (fan.blocked) return { error: 'Sua conta está bloqueada. Fale com os ADMs.' }
+    if (!fan.founderNumber) return { error: 'Só os 100 primeiros torcedores aparecem nessa seção.' }
+    if (!fan.handle) return { error: 'Escolha e salve o seu nickname antes.' }
+  }
+  await (await payload()).update({
+    collection: 'fans',
+    id: fan.id,
+    data: { founderPublicAt: show ? (fan.founderPublicAt ?? new Date().toISOString()) : null },
   })
   refresh()
   return { ok: true }

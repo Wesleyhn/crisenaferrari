@@ -24,6 +24,8 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: '*.public.blob.vercel-storage.com' },
       // Fotos dos pilotos (vêm da OpenF1, hospedadas pela F1).
       { protocol: 'https', hostname: 'media.formula1.com', pathname: '/**' },
+      // Arte do Race Quiz, no site do parceiro (Haas BR).
+      { protocol: 'https', hostname: 'race-quiz-beta.netlify.app', pathname: '/img/**' },
     ],
   },
   // Endereços antigos que mudaram de lugar. permanent: true responde 308, e o Google

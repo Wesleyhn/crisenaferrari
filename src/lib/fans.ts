@@ -2,6 +2,7 @@ import 'server-only'
 import { cache } from 'react'
 import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import { payload } from '@/lib/payload'
+import { assignFounderNumber } from '@/lib/prima-ora-db'
 import { createClient } from '@/lib/supabase/server'
 import type { Fan } from '@/payload-types'
 
@@ -38,6 +39,13 @@ const defaultName = (user: AuthUser) =>
 
 // Busca o perfil do torcedor; no primeiro login, cria.
 export async function ensureFan(user: AuthUser): Promise<Fan> {
+  const fan = await findOrCreateFan(user)
+  if (fan.founderNumber || fan.blocked) return fan
+  // Entre os 100 primeiros? Ganha o número do selo Prima Ora.
+  return { ...fan, founderNumber: await assignFounderNumber(await payload(), fan.id) }
+}
+
+async function findOrCreateFan(user: AuthUser): Promise<Fan> {
   const p = await payload()
   const { docs } = await p.find({ collection: 'fans', where: { authId: { equals: user.id } }, limit: 1, depth: 1 })
   if (docs[0]) return docs[0]

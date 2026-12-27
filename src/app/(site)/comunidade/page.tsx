@@ -3,7 +3,7 @@ import Link from 'next/link'
 import type { CSSProperties } from 'react'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
-import JoinGroup from '@/components/JoinGroup'
+import GroupLink from '@/components/GroupLink'
 
 // Substitui o antigo usePageTitle: o título vira "Comunidade e regras · Crise na Ferrari"
 // pelo template definido em src/app/layout.tsx, e já vem no HTML (bom para SEO e links).
@@ -89,7 +89,12 @@ export default function Comunidade() {
             ))}
           </ol>
 
-          <JoinGroup className="fade-in stagger-9 mt-8" />
+          <div className="fade-in stagger-9 mt-8 flex flex-col gap-3">
+            <GroupLink />
+            <p className="text-center font-sans text-xs text-c5">
+              O convite fica em Minha conta. Ainda não tem conta? Criar é grátis.
+            </p>
+          </div>
         </section>
       </main>
 

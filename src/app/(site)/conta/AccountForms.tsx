@@ -60,10 +60,10 @@ export function ProfileForm({
         <legend className={legendClass}>Avatar</legend>
         <div className="grid grid-cols-4 gap-2">
           {avatars.map((a) => (
-            <label key={a.value} className={`${chipClass} flex-col gap-1 p-2`} title={a.label}>
+            <label key={a.value} className={`${chipClass} flex-col gap-1 p-2 ${a.value === 'oro' ? 'col-span-4' : ''}`} title={a.label}>
               <input type="radio" name="avatar" value={a.value} defaultChecked={values.avatar === a.value} className="sr-only" />
               <HelmetAvatar avatar={a.value} className="size-12" />
-              <span className="text-[11px] leading-tight">{a.label}</span>
+              <span className="text-[11px] leading-tight">{a.value === 'oro' ? `${a.label} · só Prima Ora` : a.label}</span>
             </label>
           ))}
         </div>

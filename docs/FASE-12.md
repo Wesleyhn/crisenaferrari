@@ -1,0 +1,45 @@
+# Fase 12 — Prima Ora: os 100 primeiros
+
+"Della prima ora", em italiano, é quem está junto desde a primeira hora. Os 100 primeiros
+torcedores ganham um número, um selo e um capacete só deles. É grátis e não se compra.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/prima-ora.ts` | Limite, texto do selo e quem pode usar o capacete Oro (testes em `prima-ora.test.ts`) |
+| `src/lib/prima-ora-db.ts` | Dá o próximo número e lista quem aparece na home |
+| `src/components/PrimaOraBadge.tsx` | O selo |
+| `src/components/home/PrimaOraSection.tsx` | A seção na página inicial |
+| `src/app/api/prima-ora/route.ts` | Entrega a lista ao navegador, com 1 minuto de cache |
+| `src/app/(site)/conta/PrimaOra.tsx` | Onde o torcedor liga ou desliga a presença na seção |
+
+## Regras
+
+- Número pela ordem de criação da conta. Quem já tinha conta recebeu o seu na migração `prima_ora`.
+- O selo aparece ao lado do nickname onde a pessoa **já** aparece: bolão, comentários e perfil público.
+- Na seção da home só entra quem ativar em Minha conta. Precisa de nickname.
+- Torcedor bloqueado não ganha número e some da seção.
+- Conta apagada deixa o número vago, sem repassar. A exceção é o último número dado: ele volta para a fila.
+
+## Decisões
+
+- **O servidor confere o capacete Oro.** Esconder a opção na tela não basta: dá para enviar o
+  formulário à mão. Quem não tem número e tenta fica com o capacete padrão.
+- **Falhou ao dar o número? A conta é criada mesmo assim**, e o site tenta de novo na próxima visita.
+- **Os nicknames não vão para o Google.** A home é estática e indexada, então a lista fica fora do
+  HTML: o navegador pede depois, em `/api/prima-ora`. O cache de 1 minuto poupa o banco.
+
+## Conceitos para estudar
+
+- **Condição de corrida**: duas contas criadas no mesmo instante leem "o último é 99" e as duas
+  querem o 100. O `pg_advisory_xact_lock` faz uma fila, e o índice único é a segunda proteção.
+- **Função de janela**: `row_number() over (order by created_at)` numera as linhas pela ordem.
+- **Autorização no servidor** e consentimento com data (LGPD).
+
+## Grupo do WhatsApp só para quem tem conta
+
+- O convite saiu do código e foi para a variável `WHATSAPP_GROUP_URL` (`.env` e Vercel).
+- `conta/GroupAccess.tsx` roda **no servidor** e lê a variável; `JoinGroup.tsx` roda no navegador e
+  recebe o link pronto. Se o link estivesse escrito no `JoinGroup`, qualquer visitante o acharia no
+  JavaScript do site, mesmo sem ver o botão.
+- `GroupLink.tsx` é só um atalho: manda para `/conta#grupo` ou para a criação de conta.
+- Conta bloqueada não vê o convite.

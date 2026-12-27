@@ -12,7 +12,7 @@ const toPick = (d: Prediction): Pick => ({
   ferraris: [d.ferrariBest, d.ferrariOther],
 })
 
-export type Player = { fanId: number; name: string; avatar: string | null }
+export type Player = { fanId: number; name: string; avatar: string | null; founder: number | null }
 export type RankRow = Player & { points: number; exact: number; races: number; position: number }
 export type Entry = Player & { pick: Pick; score: Score | null }
 
@@ -57,9 +57,9 @@ export async function getPool(p: Payload, season: number, fanId: number | null, 
     where: { id: { in: fanIds }, blocked: { not_equals: true } },
     pagination: false,
     depth: 0,
-    select: { handle: true, avatar: true },
+    select: { handle: true, avatar: true, founderNumber: true },
   })
-  const players = new Map(fans.map((f) => [f.id, { fanId: f.id, name: f.handle ? `@${f.handle}` : 'Torcedor', avatar: f.avatar ?? null }]))
+  const players = new Map(fans.map((f) => [f.id, { fanId: f.id, name: f.handle ? `@${f.handle}` : 'Torcedor', avatar: f.avatar ?? null, founder: f.founderNumber ?? null }]))
 
   // Resultado oficial de cada GP. Sem resultado ainda = fica fora do mapa e não pontua.
   const outcomes = new Map(
