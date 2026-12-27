@@ -12,6 +12,7 @@ import {
   toIso,
 } from './jolpica'
 import { apiIdToSlug, gpNamePt, raceSlug } from './names'
+import { carNumber } from './numbers'
 import { fetchDriverExtras, hiResHeadshot } from './openf1'
 
 // Robô de sincronização (um pequeno ETL):
@@ -113,7 +114,7 @@ export async function syncF1(payload: Payload, options: SyncOptions = {}): Promi
   const upsertResults = async (round: number, type: 'race' | 'sprint', results: ApiResult[]) => {
     for (const result of results) {
       const teamId = await upsert('teams', result.Constructor.constructorId, teamData(result.Constructor))
-      const driverId = await upsert('drivers', result.Driver.driverId, driverData(result.Driver))
+      const driverId = await upsert('drivers', result.Driver.driverId, driverData(result.Driver, season))
       await upsert('results', `${season}-${round}-${type}-${result.Driver.driverId}`, {
         race: raceIds.get(round),
         driver: driverId,
@@ -186,7 +187,7 @@ export async function syncF1(payload: Payload, options: SyncOptions = {}): Promi
       if (constructor && extra?.team_colour) teamColors.set(constructor.constructorId, extra.team_colour)
 
       const driverId = await upsert('drivers', standing.Driver.driverId, {
-        ...driverData(standing.Driver),
+        ...driverData(standing.Driver, season),
         team: teamId,
         ...(extra?.headshot_url && { headshotUrl: hiResHeadshot(extra.headshot_url) }),
       })
@@ -258,13 +259,13 @@ const teamData = (team: ApiConstructor): Data => ({
   nationality: team.nationality ?? null,
 })
 
-const driverData = (driver: ApiDriver): Data => ({
+const driverData = (driver: ApiDriver, season: number): Data => ({
   slug: apiIdToSlug(driver.driverId),
   fullName: `${driver.givenName} ${driver.familyName}`,
   firstName: driver.givenName,
   lastName: driver.familyName,
   code: driver.code ?? null,
-  number: toNumber(driver.permanentNumber),
+  number: carNumber(driver.driverId, season, toNumber(driver.permanentNumber)),
   nationality: driver.nationality ?? null,
   // Só a data, ao meio-dia UTC, para o fuso horário não mudar o dia.
   dateOfBirth: driver.dateOfBirth ? `${driver.dateOfBirth}T12:00:00.000Z` : null,
