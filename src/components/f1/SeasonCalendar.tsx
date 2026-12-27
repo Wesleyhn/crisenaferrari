@@ -1,10 +1,12 @@
 import Link from 'next/link'
+import AgendaSubscribe from '@/components/AgendaSubscribe'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
 import Countdown from '@/components/f1/Countdown'
 import TeamStripe from '@/components/f1/TeamStripe'
 import { countryFlag, countryPt, formatDay, formatDayLong, formatTime } from '@/lib/f1/format'
+import { siteUrl } from '@/lib/newsletter/token'
 import { findNextRace, getAllSeasons, getCurrentSeason, getSeasonRaces, getSeasonWinners } from '@/lib/f1/queries'
 
 // O calendário de uma temporada. Usado em /calendario (a atual) e /calendario/[temporada] (as outras).
@@ -25,6 +27,15 @@ export default async function SeasonCalendar({ season }: { season: number }) {
       <main className="container m-auto flex-1 px-4 py-12 max-md:py-8">
         <PageIntro eyebrow={`Temporada ${season}`} title="Calendário.">
           {races.length} GPs. Horários de Brasília.
+          {season === current && (
+            <>
+              {' '}
+              <a href="#assinar" className="text-c1 underline">
+                Leve para o seu celular
+              </a>
+              .
+            </>
+          )}
         </PageIntro>
 
         {next ? (
@@ -95,6 +106,8 @@ export default async function SeasonCalendar({ season }: { season: number }) {
             )
           })}
         </ol>
+
+        {season === current && <AgendaSubscribe options={['f1', 'f1-completo', 'tudo']} base={siteUrl()} />}
 
         {others.length > 0 && (
           <nav aria-label="Outras temporadas" className="mt-12 flex flex-wrap gap-3 border-t border-b3 pt-8 font-sans text-sm">

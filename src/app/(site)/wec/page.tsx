@@ -1,11 +1,13 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import AgendaSubscribe from '@/components/AgendaSubscribe'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
 import PostsSection from '@/components/PostsSection'
 import Countdown from '@/components/f1/Countdown'
 import { countryFlag, countryPt, formatDay, formatDayLong, formatTime } from '@/lib/f1/format'
+import { siteUrl } from '@/lib/newsletter/token'
 import { getPostsByCategory } from '@/lib/payload'
 import { classLabel, entrantName, eventSummary, findNextWecEvent, getWecCars, getWecEvents, getWecSeason } from '@/lib/wec/queries'
 
@@ -145,6 +147,8 @@ export default async function Wec() {
             </p>
           )}
         </section>
+
+        {events.length > 0 && <AgendaSubscribe options={['wec', 'tudo']} base={siteUrl()} />}
 
         <PostsSection eyebrow="No blog" title="Posts sobre o WEC" posts={posts} className="mt-16 border-t border-b3 pt-12" />
       </main>
