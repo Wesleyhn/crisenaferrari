@@ -703,7 +703,7 @@ export interface Partner {
    * Deixe vazio para usar o nome. O link fica crisenaferrari.com.br/parceiro/… Não mude depois de divulgar.
    */
   slug: string;
-  helmet: 'toro' | 'acca';
+  helmet: 'toro' | 'acca' | 'seta';
   /**
    * Opcional. Pode colar o link do perfil.
    */

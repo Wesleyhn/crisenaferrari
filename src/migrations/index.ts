@@ -22,6 +22,7 @@ import * as migration_20261227_140844_perfis_equipes from './20261227_140844_per
 import * as migration_20261227_151119_capacete_acca from './20261227_151119_capacete_acca';
 import * as migration_20261227_163951_equipe_principal from './20261227_163951_equipe_principal';
 import * as migration_20261227_173121_capacete_seta from './20261227_173121_capacete_seta';
+import * as migration_20261227_173528_link_seta from './20261227_173528_link_seta';
 
 export const migrations = [
   {
@@ -142,6 +143,11 @@ export const migrations = [
   {
     up: migration_20261227_173121_capacete_seta.up,
     down: migration_20261227_173121_capacete_seta.down,
-    name: '20261227_173121_capacete_seta'
+    name: '20261227_173121_capacete_seta',
+  },
+  {
+    up: migration_20261227_173528_link_seta.up,
+    down: migration_20261227_173528_link_seta.down,
+    name: '20261227_173528_link_seta'
   },
 ];
