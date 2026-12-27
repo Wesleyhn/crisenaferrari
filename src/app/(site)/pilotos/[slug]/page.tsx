@@ -6,6 +6,7 @@ import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PageIntro from '@/components/PageIntro'
 import PostsSection from '@/components/PostsSection'
+import XPages from '@/components/f1/XPages'
 import TeamStripe from '@/components/f1/TeamStripe'
 import {
   ageFrom,
@@ -162,6 +163,8 @@ export default async function PilotoPage({ params }: Props) {
             </div>
           )}
         </section>
+
+        <XPages pages={driver.xPages} driverName={driver.lastName} />
 
         <PostsSection
           eyebrow="No blog"

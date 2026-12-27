@@ -150,3 +150,17 @@ npm run f1:calendario -- gravar   # grava os que faltam (nunca altera os que exi
 
 Quando a Jolpica publicar, o robô encontra as mesmas linhas pelo `apiId` ("2027-1") e passa
 a cuidar delas. O script usa a mesma função `raceData` do robô, para os dois gravarem igual.
+
+## Páginas do X nos pilotos
+
+Na página de cada piloto, a seção "Para acompanhar no X" indica até 3 perfis de fãs ou de notícias.
+Piloto sem indicação não mostra a seção.
+
+**Cadastrar** (só admin): painel → Dados da F1 → Pilotos → o piloto → **Páginas do X que indicamos**.
+Pode colar o link do perfil: o site guarda só o @ (`src/lib/x-handle.ts`) e monta o endereço sozinho,
+então não dá para apontar para outro site por engano. A página do piloto se refaz ao salvar.
+
+- **Combine com a página antes** e use um critério igual para todas: ativa, em português, com fontes.
+- **Revise de tempos em tempos**: perfis mudam de nome, param ou são vendidos.
+- O robô não apaga as indicações: ele só grava os campos que vêm da API.
+- São só links. Embutir os posts deixaria a página pesada, e o X rastrearia o visitante.

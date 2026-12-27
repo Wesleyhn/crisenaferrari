@@ -11,6 +11,7 @@ import * as migration_20261214_124058_conta_completa from './20261214_124058_con
 import * as migration_20261226_213506_bolao from './20261226_213506_bolao';
 import * as migration_20261226_222612_perfil_publico from './20261226_222612_perfil_publico';
 import * as migration_20261226_230204_comentarios from './20261226_230204_comentarios';
+import * as migration_20261227_010152_paginas_x from './20261227_010152_paginas_x';
 
 export const migrations = [
   {
@@ -76,6 +77,11 @@ export const migrations = [
   {
     up: migration_20261226_230204_comentarios.up,
     down: migration_20261226_230204_comentarios.down,
-    name: '20261226_230204_comentarios'
+    name: '20261226_230204_comentarios',
+  },
+  {
+    up: migration_20261227_010152_paginas_x.up,
+    down: migration_20261227_010152_paginas_x.down,
+    name: '20261227_010152_paginas_x'
   },
 ];

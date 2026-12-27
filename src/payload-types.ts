@@ -275,7 +275,7 @@ export interface User {
   collection: 'users';
 }
 /**
- * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas.
+ * Preenchido pelo robô de sincronização (API Jolpica). Mudanças à mão são sobrescritas. Menos as páginas do X, que são cadastradas aqui.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "drivers".
@@ -302,6 +302,23 @@ export interface Driver {
    * Vem da OpenF1.
    */
   headshotUrl?: string | null;
+  /**
+   * Aparecem na página do piloto. Combine com a página antes de publicar. O robô não mexe aqui.
+   */
+  xPages?:
+    | {
+        name: string;
+        /**
+         * Pode colar o link do perfil.
+         */
+        handle: string;
+        /**
+         * Opcional. Ex.: Notícias e estatísticas em português.
+         */
+        note?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -975,6 +992,14 @@ export interface DriversSelect<T extends boolean = true> {
   dateOfBirth?: T;
   team?: T;
   headshotUrl?: T;
+  xPages?:
+    | T
+    | {
+        name?: T;
+        handle?: T;
+        note?: T;
+        id?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
 }
