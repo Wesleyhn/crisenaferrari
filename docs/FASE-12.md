@@ -90,3 +90,15 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
 - Bloco novo na home: envolva em `<Block id="...">` em `page.tsx` e some uma linha em `SECTIONS`.
 - **Bloco que pode não existir** (sem posts, sem corrida): o componente mede a altura no navegador e tira o
   atalho de quem está vazio. O `ResizeObserver` refaz a conta quando a página muda de tamanho.
+
+## Parceiros (capacete por link)
+
+- Painel → **Parceiros**: nome, capacete, prazo e "No ar". O link é `/parceiro/<endereço>`. Desmarcado, dá 404.
+- `state.ts`: as regras (no ar, prazo, conta nova), em funções puras com testes. `claim.ts`: entrega e registro.
+- **Voltar depois do login**: o botão leva a `/entrar?next=/parceiro/...`. O `next` atravessa o Google e o e-mail
+  de confirmação, e `safeNext` só aceita caminhos deste site.
+- **GET não muda nada**: abrir o link não entrega o capacete. Quem entrega é o botão (POST), para robôs de
+  prévia e abas abertas sem querer não gerarem resgates.
+- **Índice único composto** (`partner` + `fan`): dois cliques ao mesmo tempo não contam duas vezes.
+- **Campo virtual** (`virtual: true`): "Contas novas" e "Já tinham conta" são contados ao abrir o painel.
+- Parceiro novo = uma linha em `avatars.ts` com `edition: { partner: true }`, a pintura e uma migração.

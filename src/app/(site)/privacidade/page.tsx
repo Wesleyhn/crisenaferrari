@@ -72,6 +72,10 @@ const sections: { title: string; body: React.ReactNode }[] = [
             equipe liberar para você. Os outros só veem o que você estiver usando.
           </li>
           <li>
+            <strong>Por qual parceria você veio</strong>, se pegar um capacete pelo link de um perfil parceiro, e se a sua conta
+            era nova. Ao parceiro contamos só o total de pessoas, nunca quem são.
+          </li>
+          <li>
             <strong>Quando você usou a troca de piloto principal</strong> da temporada, para o site saber se ainda resta
             uma. Só você e a equipe do site têm acesso a essa data.
           </li>

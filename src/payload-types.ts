@@ -72,6 +72,8 @@ export interface Config {
     fans: Fan;
     comments: Comment;
     predictions: Prediction;
+    partners: Partner;
+    'partner-claims': PartnerClaim;
     races: Race;
     results: Result;
     drivers: Driver;
@@ -93,6 +95,8 @@ export interface Config {
     fans: FansSelect<false> | FansSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
     predictions: PredictionsSelect<false> | PredictionsSelect<true>;
+    partners: PartnersSelect<false> | PartnersSelect<true>;
+    'partner-claims': PartnerClaimsSelect<false> | PartnerClaimsSelect<true>;
     races: RacesSelect<false> | RacesSelect<true>;
     results: ResultsSelect<false> | ResultsSelect<true>;
     drivers: DriversSelect<false> | DriversSelect<true>;
@@ -563,6 +567,7 @@ export interface Fan {
         | 'bahrein'
         | 'monaco'
         | 'fiorano'
+        | 'toro'
         | 'hamilton'
         | 'leclerc'
         | 'antonelli'
@@ -589,9 +594,9 @@ export interface Fan {
     | null;
   fanSince?: number | null;
   /**
-   * Edições especiais dadas à mão. Se você tirar o Fiorano ou o Monaco Rosa de quem está usando, ele volta ao capacete padrão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.
+   * Edições especiais dadas à mão ou pelo link de um parceiro. Se você tirar uma delas de quem está usando, ele volta ao capacete padrão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.
    */
-  helmets?: ('bahrein' | 'monaco' | 'fiorano')[] | null;
+  helmets?: ('bahrein' | 'monaco' | 'fiorano' | 'toro')[] | null;
   /**
    * Torcedor bloqueado não consegue editar o perfil nem participa do bolão, e os comentários dele somem do site.
    */
@@ -657,6 +662,52 @@ export interface Prediction {
    */
   ferrariBest: number;
   ferrariOther: number;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Cada parceiro tem um link que entrega um capacete. O link só funciona com "No ar" marcado e dentro do prazo.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners".
+ */
+export interface Partner {
+  id: number;
+  name: string;
+  /**
+   * Deixe vazio para usar o nome. O link fica crisenaferrari.com.br/parceiro/… Não mude depois de divulgar.
+   */
+  slug: string;
+  helmet: 'toro';
+  /**
+   * Opcional. Pode colar o link do perfil.
+   */
+  handle?: string | null;
+  /**
+   * Depois disso o link avisa que acabou. Quem já ganhou continua com o capacete.
+   */
+  endsAt: string;
+  /**
+   * Desmarcado, a página do parceiro não existe para ninguém.
+   */
+  active?: boolean | null;
+  /**
+   * Pegaram o capacete até 1 dia depois de criar a conta.
+   */
+  newFans?: number | null;
+  oldFans?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partner-claims".
+ */
+export interface PartnerClaim {
+  id: number;
+  partner: number | Partner;
+  fan: number | Fan;
+  newAccount?: boolean | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -777,6 +828,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'predictions';
         value: number | Prediction;
+      } | null)
+    | ({
+        relationTo: 'partners';
+        value: number | Partner;
+      } | null)
+    | ({
+        relationTo: 'partner-claims';
+        value: number | PartnerClaim;
       } | null)
     | ({
         relationTo: 'races';
@@ -977,6 +1036,33 @@ export interface PredictionsSelect<T extends boolean = true> {
   pole?: T;
   ferrariBest?: T;
   ferrariOther?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partners_select".
+ */
+export interface PartnersSelect<T extends boolean = true> {
+  name?: T;
+  slug?: T;
+  helmet?: T;
+  handle?: T;
+  endsAt?: T;
+  active?: T;
+  newFans?: T;
+  oldFans?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "partner-claims_select".
+ */
+export interface PartnerClaimsSelect<T extends boolean = true> {
+  partner?: T;
+  fan?: T;
+  newAccount?: T;
   updatedAt?: T;
   createdAt?: T;
 }

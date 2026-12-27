@@ -37,11 +37,12 @@ export const Fans: CollectionConfig = {
         return lostAvatar(fan.avatar, fan.helmets ?? []) ? { ...data, avatar: null } : data
       },
     ],
-    // Conta apagada (pelo torcedor em /conta ou por um ADM): os palpites e os comentários vão junto (LGPD).
+    // Conta apagada (pelo torcedor em /conta ou por um ADM): os palpites, os comentários e os resgates de parceria vão junto (LGPD).
     // `req` faz todas as exclusões na mesma transação: ou apaga tudo, ou nada.
     beforeDelete: [
       async ({ req, id }) => {
         await req.payload.delete({ collection: 'predictions', where: { fan: { equals: id } }, req })
+        await req.payload.delete({ collection: 'partner-claims', where: { fan: { equals: id } }, req })
         await removeAllFrom(req.payload, Number(id), req)
       },
     ],
@@ -123,7 +124,7 @@ export const Fans: CollectionConfig = {
       hasMany: true,
       options: EDITIONS,
       admin: {
-        description: 'Edições especiais dadas à mão. Se você tirar o Fiorano ou o Monaco Rosa de quem está usando, ele volta ao capacete padrão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.',
+        description: 'Edições especiais dadas à mão ou pelo link de um parceiro. Se você tirar uma delas de quem está usando, ele volta ao capacete padrão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.',
       },
     },
     {

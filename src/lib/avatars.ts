@@ -4,6 +4,7 @@
 // ring = anel em volta, só nos especiais. founderOnly: só para quem tem o selo Prima Ora.
 // edition: edição especial, com pintura própria (helmet-art.ts). Quem palpita no bolão do GP "race" ganha.
 // Sem race, só o painel libera (Torcedores → Capacetes liberados) e ninguém mais fica sabendo dela.
+// Com partner, quem entrega é o link de uma parceria (coleção Parceiros do painel).
 // driver: capacete de piloto (slug dele no site). Só veste quem o tem como piloto principal, e trocar de
 // piloto troca o capacete. Estes são os pilotos do grid de 2027. scoop = entrada de ar, strip = faixa da viseira.
 export type Avatar = {
@@ -13,7 +14,7 @@ export type Avatar = {
   visor: string
   ring?: string
   founderOnly?: boolean
-  edition?: { race?: string }
+  edition?: { race?: string; partner?: boolean }
   driver?: string
   scoop?: string
   strip?: string
@@ -32,6 +33,7 @@ export const AVATARS = {
   bahrein: { label: 'Bahrein Notte', shell: '#14244f', stripe: '#c8102e', visor: '#e98a1c', ring: '#c8102e', edition: { race: '2027-bahrein' } },
   monaco: { label: 'Monaco Rosa', shell: '#e283ad', stripe: '#f7c3d8', visor: '#4b2140', ring: '#e283ad', edition: {} },
   fiorano: { label: 'Fiorano', shell: '#8a0f18', stripe: '#f7c600', visor: '#c9942a', ring: '#f7c600', scoop: '#e3b34a', strip: '#fff1b8', edition: {} },
+  toro: { label: 'Toro in Crisi', shell: '#172c6b', stripe: '#e0142d', visor: '#f2b705', ring: '#ffc906', scoop: '#ffc906', strip: '#fff0a8', edition: { partner: true } },
   hamilton: { label: 'Hamilton', shell: '#f7e600', stripe: '#d91720', visor: '#2a2a30', ring: '#f7e600', strip: '#d91720', driver: 'hamilton' },
   leclerc: { label: 'Leclerc', shell: '#d91720', stripe: '#f5f5ee', visor: '#2a2a30', ring: '#8fd0f5', scoop: '#fff', strip: '#8fd0f5', driver: 'leclerc' },
   antonelli: { label: 'Antonelli', shell: '#f5f5ee', stripe: '#009246', visor: '#2a2a30', ring: '#5cc4f2', strip: '#d91720', driver: 'antonelli' },
@@ -62,6 +64,8 @@ export const DEFAULT_AVATAR: AvatarKey = 'rosso'
 export const avatarOptions = (Object.keys(AVATARS) as AvatarKey[]).map((value) => ({ label: AVATARS[value].label, value }))
 // As edições especiais, e a que vale para um GP (se houver).
 export const EDITIONS = avatarOptions.filter((o) => 'edition' in AVATARS[o.value])
+export const isPartnerHelmet = (key: AvatarKey) => Boolean((AVATARS[key] as Avatar).edition?.partner)
+export const PARTNER_EDITIONS = EDITIONS.filter((o) => isPartnerHelmet(o.value))
 export const raceOf = (key: AvatarKey) => (AVATARS[key] as Avatar).edition?.race
 export const editionForRace = (slug: string) => EDITIONS.find((o) => raceOf(o.value) === slug)
 
