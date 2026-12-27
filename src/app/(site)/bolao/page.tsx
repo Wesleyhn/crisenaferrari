@@ -8,9 +8,11 @@ import { countryFlag, formatDayLong, formatTime } from '@/lib/f1/format'
 import { asTeam, getAllDrivers, getCurrentSeason } from '@/lib/f1/queries'
 import { ensureFan, getAuthUser } from '@/lib/fans'
 import { payload } from '@/lib/payload'
+import { getPopularPicks } from '@/lib/pool/popular-query'
 import { getPool, type Entry, type RankRow } from '@/lib/pool/queries'
 import { DNF, MAX_POINTS, POINTS, closesAt } from '@/lib/pool/score'
 import PickForm from './PickForm'
+import PopularPicks from './PopularPicks'
 
 export const metadata: Metadata = {
   title: 'Bolão',
@@ -34,7 +36,9 @@ export default async function PoolPage() {
   const user = await getAuthUser()
   const fan = user ? await ensureFan(user) : null
   const [season, drivers] = await Promise.all([getCurrentSeason(), getAllDrivers()])
-  const { open, mine, ranking, last } = await getPool(await payload(), season, fan?.id ?? null)
+  const p = await payload()
+  const { open, mine, ranking, last } = await getPool(p, season, fan?.id ?? null)
+  const popular = open ? await getPopularPicks(p, open.id) : null
 
   const options = drivers.map((d) => {
     const team = asTeam(d.team)?.name
@@ -110,6 +114,8 @@ export default async function PoolPage() {
               )}
             </section>
 
+            {popular && <PopularPicks data={popular} />}
+
             {last && (
               <section aria-labelledby="ultimo">
                 <h2 id="ultimo" className={h2Class}>
@@ -156,7 +162,7 @@ export default async function PoolPage() {
                   Vale o resultado oficial da corrida (a sprint não conta). Se a FIA punir alguém depois, os pontos são refeitos.
                   No empate, fica na frente quem tem mais acertos exatos.
                 </li>
-                <li>Dá para trocar o palpite até o prazo. Os palpites dos outros só aparecem depois que fecha.</li>
+                <li>Dá para trocar o palpite até o prazo. Antes disso, só a soma de todos aparece; o palpite de cada um, só depois que fecha.</li>
               </ul>
             </section>
           </div>

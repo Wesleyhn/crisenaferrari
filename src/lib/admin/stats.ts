@@ -2,6 +2,8 @@ import { sql, type PostgresAdapter } from '@payloadcms/db-postgres'
 import type { Payload } from 'payload'
 import { WEC_CAR_NUMBERS } from '@/lib/avatars'
 import { getDriverFollowers } from '@/lib/f1/followers'
+import { getPopularPicks } from '@/lib/pool/popular-query'
+import { findOpenRace } from '@/lib/pool/save'
 
 // Números do painel interno. Tudo é calculado DENTRO do banco (count, group by),
 // em consultas que rodam em paralelo: o painel não puxa a lista inteira de torcedores.
@@ -24,7 +26,7 @@ export async function getDashboardStats(payload: Payload) {
   const db = (payload.db as unknown as PostgresAdapter).drizzle
   const rows = async <T,>(q: ReturnType<typeof sql>) => (await db.execute(q)).rows as T[]
 
-  const [fans, auth, weeks, drivers, latestFans, posts, latestPosts, races, wecCars, years, pool, comments, latestComments] = await Promise.all([
+  const [fans, auth, weeks, drivers, latestFans, posts, latestPosts, races, wecCars, years, pool, comments, latestComments, openPool] = await Promise.all([
     rows<Record<string, unknown>>(sql`
       select count(*) as total,
         count(*) filter (where created_at > now() - interval '7 days') as new7,
@@ -90,6 +92,8 @@ export async function getDashboardStats(payload: Payload) {
       left join lateral (select count(*) as n from public.comments_rels where parent_id = c.id and path = 'reportedBy') r on true
       where c.body is not null and c.hidden is not true
       order by (r.n > 0) desc, c.created_at desc limit 5`),
+    // Bolão do GP aberto: só somas (ver MIN_PICKS), porque os ADMs também jogam.
+    findOpenRace(payload).then(async (race) => (race ? { race: race.name, ...(await getPopularPicks(payload, race.id)) } : null)),
   ])
 
   const f = fans[0]
@@ -123,7 +127,7 @@ export async function getDashboardStats(payload: Payload) {
       years: fillYears(years.filter((y) => y.year !== null).map((y) => ({ year: int(y.year), count: int(y.count) }))),
       unknown: int(years.find((y) => y.year === null)?.count),
     },
-    pool: { players: int(pool[0].players), picks: int(pool[0].picks) },
+    pool: { players: int(pool[0].players), picks: int(pool[0].picks), open: openPool },
     comments: { total: int(comments[0].total), hidden: int(comments[0].hidden), reported: int(comments[0].reported) },
     latestComments: latestComments.map((c) => ({ ...c, reports: int(c.reports) })),
     latestFans,

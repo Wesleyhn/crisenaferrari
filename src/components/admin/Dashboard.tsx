@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import type { ServerProps } from 'payload'
 import { getDashboardStats } from '@/lib/admin/stats'
-import { DriversSection, SinceSection, WecSection } from './DashboardSections'
+import { DriversSection, PoolSection, SinceSection, WecSection } from './DashboardSections'
 import s from './Dashboard.module.css'
 
 // Painel interno: aparece no topo de /admin (admin.components.beforeDashboard no payload.config).
@@ -85,6 +85,7 @@ export async function Dashboard({ payload, user }: ServerProps) {
       </div>
 
       <DriversSection drivers={st.drivers} unfollowed={st.driversUnfollowed} fans={st.fans} />
+      <PoolSection pool={st.pool} />
       <WecSection wec={st.wec} total={st.fans.total} />
       <SinceSection since={st.since} total={st.fans.total} />
 

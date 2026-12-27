@@ -43,8 +43,9 @@ const sections: { title: string; body: React.ReactNode }[] = [
             opcional, menos o nickname, e dá para mudar quando quiser.
           </li>
           <li>
-            <strong>Seus palpites no bolão</strong>, se você jogar. Depois que os palpites de um GP fecham, eles
-            aparecem na página do bolão com seu nickname, seu avatar e seus pontos.
+            <strong>Seus palpites no bolão</strong>, se você jogar. Enquanto um GP está aberto, eles só entram na
+            soma do gráfico de palpites mais feitos, sem nomes. Depois que fecha, aparecem na página do bolão com seu
+            nickname, seu avatar e seus pontos.
           </li>
           <li>
             <strong>Seus comentários no blog</strong>, se você comentar. Aparecem para todo mundo, na hora, com seu

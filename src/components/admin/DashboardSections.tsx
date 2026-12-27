@@ -1,5 +1,6 @@
 import type { DashboardStats } from '@/lib/admin/stats'
 import { MAX_DRIVERS } from '@/lib/fan-limits'
+import { MIN_PICKS } from '@/lib/pool/popular'
 import s from './Dashboard.module.css'
 
 // Seções do dashboard sobre o que a comunidade acompanha: pilotos da F1,
@@ -60,6 +61,66 @@ export function DriversSection({
         <p className={s.foot}>
           Cada torcedor pode acompanhar até {MAX_DRIVERS} pilotos, então as porcentagens somam mais de 100%.
           {unfollowed.length > 0 && ` Ninguém acompanha ainda: ${unfollowed.join(', ')}.`}
+        </p>
+      </div>
+    </>
+  )
+}
+
+export function PoolSection({ pool }: { pool: DashboardStats['pool'] }) {
+  const { open } = pool
+  return (
+    <>
+      <h3 className={s.section}>Bolão: palpites mais feitos</h3>
+      <div className={`${s.card} ${s.block}`}>
+        <div className={s.cardHead}>
+          <h4 className={s.cardTitle}>{open ? `${open.race}: ${open.total} ${open.total === 1 ? 'palpite' : 'palpites'}` : 'Nenhum GP aberto agora'}</h4>
+          {open?.groups && (
+            <span className={s.legend}>
+              <span><i className={s.keyMain} aria-hidden /> Vence</span>
+              <span><i className={s.keyOther} aria-hidden /> 2º ou 3º</span>
+            </span>
+          )}
+        </div>
+        {open?.groups ? (
+          <div className={s.picks}>
+            {open.groups.map((g) => (
+              <div key={g.kind}>
+                <h5 className={s.pickTitle}>{g.title}</h5>
+                <ol className={s.pickList}>
+                  {g.choices.map((c) => {
+                    const wins = g.kind === 'podium' ? c.wins : c.count
+                    return (
+                      <li
+                        key={c.id}
+                        className={s.pickRow}
+                        title={`${c.label}: ${people(c.count)}${g.kind === 'podium' ? `, ${c.wins} como vencedor` : ''}`}
+                      >
+                        <span className={s.rankName}>
+                          {c.color && <span className={s.dot} style={{ background: c.color }} aria-hidden />}
+                          {c.label}
+                        </span>
+                        <span className={s.split} aria-hidden>
+                          {wins > 0 && <span className={s.bar} style={{ width: `${(wins / open.total) * 100}%` }} />}
+                          {c.count > wins && (
+                            <span className={`${s.bar} ${s.barOther}`} style={{ width: `${((c.count - wins) / open.total) * 100}%` }} />
+                          )}
+                        </span>
+                        <span className={s.num}>{c.count}</span>
+                        <span className={s.pct}>{c.percent}%</span>
+                      </li>
+                    )
+                  })}
+                </ol>
+                {g.hidden > 0 && <span className={s.note}>e mais {g.hidden} fora do top 5</span>}
+              </div>
+            ))}
+          </div>
+        ) : (
+          open && <p className={s.empty}>O gráfico aparece a partir de {MIN_PICKS} palpites: os ADMs também jogam, então ninguém espia.</p>
+        )}
+        <p className={s.foot}>
+          Em todos os GPs: {pool.picks} palpite(s) de {people(pool.players)}.
         </p>
       </div>
     </>

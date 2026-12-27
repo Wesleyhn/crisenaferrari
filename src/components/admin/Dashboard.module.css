@@ -75,6 +75,11 @@ a.more:hover { color: var(--theme-text); }
   .driverRow { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 3ch 5ch; gap: 8px; }
 }
 
+.picks { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px; }
+.pickTitle { margin: 0 0 6px; font-size: 13px; color: var(--theme-elevation-600); }
+.pickList { list-style: none; margin: 0; padding: 0; }
+.pickRow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 3ch 5ch; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; }
+
 .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
 .duo > div { display: flex; flex-direction: column; gap: 4px; }
 .carRow { display: grid; grid-template-columns: 4ch minmax(0, 1fr) 3ch 5ch; align-items: center; gap: 10px; padding: 4px 0; font-size: 14px; }
@@ -105,6 +110,7 @@ a.more:hover { color: var(--theme-text); }
   .list a { display: block; padding: 4px 0; }
   .cardHead { flex-wrap: wrap; }
   .drivers { columns: 1; }
+  .picks { grid-template-columns: 1fr; }
   .years { height: 160px; gap: 1px; }
   .yearNum { display: none; }
   .yearBar { border-radius: 2px 2px 0 0; }

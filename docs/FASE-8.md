@@ -33,6 +33,7 @@ palpite aberto ──► classificação começa ──► corrida ──► rob
 | `src/lib/pool/score.test.ts` | Testes das regras (`npm test`) |
 | `src/lib/pool/save.ts` | Qual GP está aberto; confere e grava o palpite |
 | `src/lib/pool/queries.ts` | Junta palpites, resultados e torcedores no ranking |
+| `src/lib/pool/popular.ts` e `popular-query.ts` | Gráfico dos palpites mais feitos (`/bolao` e painel): só somas |
 | `src/collections/Predictions.ts` | Tabela de palpites e quem pode ler |
 | `src/app/(site)/bolao/` | Página, formulário e Server Action |
 | `src/components/home/PoolCard.tsx` | Convite na home |
@@ -43,6 +44,8 @@ palpite aberto ──► classificação começa ──► corrida ──► rob
 - **Quem palpita vem da sessão**, nunca do formulário.
 - **Ninguém espia.** Palpite de GP aberto só aparece para o dono. No painel, os ADMs só
   veem depois da largada, porque também jogam. Ninguém edita palpite.
+- **O gráfico só mostra somas, a partir de 3 palpites** (`MIN_PICKS`). Com um ou dois, a soma
+  entregaria o palpite de alguém. Vale também para o painel.
 - **Um palpite por GP**, garantido pelo índice único (torcedor + GP) no banco.
 - **LGPD:** apagar a conta apaga os palpites, na mesma transação.
 
