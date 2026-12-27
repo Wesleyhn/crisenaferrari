@@ -19,6 +19,7 @@ import * as migration_20261227_123822_fiorano from './20261227_123822_fiorano';
 import * as migration_20261227_133223_parceiros from './20261227_133223_parceiros';
 import * as migration_20261227_134824_ferraris_com_nome from './20261227_134824_ferraris_com_nome';
 import * as migration_20261227_140844_perfis_equipes from './20261227_140844_perfis_equipes';
+import * as migration_20261227_151119_capacete_acca from './20261227_151119_capacete_acca';
 
 export const migrations = [
   {
@@ -124,6 +125,11 @@ export const migrations = [
   {
     up: migration_20261227_140844_perfis_equipes.up,
     down: migration_20261227_140844_perfis_equipes.down,
-    name: '20261227_140844_perfis_equipes'
+    name: '20261227_140844_perfis_equipes',
+  },
+  {
+    up: migration_20261227_151119_capacete_acca.up,
+    down: migration_20261227_151119_capacete_acca.down,
+    name: '20261227_151119_capacete_acca'
   },
 ];

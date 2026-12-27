@@ -585,6 +585,7 @@ export interface Fan {
         | 'monaco'
         | 'fiorano'
         | 'toro'
+        | 'acca'
         | 'hamilton'
         | 'leclerc'
         | 'antonelli'
@@ -613,7 +614,7 @@ export interface Fan {
   /**
    * Edições especiais dadas à mão ou pelo link de um parceiro. Se você tirar uma delas de quem está usando, ele volta ao capacete padrão. Quem ganha pelo bolão não aparece aqui: o site confere os palpites sozinho.
    */
-  helmets?: ('bahrein' | 'monaco' | 'fiorano' | 'toro')[] | null;
+  helmets?: ('bahrein' | 'monaco' | 'fiorano' | 'toro' | 'acca')[] | null;
   /**
    * Torcedor bloqueado não consegue editar o perfil nem participa do bolão, e os comentários dele somem do site.
    */
@@ -697,7 +698,7 @@ export interface Partner {
    * Deixe vazio para usar o nome. O link fica crisenaferrari.com.br/parceiro/… Não mude depois de divulgar.
    */
   slug: string;
-  helmet: 'toro';
+  helmet: 'toro' | 'acca';
   /**
    * Opcional. Pode colar o link do perfil.
    */
