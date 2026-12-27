@@ -15,14 +15,17 @@ test('ordena, desempata e calcula a porcentagem sobre os torcedores', () => {
     row('pole', 2, 1, 0, 'Hamilton'),
     row('podium', 2, 4, 1, 'Hamilton'),
     row('podium', 1, 4, 3, 'Leclerc'),
-    row('ferrariBest', 0, 2),
-    row('ferrariBest', 3, 2),
+    row('ferrari', 0, 2, 0, 'Leclerc'),
+    row('ferrari', 3, 1, 0, 'Leclerc'),
+    row('ferrari', 7, 2, 0, 'Hamilton'),
   ])
   assert.equal(total, 4)
-  const byKind = Object.fromEntries(groups!.map((g) => [g.kind, g.choices.map((c) => [c.label, c.percent])]))
-  assert.deepEqual(byKind.pole, [['Leclerc', 75], ['Hamilton', 25]])
-  assert.deepEqual(byKind.podium, [['Leclerc', 100], ['Hamilton', 100]])
-  assert.deepEqual(byKind.ferrariBest, [['3º lugar', 50], ['Não termina', 50]])
+  const byTitle = Object.fromEntries(groups!.map((g) => [g.title, g.choices.map((c) => [c.label, c.percent])]))
+  assert.deepEqual(byTitle['Larga em 1º'], [['Leclerc', 75], ['Hamilton', 25]])
+  assert.deepEqual(byTitle['No pódio'], [['Leclerc', 100], ['Hamilton', 100]])
+  // Só 3 dos 4 palpites dizem o nome: a conta é sobre eles. Hamilton tem 2, abaixo do mínimo, e não aparece.
+  assert.deepEqual(byTitle['Onde chega Leclerc'], [['Não termina', 67], ['3º lugar', 33]])
+  assert.equal('Onde chega Hamilton' in byTitle, false)
 })
 
 test('mostra os 5 primeiros e conta o resto', () => {

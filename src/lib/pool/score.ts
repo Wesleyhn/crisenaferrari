@@ -19,23 +19,28 @@ export const MAX_POINTS = POINTS.podiumExact * 3 + POINTS.pole + POINTS.ferrariE
 export const DNF = 0
 export const LAST_POSITION = 22 // 11 equipes, 2 carros cada
 
+// driver = null só nos palpites antigos, que diziam "melhor" e "outra" Ferrari, sem o nome.
+export type FerrariPlace = { driver: number | null; position: number }
+
 export type Pick = {
   podium: [number, number, number] // ids dos pilotos em 1º, 2º e 3º
   pole: number
-  ferraris: [number, number] // [melhor Ferrari, outra Ferrari]
+  ferraris: [FerrariPlace, FerrariPlace] // a melhor primeiro
 }
 
 export type Outcome = {
   podium: (number | null)[]
   pole: number | null
-  ferraris: number[]
+  ferraris: FerrariPlace[]
 }
 
 type ResultLine = { driver: number; team: number; position?: number | null; positionText?: string | null; grid?: number | null }
 
 // Melhor Ferrari primeiro; quem não termina vai para o fim.
-export const sortFerraris = (positions: number[]) =>
-  [...positions].sort((a, b) => (a === DNF ? Infinity : a) - (b === DNF ? Infinity : b) || 0)
+export const sortFerraris = (places: FerrariPlace[]) => {
+  const order = ({ position }: FerrariPlace) => (position === DNF ? Infinity : position)
+  return [...places].sort((a, b) => order(a) - order(b) || 0)
+}
 
 // Do resultado oficial, tira só o que o bolão precisa.
 export function outcomeFrom(results: ResultLine[], ferrariTeamId: number | null): Outcome {
@@ -47,7 +52,7 @@ export function outcomeFrom(results: ResultLine[], ferrariTeamId: number | null)
       results
         .filter((r) => r.team === ferrariTeamId)
         // positionText é "5" para quem se classificou e uma letra ("R", "D", "W") para quem não.
-        .map((r) => (/^\d+$/.test(r.positionText ?? '') && r.position ? r.position : DNF)),
+        .map((r) => ({ driver: r.driver, position: /^\d+$/.test(r.positionText ?? '') && r.position ? r.position : DNF })),
     ),
   }
 }
@@ -69,9 +74,11 @@ export function scorePick(pick: Pick, outcome: Outcome): Score {
   if (poleHit) exact++
   const pole = poleHit ? POINTS.pole : 0
 
-  const ferraris = pick.ferraris.reduce((sum, guess, i) => {
-    const real = outcome.ferraris[i]
-    if (real === undefined) return sum // a Ferrari correu com um carro só
+  // Palpite com nome: compara com a posição daquele piloto. Palpite antigo: melhor com melhor, outra com outra.
+  const named = pick.ferraris.every((f) => f.driver !== null)
+  const ferraris = pick.ferraris.reduce((sum, { driver, position: guess }, i) => {
+    const real = (named ? outcome.ferraris.find((f) => f.driver === driver) : outcome.ferraris[i])?.position
+    if (real === undefined) return sum // esse piloto não correu, ou a Ferrari correu com um carro só
     if (guess === real) {
       exact++
       return sum + POINTS.ferrariExact
@@ -99,7 +106,8 @@ export const closesAt = (race: { raceStart: string; sessions?: { qualifying?: st
   race.sessions?.qualifying ?? race.raceStart
 
 // Confere o que veio do formulário. Devolve o palpite pronto ou a mensagem de erro.
-export function parsePick(raw: { podium: unknown[]; pole: unknown; ferraris: unknown[] }, driverIds: number[]): Pick | string {
+// raw.ferraris: um item por piloto da Ferrari, montado no servidor (os nomes não vêm do navegador).
+export function parsePick(raw: { podium: unknown[]; pole: unknown; ferraris: { driver: number; position: unknown }[] }, driverIds: number[]): Pick | string {
   const podium = raw.podium.map(Number)
   const pole = Number(raw.pole)
   if (podium.length !== 3 || [...podium, pole].some((id) => !driverIds.includes(id))) {
@@ -108,12 +116,12 @@ export function parsePick(raw: { podium: unknown[]; pole: unknown; ferraris: unk
   if (new Set(podium).size !== 3) return 'O mesmo piloto não pode aparecer duas vezes no pódio.'
 
   // '' viraria 0 ("não termina") no Number(): o campo vazio precisa ser barrado antes.
-  if (raw.ferraris.length !== 2 || raw.ferraris.some((v) => typeof v !== 'string' || !/^\d{1,2}$/.test(v))) {
-    return 'Escolha a posição das duas Ferraris.'
+  if (raw.ferraris.length !== 2 || raw.ferraris.some((f) => typeof f.position !== 'string' || !/^\d{1,2}$/.test(f.position))) {
+    return 'Escolha onde chegam os dois pilotos da Ferrari. Se os nomes não aparecem, atualize a página.'
   }
-  const ferraris = raw.ferraris.map(Number)
-  if (ferraris.some((p) => p > LAST_POSITION)) return 'Posição inválida para a Ferrari.'
-  if (ferraris[0] === ferraris[1] && ferraris[0] !== DNF) return 'As duas Ferraris não podem chegar na mesma posição.'
+  const ferraris = raw.ferraris.map((f) => ({ driver: f.driver, position: Number(f.position) }))
+  if (ferraris.some((f) => f.position > LAST_POSITION)) return 'Posição inválida para a Ferrari.'
+  if (ferraris[0].position === ferraris[1].position && ferraris[0].position !== DNF) return 'As duas Ferraris não podem chegar na mesma posição.'
 
   return { podium: podium as Pick['podium'], pole, ferraris: sortFerraris(ferraris) as Pick['ferraris'] }
 }

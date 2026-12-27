@@ -37,6 +37,9 @@ export const Predictions: CollectionConfig = {
       max: LAST_POSITION,
       admin: { description: '0 = não termina a corrida.' },
     },
+    // Quem é cada uma. Vazio nos palpites feitos antes de o formulário pedir o nome.
+    { name: 'ferrariBestDriver', label: 'Quem é a melhor Ferrari', type: 'relationship', relationTo: 'drivers' },
     { name: 'ferrariOther', label: 'Outra Ferrari', type: 'number', required: true, min: 0, max: LAST_POSITION },
+    { name: 'ferrariOtherDriver', label: 'Quem é a outra Ferrari', type: 'relationship', relationTo: 'drivers' },
   ],
 }

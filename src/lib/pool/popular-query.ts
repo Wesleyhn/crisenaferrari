@@ -13,11 +13,11 @@ export async function getPopularPicks(payload: Payload, raceId: number) {
     from public.predictions p
     join public.fans f on f.id = p.fan_id and f.blocked is not true
     cross join lateral (values
-      ('podium', p.first_id, true), ('podium', p.second_id, false), ('podium', p.third_id, false),
-      ('pole', p.pole_id, false),
-      ('ferrariBest', p.ferrari_best::int, false), ('ferrariOther', p.ferrari_other::int, false)
-    ) as v(kind, value, win)
-    left join public.drivers d on v.kind in ('podium', 'pole') and d.id = v.value
+      ('podium', p.first_id, true, p.first_id), ('podium', p.second_id, false, p.second_id), ('podium', p.third_id, false, p.third_id),
+      ('pole', p.pole_id, false, p.pole_id),
+      ('ferrari', p.ferrari_best::int, false, p.ferrari_best_driver_id), ('ferrari', p.ferrari_other::int, false, p.ferrari_other_driver_id)
+    ) as v(kind, value, win, driver_id)
+    join public.drivers d on d.id = v.driver_id -- sem nome (Ferrari em palpite antigo) fica de fora
     left join public.teams t on t.id = d.team_id
     where p.race_id = ${raceId}
     group by v.kind, v.value, d.id, t.id`)
@@ -27,7 +27,7 @@ export async function getPopularPicks(payload: Payload, raceId: number) {
       value: Number(r.value),
       count: Number(r.count),
       wins: Number(r.wins),
-      color: r.name ? teamColor(r.color) : null,
+      color: r.kind !== 'ferrari' ? teamColor(r.color) : null,
     })),
   )
 }

@@ -10,12 +10,16 @@ Em `/bolao`, cada torcedor palpita no próximo GP: o **pódio**, **quem larga em
 | Piloto do pódio na posição certa (cada um) | 5 |
 | Piloto no pódio, em outra posição | 2 |
 | Quem larga em 1º | 5 |
-| Posição exata de cada Ferrari (ou que não termina) | 5 |
-| Ferrari errando por uma posição | 2 |
+| Posição exata de cada piloto da Ferrari (ou que não termina) | 5 |
+| Piloto da Ferrari errando por uma posição | 2 |
 
 Máximo de 30 por GP. No empate, vale quem tem mais acertos exatos. A sprint não conta.
 Para mudar os valores, edite só o `POINTS` em `src/lib/pool/score.ts`: a página de regras
 e o ranking acompanham (inclusive os GPs que já passaram).
+
+As Ferraris são por **nome** (Hamilton e Leclerc). Palpites feitos antes disso diziam só "melhor" e "outra"
+e ficam com o nome vazio no banco: para eles, `scorePick` compara melhor com melhor e outra com outra.
+Quem são os dois pilotos vem da equipe deles no banco (`src/lib/pool/lineup.ts`).
 
 "Larga em 1º" não é sempre a pole: se o mais rápido for punido, vale quem ocupou a
 primeira posição do grid, que é o dado que a API traz.

@@ -9,7 +9,10 @@ const idOf = (v: number | { id: number }) => (typeof v === 'object' ? v.id : v)
 const toPick = (d: Prediction): Pick => ({
   podium: [idOf(d.first), idOf(d.second), idOf(d.third)],
   pole: idOf(d.pole),
-  ferraris: [d.ferrariBest, d.ferrariOther],
+  ferraris: [
+    { driver: d.ferrariBestDriver ? idOf(d.ferrariBestDriver) : null, position: d.ferrariBest },
+    { driver: d.ferrariOtherDriver ? idOf(d.ferrariOtherDriver) : null, position: d.ferrariOther },
+  ],
 })
 
 export type Player = { fanId: number; name: string; avatar: string | null; founder: number | null }

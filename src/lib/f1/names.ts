@@ -1,4 +1,4 @@
-import { slugifyPtBr } from '../slugify'
+import { slugifyPtBr } from '../slugify.ts'
 
 // Nomes dos GPs em português, pelo nome que vem da API.
 const GP_NAMES: Record<string, string> = {

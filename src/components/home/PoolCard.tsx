@@ -51,7 +51,7 @@ export default async function PoolCard() {
             <p className="mb-5 font-sans text-sm text-c5">
               <strong className="font-medium text-c1">Os palpites mais feitos.</strong> {popular.total} até agora; só a soma aparece.
             </p>
-            <PicksChart total={popular.total} groups={popular.groups} className="sm:grid-cols-2 lg:grid-cols-4" />
+            <PicksChart groups={popular.groups} className="sm:grid-cols-2 lg:grid-cols-4" />
           </div>
         )}
       </div>

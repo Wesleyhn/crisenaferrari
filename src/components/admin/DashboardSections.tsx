@@ -85,8 +85,9 @@ export function PoolSection({ pool }: { pool: DashboardStats['pool'] }) {
         {open?.groups ? (
           <div className={s.picks}>
             {open.groups.map((g) => (
-              <div key={g.kind}>
+              <div key={g.title}>
                 <h5 className={s.pickTitle}>{g.title}</h5>
+                {g.total < open.total && <span className={s.note}>Entre os {g.total} palpites que já dizem o nome.</span>}
                 <ol className={s.pickList}>
                   {g.choices.map((c) => {
                     const wins = g.kind === 'podium' ? c.wins : c.count
@@ -101,9 +102,9 @@ export function PoolSection({ pool }: { pool: DashboardStats['pool'] }) {
                           {c.label}
                         </span>
                         <span className={s.split} aria-hidden>
-                          {wins > 0 && <span className={s.bar} style={{ width: `${(wins / open.total) * 100}%` }} />}
+                          {wins > 0 && <span className={s.bar} style={{ width: `${(wins / g.total) * 100}%` }} />}
                           {c.count > wins && (
-                            <span className={`${s.bar} ${s.barOther}`} style={{ width: `${((c.count - wins) / open.total) * 100}%` }} />
+                            <span className={`${s.bar} ${s.barOther}`} style={{ width: `${((c.count - wins) / g.total) * 100}%` }} />
                           )}
                         </span>
                         <span className={s.num}>{c.count}</span>

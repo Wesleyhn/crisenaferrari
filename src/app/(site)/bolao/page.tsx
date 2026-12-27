@@ -11,9 +11,10 @@ import { asTeam, getAllDrivers, getCurrentSeason } from '@/lib/f1/queries'
 import { editionForRace } from '@/lib/avatars'
 import { ensureFan, getAuthUser } from '@/lib/fans'
 import { payload } from '@/lib/payload'
+import { ferrariLineup } from '@/lib/pool/lineup'
 import { getPopularPicks } from '@/lib/pool/popular-query'
 import { getPool, type Entry, type RankRow } from '@/lib/pool/queries'
-import { DNF, MAX_POINTS, POINTS, closesAt } from '@/lib/pool/score'
+import { DNF, MAX_POINTS, POINTS, closesAt, type FerrariPlace } from '@/lib/pool/score'
 import PickForm from './PickForm'
 
 export const metadata: Metadata = {
@@ -25,13 +26,15 @@ const rules = [
   { points: POINTS.podiumExact, text: 'Piloto do pódio na posição certa (vale para cada um dos três)' },
   { points: POINTS.podiumAny, text: 'Piloto no pódio, mas em outra posição' },
   { points: POINTS.pole, text: 'Quem larga em 1º' },
-  { points: POINTS.ferrariExact, text: 'Posição exata de cada Ferrari (ou que ela não termina)' },
-  { points: POINTS.ferrariNear, text: 'Ferrari errando por uma posição' },
+  { points: POINTS.ferrariExact, text: 'Posição exata de cada piloto da Ferrari (ou que ele não termina)' },
+  { points: POINTS.ferrariNear, text: 'Piloto da Ferrari errando por uma posição' },
 ]
 
 const cardClass = 'rounded-2xl border border-b4 bg-b2 p-6 max-md:p-4'
 const h2Class = 'mb-4 font-display text-3xl font-semibold text-c1'
-const place = (position?: number) => (position === undefined ? '–' : position === DNF ? 'fora' : `${position}º`)
+// "Hamilton 3º", ou só "3º" nos palpites antigos, sem nome.
+const place = (f: FerrariPlace, nameOf: (id?: number | null) => string) =>
+  `${f.driver ? `${nameOf(f.driver)} ` : ''}${f.position === DNF ? 'fora' : `${f.position}º`}`
 
 // Página dinâmica: lê a sessão (cookies) e o relógio a cada visita, porque o prazo não pode atrasar.
 export default async function PoolPage() {
@@ -47,6 +50,7 @@ export default async function PoolPage() {
     const team = asTeam(d.team)?.name
     return { id: d.id, label: `${d.firstName} ${d.lastName}${team ? ` (${team})` : ''}` }
   })
+  const ferraris = ferrariLineup(drivers).map((d) => ({ id: d.id, name: d.lastName }))
   const names = new Map(drivers.map((d) => [d.id, d.lastName]))
   const nameOf = (id?: number | null) => (id ? (names.get(id) ?? '–') : '–')
 
@@ -111,7 +115,7 @@ export default async function PoolPage() {
                     </div>
                   ) : (
                     // key: GP novo = formulário novo, sem sobrar escolha do anterior.
-                    <PickForm key={open.id} raceId={open.id} drivers={options} pick={mine} />
+                    <PickForm key={open.id} raceId={open.id} drivers={options} ferraris={ferraris} pick={mine} />
                   )}
                 </>
               ) : (
@@ -144,7 +148,7 @@ export default async function PoolPage() {
                 </h2>
                 <p className="mb-4 font-sans text-sm text-c5">
                   {last.outcome
-                    ? `Resultado: ${last.outcome.podium.map(nameOf).join(', ')}. Largou em 1º: ${nameOf(last.outcome.pole)}. Ferraris: ${last.outcome.ferraris.map(place).join(' e ')}.`
+                    ? `Resultado: ${last.outcome.podium.map(nameOf).join(', ')}. Largou em 1º: ${nameOf(last.outcome.pole)}. Ferraris: ${last.outcome.ferraris.map((f) => place(f, nameOf)).join(' e ')}.`
                     : 'Palpites fechados. Os pontos saem na manhã seguinte à corrida.'}
                 </p>
                 <ul className="flex flex-col gap-2">
@@ -247,7 +251,7 @@ function EntryItem({ entry, me, nameOf }: { entry: Entry; me: boolean; nameOf: (
           {me && <span className="text-c5"> (você)</span>} <PrimaOraBadge number={entry.founder} short />
         </p>
         <p className="text-c5">
-          {pick.podium.map(nameOf).join(', ')} · larga em 1º: {nameOf(pick.pole)} · Ferraris: {pick.ferraris.map(place).join(' e ')}
+          {pick.podium.map(nameOf).join(', ')} · larga em 1º: {nameOf(pick.pole)} · Ferraris: {pick.ferraris.map((f) => place(f, nameOf)).join(' e ')}
         </p>
       </div>
       {score && (

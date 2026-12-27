@@ -1,4 +1,5 @@
 import type { Payload, Where } from 'payload'
+import { ferrariLineup } from './lineup'
 import { closesAt, parsePick } from './score'
 
 export type PickState = { ok?: boolean; error?: string }
@@ -27,9 +28,9 @@ export async function savePick(p: Payload, fan: { id: number; blocked?: boolean 
     return { error: 'Os palpites deste GP já fecharam. Atualize a página.' }
   }
 
-  const { docs: drivers } = await p.find({ collection: 'drivers', pagination: false, depth: 0, select: {} })
+  const { docs: drivers } = await p.find({ collection: 'drivers', pagination: false, depth: 1, select: { slug: true, lastName: true, team: true } })
   const pick = parsePick(
-    { podium: form.getAll('podium'), pole: form.get('pole'), ferraris: form.getAll('ferraris') },
+    { podium: form.getAll('podium'), pole: form.get('pole'), ferraris: ferrariLineup(drivers).map((d) => ({ driver: d.id, position: form.get(`ferrari-${d.id}`) })) },
     drivers.map((d) => d.id),
   )
   if (typeof pick === 'string') return { error: pick }
@@ -39,8 +40,10 @@ export async function savePick(p: Payload, fan: { id: number; blocked?: boolean 
     second: pick.podium[1],
     third: pick.podium[2],
     pole: pick.pole,
-    ferrariBest: pick.ferraris[0],
-    ferrariOther: pick.ferraris[1],
+    ferrariBest: pick.ferraris[0].position,
+    ferrariBestDriver: pick.ferraris[0].driver,
+    ferrariOther: pick.ferraris[1].position,
+    ferrariOtherDriver: pick.ferraris[1].driver,
   }
   const mine: Where = { and: [{ fan: { equals: fan.id } }, { race: { equals: race.id } }] }
   const update = async () => (await p.update({ collection: 'predictions', where: mine, data, depth: 0 })).docs.length > 0

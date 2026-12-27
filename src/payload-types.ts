@@ -661,7 +661,9 @@ export interface Prediction {
    * 0 = não termina a corrida.
    */
   ferrariBest: number;
+  ferrariBestDriver?: (number | null) | Driver;
   ferrariOther: number;
+  ferrariOtherDriver?: (number | null) | Driver;
   updatedAt: string;
   createdAt: string;
 }
@@ -1035,7 +1037,9 @@ export interface PredictionsSelect<T extends boolean = true> {
   third?: T;
   pole?: T;
   ferrariBest?: T;
+  ferrariBestDriver?: T;
   ferrariOther?: T;
+  ferrariOtherDriver?: T;
   updatedAt?: T;
   createdAt?: T;
 }

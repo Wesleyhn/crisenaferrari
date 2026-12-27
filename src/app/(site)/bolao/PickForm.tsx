@@ -5,14 +5,17 @@ import type { PickState } from '@/lib/pool/save'
 import { DNF, LAST_POSITION, type Pick } from '@/lib/pool/score'
 import { submitPick } from './actions'
 
-type Props = { raceId: number; drivers: { id: number; label: string }[]; pick: Pick | null }
+type Props = { raceId: number; drivers: { id: number; label: string }[]; ferraris: { id: number; name: string }[]; pick: Pick | null }
 
 const selectClass = 'h-12 w-full rounded-xl border border-b4 bg-b2 px-4 text-c1 focus:border-c5 focus:outline-none'
 const legendClass = 'mb-2 text-sm text-c5'
 const positions = Array.from({ length: LAST_POSITION }, (_, i) => i + 1)
 
-export default function PickForm({ raceId, drivers, pick }: Props) {
+export default function PickForm({ raceId, drivers, ferraris, pick }: Props) {
   const [state, action, pending] = useActionState<PickState, FormData>(submitPick, {})
+
+  // Palpite antigo, sem nomes: os campos das Ferraris começam vazios e a página explica.
+  const unnamed = pick?.ferraris.some((f) => f.driver === null) ? pick.ferraris : null
 
   const driverSelect = (name: string, label: string, value?: number) => (
     <label key={label} className="flex flex-col gap-1 text-xs text-c5">
@@ -59,10 +62,10 @@ export default function PickForm({ raceId, drivers, pick }: Props) {
       <fieldset>
         <legend className={legendClass}>Onde chegam as Ferraris</legend>
         <div className="grid grid-cols-2 gap-3">
-          {['Melhor Ferrari', 'Outra Ferrari'].map((label, i) => (
-            <label key={label} className="flex flex-col gap-1 text-xs text-c5">
-              {label}
-              <select name="ferraris" required defaultValue={pick?.ferraris[i] ?? ''} className={`${selectClass} text-base`}>
+          {ferraris.map((d) => (
+            <label key={d.id} className="flex flex-col gap-1 text-xs text-c5">
+              {d.name}
+              <select name={`ferrari-${d.id}`} required defaultValue={pick?.ferraris.find((f) => f.driver === d.id)?.position ?? ''} className={`${selectClass} text-base`}>
                 <option value="" disabled>
                   Posição
                 </option>
@@ -76,6 +79,12 @@ export default function PickForm({ raceId, drivers, pick }: Props) {
             </label>
           ))}
         </div>
+        {unnamed && (
+          <p className="mt-2 text-xs text-c5">
+            Seu palpite atual é {unnamed.map((f) => (f.position === DNF ? 'não termina' : `${f.position}º`)).join(' e ')}, feito antes de
+            pedirmos o nome de cada um. Ele continua valendo assim; se preferir, escolha os pilotos e troque.
+          </p>
+        )}
       </fieldset>
 
       <button

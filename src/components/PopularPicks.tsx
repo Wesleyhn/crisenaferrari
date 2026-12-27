@@ -17,7 +17,7 @@ export default function PopularPicks({ data }: { data: Data }) {
             }`}
       </p>
 
-      {groups && <PicksChart total={total} groups={groups} className="mt-6 md:grid-cols-2" />}
+      {groups && <PicksChart groups={groups} className="mt-6 md:grid-cols-2" />}
     </section>
   )
 }
@@ -25,11 +25,12 @@ export default function PopularPicks({ data }: { data: Data }) {
 // O gráfico em si, usado aqui e no cartão do bolão da home. A barra é a parte dos torcedores que
 // fez aquela escolha (cheia = todos). Só somas: ninguém aparece aqui.
 // className diz quantas colunas cabem em cada lugar.
-export function PicksChart({ total, groups, className = '' }: { total: number; groups: ChoiceGroup[]; className?: string }) {
+export function PicksChart({ groups, className = '' }: { groups: ChoiceGroup[]; className?: string }) {
+  const everyone = Math.max(...groups.map((g) => g.total))
   return (
     <div className={`grid gap-x-10 gap-y-8 font-sans text-sm ${className}`}>
       {groups.map((g) => (
-        <div key={g.kind}>
+        <div key={g.title}>
           <h3 className="font-medium text-c1">{g.title}</h3>
           {g.kind === 'podium' && (
             <p className="mt-1 flex gap-4 text-xs text-c5">
@@ -41,10 +42,11 @@ export function PicksChart({ total, groups, className = '' }: { total: number; g
               </span>
             </p>
           )}
+          {g.total < everyone && <p className="mt-1 text-xs text-c5">Entre os {g.total} palpites que já dizem o nome.</p>}
           <ol className="mt-2">
             {g.choices.map((c) => {
               const wins = g.kind === 'podium' ? c.wins : c.count
-              const detail = `${c.count} de ${total}${g.kind === 'podium' ? `, ${c.wins} como vencedor` : ''}`
+              const detail = `${c.count} de ${g.total}${g.kind === 'podium' ? `, ${c.wins} como vencedor` : ''}`
               return (
                 <li key={c.id} title={`${c.label}: ${detail}`} className="py-1.5">
                   <span className="flex items-center justify-between gap-3">
@@ -57,8 +59,8 @@ export function PicksChart({ total, groups, className = '' }: { total: number; g
                     </span>
                   </span>
                   <span className="mt-1.5 flex h-2 gap-0.5 overflow-hidden rounded-sm bg-b3" aria-hidden="true">
-                    {wins > 0 && <span className="bg-P4" style={{ width: `${(wins / total) * 100}%` }} />}
-                    {c.count > wins && <span className="bg-c5/60" style={{ width: `${((c.count - wins) / total) * 100}%` }} />}
+                    {wins > 0 && <span className="bg-P4" style={{ width: `${(wins / g.total) * 100}%` }} />}
+                    {c.count > wins && <span className="bg-c5/60" style={{ width: `${((c.count - wins) / g.total) * 100}%` }} />}
                   </span>
                 </li>
               )
