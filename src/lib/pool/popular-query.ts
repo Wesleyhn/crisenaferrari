@@ -3,7 +3,7 @@ import type { Payload } from 'payload'
 import { teamColor } from '@/lib/f1/format'
 import { summarizePicks, type PopularRow } from './popular'
 
-// Soma os palpites de um GP dentro do banco. Usado em /bolao e no painel.
+// Soma os palpites de um GP dentro do banco. Usado em /bolao, na home e no painel.
 // Quem está bloqueado não joga, então não entra na conta.
 export async function getPopularPicks(payload: Payload, raceId: number) {
   const db = (payload.db as unknown as PostgresAdapter).drizzle

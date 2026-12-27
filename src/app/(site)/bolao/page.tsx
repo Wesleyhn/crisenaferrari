@@ -4,6 +4,7 @@ import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import HelmetAvatar from '@/components/HelmetAvatar'
 import PageIntro from '@/components/PageIntro'
+import PopularPicks from '@/components/PopularPicks'
 import PrimaOraBadge from '@/components/PrimaOraBadge'
 import { countryFlag, formatDayLong, formatTime } from '@/lib/f1/format'
 import { asTeam, getAllDrivers, getCurrentSeason } from '@/lib/f1/queries'
@@ -13,7 +14,6 @@ import { getPopularPicks } from '@/lib/pool/popular-query'
 import { getPool, type Entry, type RankRow } from '@/lib/pool/queries'
 import { DNF, MAX_POINTS, POINTS, closesAt } from '@/lib/pool/score'
 import PickForm from './PickForm'
-import PopularPicks from './PopularPicks'
 
 export const metadata: Metadata = {
   title: 'Bolão',

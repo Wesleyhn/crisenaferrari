@@ -1,6 +1,6 @@
 'use server'
 
-import { refresh } from 'next/cache'
+import { refresh, revalidatePath } from 'next/cache'
 import { redirect } from 'next/navigation'
 import { ensureFan, getAuthUser } from '@/lib/fans'
 import { payload } from '@/lib/payload'
@@ -11,6 +11,9 @@ export async function submitPick(_prev: PickState, form: FormData): Promise<Pick
   const user = await getAuthUser()
   if (!user) redirect('/entrar?next=/bolao')
   const state = await savePick(await payload(), await ensureFan(user), form)
-  if (state.ok) refresh() // redesenha a página com o palpite salvo
+  if (state.ok) {
+    revalidatePath('/') // a home é estática e também mostra o gráfico: refaz com o palpite novo
+    refresh() // redesenha a página com o palpite salvo
+  }
   return state
 }

@@ -33,7 +33,7 @@ palpite aberto ──► classificação começa ──► corrida ──► rob
 | `src/lib/pool/score.test.ts` | Testes das regras (`npm test`) |
 | `src/lib/pool/save.ts` | Qual GP está aberto; confere e grava o palpite |
 | `src/lib/pool/queries.ts` | Junta palpites, resultados e torcedores no ranking |
-| `src/lib/pool/popular.ts` e `popular-query.ts` | Gráfico dos palpites mais feitos (`/bolao` e painel): só somas |
+| `src/lib/pool/popular.ts` e `popular-query.ts` | Gráfico dos palpites mais feitos (`/bolao`, home e painel): só somas |
 | `src/collections/Predictions.ts` | Tabela de palpites e quem pode ler |
 | `src/app/(site)/bolao/` | Página, formulário e Server Action |
 | `src/components/home/PoolCard.tsx` | Convite na home |
