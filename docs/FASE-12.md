@@ -158,3 +158,21 @@ Conta nova cai em `/boas-vindas`: piloto, nickname e palpite, um passo por vez, 
 - Sem GP aberto, são só dois passos.
 - **Mesmo formulário, outra ação**: `PickForm` recebe `submit`. No bolão ele salva e fica; aqui, salva e vai para a home.
 - `redirect()` funciona lançando um erro: dentro de um `try`, o `catch` o engoliria.
+
+## Carregamento do Bolão e de Minha conta
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/app/(site)/bolao/loading.tsx` | Molde do bolão |
+| `src/app/(site)/conta/(perfil)/loading.tsx` | Molde de Minha conta |
+| `src/components/HashScroll.tsx` | Leva até o bloco do link (`/conta#capacete`) quando o conteúdo chega |
+
+- **Grupo de rotas**: a pasta `(perfil)`, entre parênteses, não aparece no endereço. O `loading.tsx` vale para a pasta
+  dele e para as de dentro; sem o grupo, o molde de Minha conta apareceria também em `/conta/senha`.
+- **`still`** (em `Header` e `PageIntro`): desliga a entrada suave. O molde já fez a animação, e repeti-la faria o alto
+  da página piscar. Página com `loading.tsx` usa `still`; o molde não usa.
+- **Link com `#`**: o navegador procura o bloco enquanto só existe o molde, não acha e desiste. Daí o `HashScroll`.
+- **Redirecionar antes do molde**: quando o molde sai, a resposta já começou como 200, e um `redirect()` da página
+  chega tarde. Por isso o proxy manda quem não tem cookie de login para `/entrar`. A página confere a sessão de novo.
+- **`Promise.all`** em Minha conta: buscas independentes saem juntas, e a espera é a da mais lenta.
+- Salvar o perfil ou o palpite não traz o molde de volta: `refresh()` troca os dados mantendo a página na tela.

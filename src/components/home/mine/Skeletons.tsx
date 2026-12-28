@@ -4,10 +4,10 @@ import HelmetAvatar from '@/components/HelmetAvatar'
 // (MyDriver e MyPool), para a página não pular na troca. Mudou um cartão? Mude o molde junto.
 
 const POOL = 'h-[362px] max-lg:h-[646px]' // MyPool, no caso mais comum: ainda sem palpite
-const bar = 'block rounded bg-b3 motion-safe:animate-pulse'
+export const bar = 'block rounded bg-b3 motion-safe:animate-pulse'
 
 // O batimento da marca. pathLength=1 faz o traço ser medido de 0 a 1, qualquer que seja o desenho.
-const Heartbeat = ({ className = '' }: { className?: string }) => (
+export const Heartbeat = ({ className = '' }: { className?: string }) => (
   <svg viewBox="0 0 240 40" fill="none" className={className} aria-hidden="true">
     <path d="M0 20h70l8-8 8 8h14l8-18 12 36 10-26 6 8h104" stroke="var(--color-b4)" strokeWidth="2" strokeLinejoin="round" />
     <path

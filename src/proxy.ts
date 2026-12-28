@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server'
-import { updateSession } from '@/lib/supabase/proxy'
+import { hasSessionCookie, updateSession } from '@/lib/supabase/proxy'
 
 // Proxy (antigo "middleware"): roda antes das páginas listadas no matcher.
 // Aqui ele renova a sessão do Supabase. As outras páginas públicas ficam de fora
@@ -14,6 +14,11 @@ export function proxy(request: NextRequest) {
   if (pathname === '/') return updateSession(request, '/inicio')
   // /inicio é um endereço interno: quem digitar vai para "/".
   if (pathname === '/inicio') return NextResponse.redirect(new URL('/', request.url))
+  // Sem cookie de login não há conta para mostrar: vai direto para "Entrar", antes de o molde de carregamento
+  // aparecer. É só um atalho: quem confere a sessão de verdade continua sendo a página.
+  if (pathname === '/conta' && request.method !== 'POST' && !hasSessionCookie(request)) {
+    return NextResponse.redirect(new URL('/entrar?next=/conta', request.url))
+  }
   return updateSession(request)
 }
 

@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import Footer from '@/components/Footer'
 import Header from '@/components/Header'
+import HashScroll from '@/components/HashScroll'
 import HelmetAvatar from '@/components/HelmetAvatar'
 import PageIntro from '@/components/PageIntro'
 import PrimaOraBadge from '@/components/PrimaOraBadge'
@@ -14,12 +15,12 @@ import { getCollection, getDriverLock } from '@/lib/collection-db'
 import { getAllDrivers } from '@/lib/f1/queries'
 import { payload } from '@/lib/payload'
 import { getWecCars, getWecSeason } from '@/lib/wec/queries'
-import { DeleteAccountForm, ProfileForm } from './AccountForms'
-import { signOut } from './actions'
-import Card from './Card'
-import GroupAccess from './GroupAccess'
-import PrimaOra from './PrimaOra'
-import PublicProfile from './PublicProfile'
+import { DeleteAccountForm, ProfileForm } from '../AccountForms'
+import { signOut } from '../actions'
+import Card from '../Card'
+import GroupAccess from '../GroupAccess'
+import PrimaOra from '../PrimaOra'
+import PublicProfile from '../PublicProfile'
 
 export const metadata: Metadata = {
   title: 'Minha conta',
@@ -34,13 +35,18 @@ export default async function AccountPage() {
   const [fan, staff] = await Promise.all([ensureFan(user), isStaff(user)])
   const p = await payload()
   const main = fan.favoriteDriver && typeof fan.favoriteDriver === 'object' ? fan.favoriteDriver : null
-  const [collection, lock] = await Promise.all([getCollection(p, fan), getDriverLock(p, fan, main)])
-  const drivers = (await getAllDrivers()).map((d) => ({ id: d.id, label: `${d.firstName} ${d.lastName}`, helmet: helmetOf(d.slug) ?? null, lastName: d.lastName, xPages: d.xPages, team: d.team }))
-  const { docs: teams } = await p.find({ collection: 'teams', sort: 'name', pagination: false, depth: 0, select: { name: true, color: true, xPages: true } })
+  // Buscas que não dependem umas das outras saem juntas: a espera é a da mais lenta, e não a soma.
+  const [collection, lock, allDrivers, { docs: teams }, wecCars] = await Promise.all([
+    getCollection(p, fan),
+    getDriverLock(p, fan, main),
+    getAllDrivers(),
+    p.find({ collection: 'teams', sort: 'name', pagination: false, depth: 0, select: { name: true, color: true, xPages: true } }),
+    getWecSeason().then(getWecCars),
+  ])
+  const drivers = allDrivers.map((d) => ({ id: d.id, label: `${d.firstName} ${d.lastName}`, helmet: helmetOf(d.slug) ?? null, lastName: d.lastName, xPages: d.xPages, team: d.team }))
   const idOf = (v: unknown) => (v && typeof v === 'object' ? (v as { id: number }).id : typeof v === 'number' ? v : null)
 
   // Carros do WEC: com o cadastro da temporada, mostra a equipe; sem cadastro, só o número.
-  const wecCars = await getWecCars(await getWecSeason())
   const cars = WEC_CAR_NUMBERS.map((number) => ({
     number,
     label: wecCars.find((c) => String(c.number) === number)?.team ?? 'Ferrari',
@@ -61,9 +67,10 @@ export default async function AccountPage() {
 
   return (
     <>
-      <Header />
+      <Header still />
+      <HashScroll />
       <main className="container m-auto px-4 py-12 max-lg:max-w-2xl">
-        <PageIntro eyebrow="Conta de torcedor" title={`Forza, ${fan.displayName.split(' ')[0]}!`}>
+        <PageIntro eyebrow="Conta de torcedor" title={`Forza, ${fan.displayName.split(' ')[0]}!`} still>
           Entrou como <span className="break-words text-c1">{user.email ?? 'torcedor'}</span>. Só você vê o seu e-mail e o seu nome.
         </PageIntro>
 

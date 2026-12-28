@@ -67,7 +67,7 @@ export default async function MyHomePage() {
 
   return (
     <main className="bg-b1">
-      <Header />
+      <Header still />
       <Greeting fan={fan} notice={notice} />
       <SectionNav items={SECTIONS} variant="page" label="Nesta página" />
       <Block id="corrida" what="a próxima corrida" skeleton={<BlockSkeleton what="a próxima corrida" className="h-44 max-md:h-72" />}>

@@ -1,6 +1,9 @@
 import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
+// Tem cookie do Supabase? (Não diz se a sessão ainda vale.)
+export const hasSessionCookie = (request: NextRequest) => request.cookies.getAll().some((c) => c.name.startsWith('sb-'))
+
 // Renova a sessão do torcedor antes de a página rodar.
 // O "crachá" de acesso (access token) vale 1 hora; quando vence, o Supabase troca
 // por um novo usando o refresh token. Páginas (Server Components) não podem gravar
@@ -12,7 +15,7 @@ export async function updateSession(request: NextRequest, signedInPath?: string)
   let response = NextResponse.next({ request })
 
   // Visitante sem cookie do Supabase: não há sessão para renovar.
-  if (!request.cookies.getAll().some((c) => c.name.startsWith('sb-'))) return response
+  if (!hasSessionCookie(request)) return response
 
   let authHeaders: [string, string][] = []
   const supabase = createServerClient(

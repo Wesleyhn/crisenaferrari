@@ -61,14 +61,14 @@ export default async function PoolPage() {
 
   return (
     <div className="flex min-h-dvh flex-col bg-b1">
-      <Header />
+      <Header still />
       <main className="container m-auto flex-1 px-4 py-12 max-md:py-8">
-        <PageIntro eyebrow={`Temporada ${open?.season ?? season}`} title="Bolão.">
+        <PageIntro eyebrow={`Temporada ${open?.season ?? season}`} title="Bolão." still>
           Palpite no pódio, em quem larga em 1º e em onde chegam as Ferraris. Até {MAX_POINTS} pontos por GP.
         </PageIntro>
 
         <div className="grid items-start gap-10 lg:grid-cols-[3fr_2fr]">
-          <div className="fade-in stagger-3 flex min-w-0 flex-col gap-10">
+          <div className="flex min-w-0 flex-col gap-10">
             <section aria-labelledby="palpite" className={cardClass}>
               {open ? (
                 <>
@@ -165,7 +165,7 @@ export default async function PoolPage() {
             )}
           </div>
 
-          <div className="fade-in stagger-4 flex min-w-0 flex-col gap-10">
+          <div className="flex min-w-0 flex-col gap-10">
             {duel.rows.length > 0 && (
               <section aria-labelledby="duelo" className={cardClass}>
                 <h2 id="duelo" className="font-display text-3xl font-semibold text-c1">
