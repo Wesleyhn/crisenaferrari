@@ -216,6 +216,7 @@ Para quem escreve no painel:
 
 - **Em resumo** (opcional): até 4 frases, uma por linha. Vazio, o quadro não aparece.
 - **Índice**: sai dos subtítulos "Título 2" (h2). Aparece a partir de 3.
+  No computador é um menu lateral; no celular e no tablet, a mesma faixa da home, presa no topo (`SectionNav`).
 - **Fontes**: escreva um subtítulo "Fontes" como último capítulo, e ele vira o bloco recolhido no fim.
 - **Tempo de leitura**: 200 palavras por minuto, sem contar as fontes.
 
@@ -224,7 +225,7 @@ Conceitos:
 - **O conteúdo é uma árvore**: o editor (Lexical) guarda o texto como JSON (título, parágrafo, lista), não como HTML.
   Por isso dá para achar os subtítulos e separar as fontes sem mexer no que foi escrito.
 - **Converter**: função que diz como cada tipo de nó vira HTML. O nosso só troca o do título, para ele ganhar um `id`.
-- **`<details>`**: abre e fecha sozinho, sem JavaScript, e já funciona com teclado e leitor de tela.
+- **`<details>`** (usado nas fontes): abre e fecha sozinho, sem JavaScript, e já funciona com teclado e leitor de tela.
 - **Dados estruturados (JSON-LD)**: um bloco invisível que diz ao Google que a página é um artigo, de quem e de quando.
 - **`ref` em vez de estado**: a rolagem dispara dezenas de vezes por segundo. A faixa escreve direto no estilo, e o
   React não redesenha a página a cada passo.

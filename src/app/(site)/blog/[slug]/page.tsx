@@ -111,7 +111,7 @@ export default async function PostPage({ params }: Props) {
         {/* O replace impede que um "</script>" digitado num título feche a tag antes da hora. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleData(post, url)).replace(/</g, '\\u003c') }} />
 
-        {/* Tela larga: o texto fica no centro e o índice, na coluna da esquerda. */}
+        {/* Tela larga: o texto fica no centro e o índice, na coluna da esquerda. Nas outras, o índice é a faixa presa no topo. */}
         <article className="mx-auto max-w-3xl xl:grid xl:max-w-none xl:grid-cols-[1fr_48rem_1fr] xl:gap-x-8">
           <div className="xl:col-start-2">
             <Link href="/blog" className="fade-in font-sans text-sm text-c5 transition-colors hover:text-c1">
@@ -155,26 +155,6 @@ export default async function PostPage({ params }: Props) {
                 </ul>
               </section>
             )}
-
-            {hasToc && (
-              <details className="group fade-in stagger-5 mt-6 rounded-xl border border-b4 bg-b2 font-sans xl:hidden">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-4 px-5 text-sm font-medium text-c1 [&::-webkit-details-marker]:hidden">
-                  Neste texto
-                  <span className="text-c5 transition-transform group-open:rotate-180" aria-hidden="true">
-                    ▾
-                  </span>
-                </summary>
-                <ol className="border-t border-b4 px-5 py-2 text-sm">
-                  {toc.map((item) => (
-                    <li key={item.id}>
-                      <a href={`#${item.id}`} className="block py-2.5 text-c5 transition-colors hover:text-c1">
-                        {item.label}
-                      </a>
-                    </li>
-                  ))}
-                </ol>
-              </details>
-            )}
           </div>
 
           {hasToc && (
@@ -187,6 +167,8 @@ export default async function PostPage({ params }: Props) {
           )}
 
           <div className="xl:col-start-2">
+            {/* Presa no topo só enquanto este bloco está na tela: some nos comentários. */}
+            {hasToc && <SectionNav items={toc} variant="post" label="Neste texto" />}
             {/* Converte o conteúdo do editor do painel (formato Lexical) em HTML. */}
             <div id="texto">
               <RichText data={body} converters={converters} className="fade-in stagger-5 prose prose-lg prose-crise mt-10 max-w-none font-sans" />

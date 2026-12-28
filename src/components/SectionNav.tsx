@@ -8,13 +8,15 @@ type Item = { id: string; label: string }
 const FRAME = {
   side: '',
   bar: 'sticky top-0 z-20 -mx-4 mb-6 border-b border-b4 bg-b1 lg:hidden',
+  post: 'sticky top-0 z-20 -mx-4 mt-10 border-y border-b4 bg-b1 xl:hidden',
   page: 'sticky top-0 z-20 mb-12 border-y border-b4 bg-b1 max-md:mb-8',
 }
 const SCROLLER = 'relative flex gap-2 overflow-x-auto px-4 py-2 [scrollbar-width:none]'
-const LIST = { side: 'flex flex-col', bar: SCROLLER, page: `container m-auto ${SCROLLER}` }
+const LIST = { side: 'flex flex-col', bar: SCROLLER, post: SCROLLER, page: `container m-auto ${SCROLLER}` }
 
 // Atalhos para os blocos de uma página longa. `side`: menu lateral (Minha conta no desktop). `bar`: faixa que
 // desliza para o lado, presa no topo (Minha conta no celular). `page`: a mesma faixa em qualquer tela (home).
+// `post`: a faixa dos capítulos de um post, enquanto não cabe o menu lateral.
 // Bloco que não aparece na página (sem dados no momento) fica fora da lista. Marca o bloco que está na tela:
 // é o último cujo topo já chegou perto do alto da janela. No fim da página, é o último de todos.
 // Quem clicou num item vê esse item marcado até rolar: perto do fim, a página não consegue levar
