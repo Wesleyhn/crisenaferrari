@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 // Atualize a data sempre que mudar o texto (a LGPD pede transparência sobre mudanças).
-const UPDATED_AT = '27 de dezembro de 2026'
+const UPDATED_AT = '28 de dezembro de 2026'
 // Canal para pedidos sobre dados pessoais (LGPD, art. 18).
 const CONTACT = { label: 'mensagem direta no Instagram @criseferrari', href: 'https://www.instagram.com/criseferrari/' }
 
@@ -50,6 +50,10 @@ const sections: { title: string; body: React.ReactNode }[] = [
           <li>
             <strong>Seus comentários no blog</strong>, se você comentar. Aparecem para todo mundo, na hora, com seu
             nickname, seu avatar e a data. Você pode apagar os seus quando quiser. A equipe pode ocultar comentários.
+          </li>
+          <li>
+            <strong>Suas reações nos posts</strong> (Forza, Crise ou Burrada), se você reagir. No site aparece só o
+            total de cada uma, sem dizer quem reagiu. Você pode trocar ou tirar a sua quando quiser.
           </li>
           <li>
             <strong>Denúncias que você fizer</strong>: a equipe vê qual comentário você denunciou; quem escreveu não

@@ -20,6 +20,7 @@ import {
 import { outline, takeawayLines } from '@/lib/post-outline'
 import type { Post } from '@/payload-types'
 import Comments from './Comments'
+import Reactions from './Reactions'
 import ReadingBar from './ReadingBar'
 import Share from './Share'
 
@@ -186,7 +187,9 @@ export default async function PostPage({ params }: Props) {
               </details>
             )}
 
-            <div className="mt-10 border-t border-b3 pt-8">
+            <Reactions postId={post.id} slug={post.slug} />
+
+            <div className="mt-8">
               <p className="mb-3 font-sans text-xs tracking-widest text-c5 uppercase">Gostou? Manda no grupo</p>
               <Share title={post.title} url={url} />
             </div>

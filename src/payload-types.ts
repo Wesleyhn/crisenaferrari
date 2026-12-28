@@ -71,6 +71,7 @@ export interface Config {
     media: Media;
     fans: Fan;
     comments: Comment;
+    reactions: Reaction;
     predictions: Prediction;
     partners: Partner;
     'partner-claims': PartnerClaim;
@@ -94,6 +95,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     fans: FansSelect<false> | FansSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
+    reactions: ReactionsSelect<false> | ReactionsSelect<true>;
     predictions: PredictionsSelect<false> | PredictionsSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     'partner-claims': PartnerClaimsSelect<false> | PartnerClaimsSelect<true>;
@@ -671,6 +673,18 @@ export interface Comment {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reactions".
+ */
+export interface Reaction {
+  id: number;
+  post: number | Post;
+  fan: number | Fan;
+  kind: 'forza' | 'crise' | 'burrada';
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Palpites do bolão. Só aparecem depois da largada: os ADMs também jogam, então ninguém espia antes.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -853,6 +867,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'comments';
         value: number | Comment;
+      } | null)
+    | ({
+        relationTo: 'reactions';
+        value: number | Reaction;
       } | null)
     | ({
         relationTo: 'predictions';
@@ -1051,6 +1069,17 @@ export interface CommentsSelect<T extends boolean = true> {
   parent?: T;
   hidden?: T;
   reportedBy?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "reactions_select".
+ */
+export interface ReactionsSelect<T extends boolean = true> {
+  post?: T;
+  fan?: T;
+  kind?: T;
   updatedAt?: T;
   createdAt?: T;
 }

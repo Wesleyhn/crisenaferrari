@@ -230,3 +230,23 @@ Conceitos:
 - **`ref` em vez de estado**: a rolagem dispara dezenas de vezes por segundo. A faixa escreve direto no estilo, e o
   React não redesenha a página a cada passo.
 - **Compartilhar sem rastreador**: os botões são links comuns. Os oficiais das redes carregariam código delas no site.
+
+## Reações nos posts
+
+Forza, Crise ou Burrada, no fim do texto. Todo mundo vê os totais; reagir é para quem tem conta.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/reactions/kinds.ts` | A lista das reações, usada pela tela, pelo servidor e pelo banco (testes em `kinds.test.ts`) |
+| `src/lib/reactions/db.ts` | Soma os totais e grava, troca ou tira a reação |
+| `src/collections/Reactions.ts` | A tabela, fora do menu do painel |
+| `src/app/api/reacoes/route.ts` | Entrega os totais e a sua reação ao navegador |
+| `src/app/(site)/blog/[slug]/Reactions.tsx` | Os três botões |
+
+- **Atualização otimista**: o número muda no toque, antes de o servidor responder. Se der errado, volta ao que era.
+- **Pedido idempotente**: o navegador manda como a reação deve *ficar* ("crise" ou nenhuma), e não "inverta". Repetir o
+  mesmo pedido dá o mesmo resultado.
+- **Índice único** (post + torcedor): quem garante um voto por pessoa é o banco, mesmo com dois aparelhos ao mesmo tempo.
+- **A página continua estática**: os totais chegam depois, por `/api/reacoes`, como já acontece com os comentários.
+- **Privacidade**: só os totais saem do servidor. Conta bloqueada não conta; conta ou post apagado leva as reações junto.
+- **`aria-pressed`** diz ao leitor de tela qual botão está ligado.

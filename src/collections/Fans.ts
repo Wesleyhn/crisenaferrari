@@ -37,12 +37,13 @@ export const Fans: CollectionConfig = {
         return lostAvatar(fan.avatar, fan.helmets ?? []) ? { ...data, avatar: null } : data
       },
     ],
-    // Conta apagada (pelo torcedor em /conta ou por um ADM): os palpites, os comentários e os resgates de parceria vão junto (LGPD).
+    // Conta apagada (pelo torcedor em /conta ou por um ADM): os palpites, os comentários, as reações e os resgates de parceria vão junto (LGPD).
     // `req` faz todas as exclusões na mesma transação: ou apaga tudo, ou nada.
     beforeDelete: [
       async ({ req, id }) => {
         await req.payload.delete({ collection: 'predictions', where: { fan: { equals: id } }, req })
         await req.payload.delete({ collection: 'partner-claims', where: { fan: { equals: id } }, req })
+        await req.payload.delete({ collection: 'reactions', where: { fan: { equals: id } }, req })
         await removeAllFrom(req.payload, Number(id), req)
       },
     ],
