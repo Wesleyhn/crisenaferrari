@@ -1,9 +1,9 @@
 'use client'
 
-import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import type { ReactionsResponse } from '@/app/api/reacoes/route'
 import { REACTIONS, type ReactionKind } from '@/lib/reactions/kinds'
+import AccountInvite from './AccountInvite'
 import { react } from './actions'
 
 const FAILED = { error: 'Não deu certo. Confira a internet e tente de novo.' }
@@ -91,16 +91,7 @@ export default function Reactions({ postId, slug }: { postId: number; slug: stri
       </div>
       <div role="status" className="mt-3 text-sm text-c5 empty:hidden">
         {invite ? (
-          <>
-            Reagir é para quem tem conta.{' '}
-            <Link href={`/entrar?modo=criar&next=/blog/${slug}`} className="text-c1 underline">
-              Criar conta grátis
-            </Link>{' '}
-            ou{' '}
-            <Link href={`/entrar?next=/blog/${slug}`} className="text-c1 underline">
-              entrar
-            </Link>
-          </>
+          <AccountInvite slug={slug} action="Reagir" />
         ) : (
           error
         )}

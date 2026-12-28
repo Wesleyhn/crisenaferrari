@@ -17,9 +17,11 @@ import {
   getPublishedPosts,
   getRelatedPosts,
 } from '@/lib/payload'
+import { pollOf } from '@/lib/poll/rules'
 import { outline, takeawayLines } from '@/lib/post-outline'
 import type { Post } from '@/payload-types'
 import Comments from './Comments'
+import Poll from './Poll'
 import Reactions from './Reactions'
 import ReadingBar from './ReadingBar'
 import Share from './Share'
@@ -100,6 +102,7 @@ export default async function PostPage({ params }: Props) {
   const related = await getRelatedPosts(post)
   const { body, sources, toc, minutes } = outline(post.content)
   const takeaways = takeawayLines(post.takeaways)
+  const poll = pollOf(post.poll)
   const hasToc = toc.length >= MIN_TOC
   const url = `${siteUrl()}/blog/${post.slug}`
 
@@ -186,6 +189,8 @@ export default async function PostPage({ params }: Props) {
                 <RichText data={sources} className="prose prose-sm prose-crise max-w-none border-t border-b4 px-5 py-2 break-words" />
               </details>
             )}
+
+            {poll && <Poll postId={post.id} slug={post.slug} question={poll.question} options={poll.options} />}
 
             <Reactions postId={post.id} slug={post.slug} />
 

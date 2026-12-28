@@ -56,6 +56,10 @@ const sections: { title: string; body: React.ReactNode }[] = [
             total de cada uma, sem dizer quem reagiu. Você pode trocar ou tirar a sua quando quiser.
           </li>
           <li>
+            <strong>Seus votos nas enquetes</strong>, se você votar. Só aparecem as somas, no total e por torcida (e
+            uma torcida só entra a partir de 5 votos). Nem a equipe do site vê, no painel, em que você votou.
+          </li>
+          <li>
             <strong>Denúncias que você fizer</strong>: a equipe vê qual comentário você denunciou; quem escreveu não
             fica sabendo que foi você.
           </li>

@@ -25,6 +25,7 @@ import * as migration_20261227_173121_capacete_seta from './20261227_173121_capa
 import * as migration_20261227_173528_link_seta from './20261227_173528_link_seta';
 import * as migration_20261228_225435_em_resumo from './20261228_225435_em_resumo';
 import * as migration_20261228_230947_reacoes from './20261228_230947_reacoes';
+import * as migration_20261228_233106_enquete from './20261228_233106_enquete';
 
 export const migrations = [
   {
@@ -160,6 +161,11 @@ export const migrations = [
   {
     up: migration_20261228_230947_reacoes.up,
     down: migration_20261228_230947_reacoes.down,
-    name: '20261228_230947_reacoes'
+    name: '20261228_230947_reacoes',
+  },
+  {
+    up: migration_20261228_233106_enquete.up,
+    down: migration_20261228_233106_enquete.down,
+    name: '20261228_233106_enquete'
   },
 ];

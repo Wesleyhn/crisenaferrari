@@ -72,6 +72,7 @@ export interface Config {
     fans: Fan;
     comments: Comment;
     reactions: Reaction;
+    'poll-votes': PollVote;
     predictions: Prediction;
     partners: Partner;
     'partner-claims': PartnerClaim;
@@ -96,6 +97,7 @@ export interface Config {
     fans: FansSelect<false> | FansSelect<true>;
     comments: CommentsSelect<false> | CommentsSelect<true>;
     reactions: ReactionsSelect<false> | ReactionsSelect<true>;
+    'poll-votes': PollVotesSelect<false> | PollVotesSelect<true>;
     predictions: PredictionsSelect<false> | PredictionsSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     'partner-claims': PartnerClaimsSelect<false> | PartnerClaimsSelect<true>;
@@ -177,6 +179,21 @@ export interface Post {
       version: number;
     };
     [k: string]: unknown;
+  };
+  /**
+   * Opcional. Aparece no fim do texto. Só vota quem tem conta, um voto por pessoa.
+   */
+  poll?: {
+    question?: string | null;
+    /**
+     * De 2 a 4. Depois que as pessoas votarem, corrija só erros de digitação: apagar uma resposta descarta os votos dela, e trocar o sentido muda o voto de quem já escolheu.
+     */
+    options?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
   };
   /**
    * When enabled, the slug will auto-generate from the title field on save and autosave.
@@ -685,6 +702,18 @@ export interface Reaction {
   createdAt: string;
 }
 /**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "poll-votes".
+ */
+export interface PollVote {
+  id: number;
+  post: number | Post;
+  fan: number | Fan;
+  option: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * Palpites do bolão. Só aparecem depois da largada: os ADMs também jogam, então ninguém espia antes.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -873,6 +902,10 @@ export interface PayloadLockedDocument {
         value: number | Reaction;
       } | null)
     | ({
+        relationTo: 'poll-votes';
+        value: number | PollVote;
+      } | null)
+    | ({
         relationTo: 'predictions';
         value: number | Prediction;
       } | null)
@@ -972,6 +1005,17 @@ export interface PostsSelect<T extends boolean = true> {
   takeaways?: T;
   coverImage?: T;
   content?: T;
+  poll?:
+    | T
+    | {
+        question?: T;
+        options?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+      };
   generateSlug?: T;
   slug?: T;
   author?: T;
@@ -1080,6 +1124,17 @@ export interface ReactionsSelect<T extends boolean = true> {
   post?: T;
   fan?: T;
   kind?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "poll-votes_select".
+ */
+export interface PollVotesSelect<T extends boolean = true> {
+  post?: T;
+  fan?: T;
+  option?: T;
   updatedAt?: T;
   createdAt?: T;
 }

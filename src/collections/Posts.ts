@@ -3,6 +3,7 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionCo
 import { slugField } from 'payload'
 import { loggedIn, publishedOrLoggedIn } from '../access'
 import { sendPostNewsletter } from '../lib/newsletter/send'
+import { MAX_OPTIONS, pollProblem } from '../lib/poll/rules'
 import { takeawayLines } from '../lib/post-outline'
 import { slugifyPtBr } from '../lib/slugify'
 import type { Post } from '../payload-types'
@@ -127,6 +128,35 @@ export const Posts: CollectionConfig<'posts'> = {
       label: 'Conteúdo',
       type: 'richText',
       required: true,
+    },
+    {
+      name: 'poll',
+      label: 'Enquete',
+      type: 'group',
+      admin: { description: 'Opcional. Aparece no fim do texto. Só vota quem tem conta, um voto por pessoa.' },
+      fields: [
+        {
+          name: 'question',
+          label: 'Pergunta',
+          type: 'text',
+          maxLength: 120,
+          admin: { placeholder: 'Quem deve assumir a Ferrari?' },
+        },
+        {
+          name: 'options',
+          label: 'Respostas',
+          labels: { singular: 'Resposta', plural: 'Respostas' },
+          type: 'array',
+          maxRows: MAX_OPTIONS,
+          // Confere a enquete inteira num lugar só. Rascunho pode ficar pela metade.
+          validate: (value: unknown, { siblingData }: { siblingData: unknown }) =>
+            pollProblem((siblingData as { question?: unknown })?.question, value) ?? true,
+          admin: {
+            description: 'De 2 a 4. Depois que as pessoas votarem, corrija só erros de digitação: apagar uma resposta descarta os votos dela, e trocar o sentido muda o voto de quem já escolheu.',
+          },
+          fields: [{ name: 'text', label: 'Texto', type: 'text', required: true, maxLength: 60 }],
+        },
+      ],
     },
     // Campos da barra lateral
     slugField({
@@ -257,9 +287,10 @@ export const Posts: CollectionConfig<'posts'> = {
     },
   ],
   hooks: {
-    // Post apagado: as reações e os comentários vão junto (primeiro as respostas, depois as conversas).
+    // Post apagado: os votos, as reações e os comentários vão junto (primeiro as respostas, depois as conversas).
     beforeDelete: [
       async ({ req, id }) => {
+        await req.payload.delete({ collection: 'poll-votes', where: { post: { equals: id } }, req })
         await req.payload.delete({ collection: 'reactions', where: { post: { equals: id } }, req })
         await req.payload.delete({ collection: 'comments', where: { post: { equals: id }, parent: { exists: true } }, req })
         await req.payload.delete({ collection: 'comments', where: { post: { equals: id } }, req })

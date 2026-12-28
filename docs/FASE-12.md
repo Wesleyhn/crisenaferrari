@@ -250,3 +250,23 @@ Forza, Crise ou Burrada, no fim do texto. Todo mundo vê os totais; reagir é pa
 - **A página continua estática**: os totais chegam depois, por `/api/reacoes`, como já acontece com os comentários.
 - **Privacidade**: só os totais saem do servidor. Conta bloqueada não conta; conta ou post apagado leva as reações junto.
 - **`aria-pressed`** diz ao leitor de tela qual botão está ligado.
+
+## Enquete no post
+
+No painel, em cada post: **Enquete**, com uma pergunta e de 2 a 4 respostas. Vazia, não aparece nada. No site ela fica
+no fim do texto, antes das reações. O resultado aparece depois do voto, no total e por torcida.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/poll/rules.ts` | As regras: o que o painel aceita e como os votos viram resultado (testes em `rules.test.ts`) |
+| `src/lib/poll/db.ts` | Soma os votos no banco e grava ou troca o voto |
+| `src/collections/PollVotes.ts` | A tabela de votos, que ninguém lê pelo painel |
+| `src/app/api/enquete/route.ts` | Entrega os votos ao navegador |
+| `src/app/(site)/blog/[slug]/Poll.tsx` | A enquete no post |
+
+- **O voto guarda o `id` da resposta**, não o texto. Corrigir um erro de digitação não perde nenhum voto.
+- **Torcida**: a equipe principal da pessoa ou, sem escolha, a do piloto principal. É a regra do duelo de torcidas.
+- **Voto secreto**: uma torcida só aparece com 5 votos ou mais. E se os votos fora da lista forem menos de 5, a menor
+  torcida mostrada também sai: senão, bastaria subtrair do total para descobrir como eles votaram.
+- **Resultado só depois do voto**: o servidor nem manda os números antes. Esconder só na tela não esconderia de verdade.
+- **Validação num lugar só**: `pollProblem` confere a enquete inteira ao publicar. Um rascunho pode ficar pela metade.
