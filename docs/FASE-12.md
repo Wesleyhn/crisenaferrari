@@ -202,3 +202,30 @@ De quinta até a quarta seguinte, o alto da home pessoal muda. Só vale para a F
 - **Um pedido só**: até a corrida, o aviso do alto não cobra o palpite, porque o cartão do fim de semana já cobra.
 - **Os pontos chegam na manhã seguinte**, quando o robô baixa o resultado oficial. Até lá, o cartão avisa.
 - Conta bloqueada vê a programação e o resultado, sem a parte do bolão.
+
+## Página do post: leitura e compartilhar
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/post-outline.ts` | Lê o texto do post: índice, tempo de leitura e fontes (testes em `post-outline.test.ts`) |
+| `src/app/(site)/blog/[slug]/page.tsx` | A página |
+| `src/app/(site)/blog/[slug]/ReadingBar.tsx` | A faixa vermelha de progresso |
+| `src/app/(site)/blog/[slug]/Share.tsx` | WhatsApp, X e copiar link |
+
+Para quem escreve no painel:
+
+- **Em resumo** (opcional): até 4 frases, uma por linha. Vazio, o quadro não aparece.
+- **Índice**: sai dos subtítulos "Título 2" (h2). Aparece a partir de 3.
+- **Fontes**: escreva um subtítulo "Fontes" como último capítulo, e ele vira o bloco recolhido no fim.
+- **Tempo de leitura**: 200 palavras por minuto, sem contar as fontes.
+
+Conceitos:
+
+- **O conteúdo é uma árvore**: o editor (Lexical) guarda o texto como JSON (título, parágrafo, lista), não como HTML.
+  Por isso dá para achar os subtítulos e separar as fontes sem mexer no que foi escrito.
+- **Converter**: função que diz como cada tipo de nó vira HTML. O nosso só troca o do título, para ele ganhar um `id`.
+- **`<details>`**: abre e fecha sozinho, sem JavaScript, e já funciona com teclado e leitor de tela.
+- **Dados estruturados (JSON-LD)**: um bloco invisível que diz ao Google que a página é um artigo, de quem e de quando.
+- **`ref` em vez de estado**: a rolagem dispara dezenas de vezes por segundo. A faixa escreve direto no estilo, e o
+  React não redesenha a página a cada passo.
+- **Compartilhar sem rastreador**: os botões são links comuns. Os oficiais das redes carregariam código delas no site.

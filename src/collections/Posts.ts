@@ -3,8 +3,11 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, CollectionCo
 import { slugField } from 'payload'
 import { loggedIn, publishedOrLoggedIn } from '../access'
 import { sendPostNewsletter } from '../lib/newsletter/send'
+import { takeawayLines } from '../lib/post-outline'
 import { slugifyPtBr } from '../lib/slugify'
 import type { Post } from '../payload-types'
+
+const MAX_TAKEAWAYS = 4
 
 // O blog é gerado como página estática. Quando um post muda no painel,
 // estes hooks pedem ao Next para refazer as páginas afetadas na hora.
@@ -101,6 +104,16 @@ export const Posts: CollectionConfig<'posts'> = {
       maxLength: 280,
       admin: {
         description: 'Aparece na lista do blog e na prévia do link no WhatsApp e no X.',
+      },
+    },
+    {
+      name: 'takeaways',
+      label: 'Em resumo',
+      type: 'textarea',
+      validate: (value: unknown) => takeawayLines(typeof value === 'string' ? value : '').length <= MAX_TAKEAWAYS || `No máximo ${MAX_TAKEAWAYS} frases, uma por linha.`,
+      admin: {
+        description: 'Opcional. Até 4 frases, uma por linha: o essencial para quem tem pressa. Aparece num quadro no alto do post.',
+        rows: 4,
       },
     },
     {

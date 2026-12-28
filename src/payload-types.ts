@@ -156,6 +156,10 @@ export interface Post {
    * Aparece na lista do blog e na prévia do link no WhatsApp e no X.
    */
   excerpt: string;
+  /**
+   * Opcional. Até 4 frases, uma por linha: o essencial para quem tem pressa. Aparece num quadro no alto do post.
+   */
+  takeaways?: string | null;
   coverImage?: (number | null) | Media;
   content: {
     root: {
@@ -947,6 +951,7 @@ export interface PayloadMigration {
 export interface PostsSelect<T extends boolean = true> {
   title?: T;
   excerpt?: T;
+  takeaways?: T;
   coverImage?: T;
   content?: T;
   generateSlug?: T;
