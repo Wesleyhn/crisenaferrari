@@ -46,6 +46,18 @@
       opacity: 0;
     }
   }
+
+  /* Linha do batimento, enquanto os dados carregam (uso: motion-safe:animate-heartbeat) */
+  --animate-heartbeat: heartbeat 1.6s linear infinite;
+
+  @keyframes heartbeat {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
 }
 
 /* Fade in na entrada da página.

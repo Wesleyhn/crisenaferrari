@@ -37,27 +37,27 @@ export const getAuthUser = cache(async (): Promise<AuthUser | null> => {
 const defaultName = (user: AuthUser) =>
   user.name?.split(/\s+/)[0]?.slice(0, 30) || `Tifoso ${Math.floor(1000 + Math.random() * 9000)}`
 
-// Busca o perfil do torcedor; no primeiro login, cria.
-export async function ensureFan(user: AuthUser): Promise<Fan> {
-  const fan = await findOrCreateFan(user)
+// Busca o perfil do torcedor; no primeiro login, cria. depth 2 traz também a equipe de cada piloto.
+export async function ensureFan(user: AuthUser, depth = 1): Promise<Fan> {
+  const fan = await findOrCreateFan(user, depth)
   if (fan.founderNumber || fan.blocked) return fan
   // Entre os 100 primeiros? Ganha o número do selo Prima Ora.
   return { ...fan, founderNumber: await assignFounderNumber(await payload(), fan.id) }
 }
 
-async function findOrCreateFan(user: AuthUser): Promise<Fan> {
+async function findOrCreateFan(user: AuthUser, depth: number): Promise<Fan> {
   const p = await payload()
-  const { docs } = await p.find({ collection: 'fans', where: { authId: { equals: user.id } }, limit: 1, depth: 1 })
+  const { docs } = await p.find({ collection: 'fans', where: { authId: { equals: user.id } }, limit: 1, depth })
   if (docs[0]) return docs[0]
   try {
     return await p.create({
       collection: 'fans',
       data: { authId: user.id, displayName: defaultName(user), termsAcceptedAt: new Date().toISOString() },
-      depth: 1,
+      depth,
     })
   } catch (err) {
     // Duas abas abrindo ao mesmo tempo: a outra já criou (authId é único). Busca de novo.
-    const again = await p.find({ collection: 'fans', where: { authId: { equals: user.id } }, limit: 1, depth: 1 })
+    const again = await p.find({ collection: 'fans', where: { authId: { equals: user.id } }, limit: 1, depth })
     if (again.docs[0]) return again.docs[0]
     throw err
   }

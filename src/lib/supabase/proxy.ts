@@ -5,12 +5,16 @@ import { NextResponse, type NextRequest } from 'next/server'
 // O "crachá" de acesso (access token) vale 1 hora; quando vence, o Supabase troca
 // por um novo usando o refresh token. Páginas (Server Components) não podem gravar
 // cookies, então essa troca precisa acontecer aqui, no proxy.
-export async function updateSession(request: NextRequest) {
+//
+// signedInPath: se a pessoa estiver mesmo logada (token conferido), entrega esta outra página,
+// sem mudar o endereço que aparece no navegador. É assim que "/" vira a home pessoal.
+export async function updateSession(request: NextRequest, signedInPath?: string) {
   let response = NextResponse.next({ request })
 
   // Visitante sem cookie do Supabase: não há sessão para renovar.
   if (!request.cookies.getAll().some((c) => c.name.startsWith('sb-'))) return response
 
+  let authHeaders: [string, string][] = []
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
     process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY!,
@@ -24,14 +28,22 @@ export async function updateSession(request: NextRequest) {
           response = NextResponse.next({ request })
           cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options))
           // 3) cabeçalhos que impedem CDNs de guardar uma resposta com a sessão de alguém
-          Object.entries(headers ?? {}).forEach(([key, value]) => response.headers.set(key, value))
+          authHeaders = Object.entries(headers ?? {})
+          authHeaders.forEach(([key, value]) => response.headers.set(key, value))
         },
       },
     },
   )
 
   // Não coloque nada entre createServerClient e getClaims: é o getClaims que renova a sessão.
-  await supabase.auth.getClaims()
+  const { data } = await supabase.auth.getClaims()
+  if (!signedInPath || !data?.claims?.sub) return response
 
-  return response
+  const url = request.nextUrl.clone()
+  url.pathname = signedInPath
+  const rewrite = NextResponse.rewrite(url, { request })
+  // A sessão pode ter sido renovada agora: os cookies e os cabeçalhos novos vão junto.
+  response.cookies.getAll().forEach((cookie) => rewrite.cookies.set(cookie))
+  authHeaders.forEach(([key, value]) => rewrite.headers.set(key, value))
+  return rewrite
 }

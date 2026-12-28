@@ -2,7 +2,6 @@ import { readdirSync } from 'node:fs'
 import path from 'node:path'
 import Link from 'next/link'
 import Footer from '@/components/Footer'
-import MyDriverCard from '@/components/f1/MyDriverCard'
 import TopDrivers from '@/components/f1/TopDrivers'
 import TopTeams from '@/components/f1/TopTeams'
 import GroupLink from '@/components/GroupLink'
@@ -11,6 +10,7 @@ import ImageCarousel, { type Slide } from '@/components/ImageCarousel'
 import NextRaceCard from '@/components/NextRaceCard'
 import PostsSection from '@/components/PostsSection'
 import SectionNav from '@/components/SectionNav'
+import GuestInvite from '@/components/home/GuestInvite'
 import LastRace from '@/components/home/LastRace'
 import PoolCard from '@/components/home/PoolCard'
 import PrimaOraSection from '@/components/home/PrimaOraSection'
@@ -44,7 +44,6 @@ function getSlides(): Slide[] {
 const SECTIONS = [
   { id: 'corrida', label: 'Próxima corrida' },
   { id: 'piloto', label: 'Seu piloto' },
-  { id: 'parceiros', label: 'Parceiros' }, // só para quem está logado e tem perfil para ver (MyDriverCard)
   { id: 'torcida', label: 'Torcida' },
   { id: 'prima-ora', label: 'Prima Ora' },
   { id: 'bolao', label: 'Bolão' },
@@ -66,7 +65,8 @@ function Block({ id, className = '', children }: { id: string; className?: strin
   )
 }
 
-// A home é estática, mas se refaz a cada hora para a "próxima corrida" virar na hora certa.
+// Esta é a home do VISITANTE. Quem está logado recebe a de inicio/page.tsx no mesmo endereço (src/proxy.ts).
+// Ela é estática, mas se refaz a cada hora para a "próxima corrida" virar na hora certa.
 export const revalidate = 3600
 
 // async: a home também busca os posts mais recentes no banco. Continua sendo uma
@@ -107,10 +107,8 @@ export default async function Home() {
       <Block id="corrida">
         <NextRaceCard className="fade-in stagger-5" />
       </Block>
-      {/* Logado: o card do seu piloto. Visitante: o convite para criar conta.
-          A página continua estática para todos; quem decide é o navegador. */}
       <Block id="piloto">
-        <MyDriverCard />
+        <GuestInvite />
       </Block>
       <Block id="torcida" className="container m-auto px-4">
         <TopDrivers />

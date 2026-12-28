@@ -107,9 +107,9 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
 
 - Cadastro no painel: em **Pilotos** (perfil de um piloto) ou em **Equipes** (perfil da equipe inteira).
 - `src/lib/x-partners.ts` decide a ordem: piloto principal, equipe dele, outros pilotos. É uma função pura, usada
-  no servidor (`/api/me`, página do piloto) e no navegador (Minha conta, onde a lista muda ao trocar o piloto).
+  no servidor (home pessoal, página do piloto) e no navegador (Minha conta, onde a lista muda ao trocar o piloto).
 - Aparecem os perfis de todos os pilotos escolhidos, em cartões de uma linha com a borda na cor da equipe.
-- Na home, a seção fica dentro de `MyDriverCard`: a página é estática e só ali existem os dados de quem está logado.
+- Na home, a seção só existe na versão de quem está logado (`inicio/page.tsx`).
 - **Um campo, duas coleções**: `xPagesField` (`src/collections/f1/x-pages.ts`) evita repetir a configuração.
 
 ## Duelo de torcidas (bolão)
@@ -121,3 +121,19 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
 - **Média, não soma**: compara torcidas de tamanhos diferentes. O mínimo de 3 pessoas evita que um palpite de sorte lidere.
 - Antes do primeiro resultado, mostra só quantas pessoas palpitaram, nunca o que palpitaram.
 - Nada fica gravado: como no ranking, os pontos são refeitos a partir dos palpites e do resultado oficial.
+
+## Home pessoal e carregamento
+
+- "/" tem duas páginas: a do visitante (`page.tsx`, estática) e a de quem está logado (`inicio/page.tsx`, dinâmica).
+- **Rewrite** (`src/proxy.ts`): o servidor confere a sessão e entrega a outra página sem mudar o endereço. Como a
+  escolha vem antes do HTML, ninguém vê uma versão piscar antes da outra. Um *redirect* mudaria o endereço.
+- **Streaming com `<Suspense>`**: o alto da página chega primeiro; cada bloco chega quando a busca dele termina.
+  Enquanto isso aparece o molde (*skeleton*), de `src/components/home/mine/Skeletons.tsx`.
+- **O molde tem as medidas do cartão de verdade**, para a página não pular na troca (o Google mede isso: *CLS*).
+  Mudou um cartão? Mude o molde junto.
+- `loading.tsx` é o molde da página inteira, para quem chega clicando num link do site.
+- **Erro por bloco** (`SectionError`, com `catchError` do Next): se uma busca falha, só aquele bloco mostra
+  "Tentar de novo". `error.tsx` cobre o caso raro de nem o perfil carregar.
+- **Um aviso só** (`src/lib/home-notice.ts`, com testes): piloto, palpite, capacete novo, equipe, nesta ordem.
+- **`cache()` do React**: o aviso e o cartão do bolão pedem os mesmos dados, e a busca acontece uma vez por visita.
+- Bloco novo: envolva em `<Block id what skeleton>` em `inicio/page.tsx` e some uma linha em `SECTIONS`.

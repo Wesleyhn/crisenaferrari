@@ -15,7 +15,7 @@ link no WhatsApp ──► /torcedor/nick ─┼─► página (gerada a cada vi
 | `src/app/(site)/conta/PublicProfile.tsx` | Ativar, compartilhar, copiar e desativar |
 | `src/app/(site)/conta/actions.ts` | `setPublicProfile`, e o nickname em `updateProfile` |
 | `src/lib/nickname.ts` | Regras do nickname (com testes em `nickname.test.ts`) |
-| `src/lib/fan-profile.ts` | Dados do perfil, usados pela home (`/api/me`) e pela página pública |
+| `src/lib/fan-profile.ts` | Dados do perfil, usados pela home de quem está logado e pela página pública |
 | `src/app/(site)/torcedor/[handle]/page.tsx` | A página |
 | `src/app/(site)/torcedor/[handle]/opengraph-image.tsx` | O cartão da prévia |
 

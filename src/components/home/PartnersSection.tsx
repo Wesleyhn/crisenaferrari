@@ -2,8 +2,8 @@ import PartnerCard from '@/components/PartnerCard'
 import SectionHeading from '@/components/SectionHeading'
 import type { Partner } from '@/lib/x-partners'
 
-// Perfis parceiros de todos os pilotos que a pessoa acompanha, para quem está logado. Fica dentro do cartão
-// "Seu piloto" (MyDriverCard), que já busca os dados da pessoa. Sem perfil para ela, a seção não existe.
+// Perfis parceiros de todos os pilotos que a pessoa acompanha, na home de quem está logado.
+// Sem perfil para ela, a seção não existe.
 export default function PartnersSection({ partners }: { partners: Partner[] }) {
   if (partners.length === 0) return null
   return (

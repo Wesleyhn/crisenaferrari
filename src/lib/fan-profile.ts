@@ -6,7 +6,7 @@ import { payload } from '@/lib/payload'
 import { asCar, getWecCars, getWecEvents, getWecSeason } from '@/lib/wec/queries'
 
 // O perfil do torcedor pronto para mostrar. Usado em dois lugares:
-// /api/me (o cartão da home, só para o dono) e /torcedor/[handle] (a página pública).
+// a home de quem está logado e /torcedor/[handle] (a página pública).
 // Aqui só entra o que PODE ser público: nada de nome, e-mail, newsletter ou datas da conta.
 
 type OtherDriver = { slug: string; name: string; number: number | null; color: string; position: string | null; points: string | null }

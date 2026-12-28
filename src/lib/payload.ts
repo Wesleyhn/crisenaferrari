@@ -57,6 +57,22 @@ export async function getPostsAbout(field: 'drivers' | 'races' | 'wecEvents', id
   return docs
 }
 
+// "Para você": posts que marcaram algum destes pilotos; se faltar, completa com os mais recentes.
+// matched diz se algum veio pela escolha da pessoa (o título da seção muda).
+export async function getPostsForDrivers(driverIds: number[], limit = 3) {
+  const { docs } = driverIds.length
+    ? await (await payload()).find({
+        collection: 'posts',
+        where: { _status: { equals: 'published' }, drivers: { in: driverIds } },
+        sort: '-publishedAt',
+        depth: 1,
+        limit,
+      })
+    : { docs: [] }
+  const filler = docs.length < limit ? await getRecentPosts(limit - docs.length, docs.map((d) => d.id)) : []
+  return { posts: [...docs, ...filler], matched: docs.length > 0 }
+}
+
 // Posts de uma categoria (F1 ou WEC), dos mais recentes para os mais antigos.
 export async function getPostsByCategory(category: 'f1' | 'wec', limit = 6) {
   const { docs } = await (await payload()).find({
