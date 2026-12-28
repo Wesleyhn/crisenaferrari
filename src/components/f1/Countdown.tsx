@@ -5,7 +5,8 @@ import { useSyncExternalStore } from 'react'
 // Componente de cliente ('use client'): roda no navegador para poder
 // atualizar o relógio a cada segundo. O resto da página continua estático.
 
-type Props = { target: string } // data ISO da largada
+// target: data ISO do começo. what: o que começa, se não for a corrida.
+type Props = { target: string; what?: string }
 
 const UNITS = [
   { label: 'dias', ms: 86_400_000 },
@@ -34,7 +35,7 @@ const getSnapshot = () => Math.floor(Date.now() / 1000) * 1000
 // até o navegador assumir (assim o HTML do servidor e do navegador batem).
 const getServerSnapshot = () => null
 
-export default function Countdown({ target }: Props) {
+export default function Countdown({ target, what = 'Corrida' }: Props) {
   const now = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot)
   const diff = now === null ? null : new Date(target).getTime() - now
 
@@ -42,7 +43,7 @@ export default function Countdown({ target }: Props) {
     return (
       <p className="flex items-center gap-3 font-display text-3xl font-semibold text-c1">
         <span className="size-3 animate-pulse rounded-full bg-P4" aria-hidden="true" />
-        Valendo! Corrida em andamento.
+        Valendo! {what} em andamento.
       </p>
     )
   }
@@ -50,7 +51,7 @@ export default function Countdown({ target }: Props) {
   const parts = diff === null ? UNITS.map((u) => ({ label: u.label, value: null })) : split(diff)
 
   return (
-    <div className="flex gap-3" role="timer" aria-label="Contagem regressiva para a largada">
+    <div className="flex gap-3" role="timer" aria-label={`Contagem regressiva: ${what}`}>
       {parts.map((part) => (
         <div key={part.label} className="flex min-w-20 flex-col items-center rounded-xl border border-b3 bg-b1 px-3 py-3 max-md:min-w-16">
           <span className="font-mono text-4xl font-bold text-c1 tabular-nums max-md:text-2xl">

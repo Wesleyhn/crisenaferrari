@@ -22,6 +22,10 @@ export const LAST_POSITION = 22 // 11 equipes, 2 carros cada
 // driver = null só nos palpites antigos, que diziam "melhor" e "outra" Ferrari, sem o nome.
 export type FerrariPlace = { driver: number | null; position: number }
 
+// "Hamilton 3º", ou só "3º" nos palpites antigos, sem nome.
+export const ferrariText = (f: FerrariPlace, nameOf: (id?: number | null) => string) =>
+  `${f.driver ? `${nameOf(f.driver)} ` : ''}${f.position === DNF ? 'fora' : `${f.position}º`}`
+
 export type Pick = {
   podium: [number, number, number] // ids dos pilotos em 1º, 2º e 3º
   pole: number

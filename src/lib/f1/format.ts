@@ -99,6 +99,10 @@ export const formatDayLong = (iso?: string | null) =>
     ? new Date(iso).toLocaleDateString('pt-BR', { weekday: 'long', day: '2-digit', month: 'long', timeZone: TZ })
     : ''
 
+// "sex"
+export const formatWeekday = (iso?: string | null) =>
+  iso ? new Date(iso).toLocaleDateString('pt-BR', { weekday: 'short', timeZone: TZ }).replace('.', '') : ''
+
 export const formatTime = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: TZ }) : ''
 

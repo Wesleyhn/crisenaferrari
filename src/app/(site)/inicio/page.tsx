@@ -15,17 +15,18 @@ import Greeting from '@/components/home/mine/Greeting'
 import MyDriver from '@/components/home/mine/MyDriver'
 import MyPool from '@/components/home/mine/MyPool'
 import Paddock from '@/components/home/mine/Paddock'
+import RaceWeekend from '@/components/home/mine/RaceWeekend'
 import SectionError from '@/components/home/mine/SectionError'
 import { BlockSkeleton, DriverSkeleton } from '@/components/home/mine/Skeletons'
 import { asDriver } from '@/lib/f1/queries'
 import { ensureFan, getAuthUser } from '@/lib/fans'
-import { getNotice } from '@/lib/my-home'
+import { getNotice, getWeekend } from '@/lib/my-home'
 import { partnersFor } from '@/lib/x-partners'
 
 export const metadata: Metadata = { robots: { index: false }, alternates: { canonical: '/' } }
 
 const SECTIONS = [
-  { id: 'corrida', label: 'Próxima corrida' },
+  { id: 'corrida', label: 'Próxima corrida' }, // muda no fim de semana de corrida
   { id: 'piloto', label: 'Seu piloto' },
   { id: 'bolao', label: 'Seu bolão' },
   { id: 'blog', label: 'Para você' },
@@ -35,6 +36,9 @@ const SECTIONS = [
   { id: 'quiz', label: 'Quiz' },
   { id: 'prima-ora', label: 'Prima Ora' }, // o id está em PrimaOraSection
 ]
+
+// Altura do molde do cartão do fim de semana, em cada fase (RaceWeekend).
+const WEEKEND = { before: 'h-[444px] max-lg:h-[799px]', after: 'h-[344px] max-lg:h-[580px] max-md:h-[600px]' }
 
 // Um bloco que busca os próprios dados: o molde enquanto espera, o aviso se falhar.
 // Cada um chega quando fica pronto, sem esperar os outros.
@@ -55,10 +59,12 @@ export default async function MyHomePage() {
   if (!user) redirect('/entrar')
   const fan = await ensureFan(user, 2)
   // O aviso vem junto com a saudação: se chegasse depois, empurraria a página. Sem ele, a home funciona igual.
-  const notice = await getNotice(fan).catch((err) => {
-    console.error('Aviso da home:', err)
+  const quiet = (what: string) => (err: unknown) => {
+    console.error(what, err)
     return null
-  })
+  }
+  const [notice, weekend] = await Promise.all([getNotice(fan).catch(quiet('Aviso da home:')), getWeekend().catch(quiet('Fim de semana:'))])
+  const sections = weekend ? SECTIONS.map((s) => (s.id === 'corrida' ? { ...s, label: weekend.phase === 'before' ? 'Fim de semana' : 'Último GP' } : s)) : SECTIONS
 
   const main = asDriver(fan.favoriteDriver)
   const team = fan.favoriteTeam && typeof fan.favoriteTeam === 'object' ? fan.favoriteTeam : null
@@ -69,9 +75,19 @@ export default async function MyHomePage() {
     <main className="bg-b1">
       <Header still />
       <Greeting fan={fan} notice={notice} />
-      <SectionNav items={SECTIONS} variant="page" label="Nesta página" />
-      <Block id="corrida" what="a próxima corrida" skeleton={<BlockSkeleton what="a próxima corrida" className="h-44 max-md:h-72" />}>
-        <NextRaceCard />
+      <SectionNav items={sections} variant="page" label="Nesta página" />
+      <Block
+        id="corrida"
+        what={weekend ? 'o fim de semana de corrida' : 'a próxima corrida'}
+        skeleton={
+          <>
+            {weekend && <BlockSkeleton what="o fim de semana de corrida" className={WEEKEND[weekend.phase]} />}
+            {weekend?.phase !== 'before' && <BlockSkeleton what="a próxima corrida" className="h-44 max-md:h-72" />}
+          </>
+        }
+      >
+        {weekend && <RaceWeekend fan={fan} weekend={weekend} />}
+        {weekend?.phase !== 'before' && <NextRaceCard />}
       </Block>
       <Block
         id="piloto"

@@ -16,7 +16,7 @@ import { ferrariLineup } from '@/lib/pool/lineup'
 import { getPopularPicks } from '@/lib/pool/popular-query'
 import { MIN_PLAYERS } from '@/lib/pool/duel'
 import { getDuel, getPool, type Entry, type RankRow } from '@/lib/pool/queries'
-import { DNF, MAX_POINTS, POINTS, closesAt, type FerrariPlace } from '@/lib/pool/score'
+import { MAX_POINTS, POINTS, closesAt, ferrariText } from '@/lib/pool/score'
 import PickForm from './PickForm'
 
 export const metadata: Metadata = {
@@ -34,9 +34,6 @@ const rules = [
 
 const cardClass = 'rounded-2xl border border-b4 bg-b2 p-6 max-md:p-4'
 const h2Class = 'mb-4 font-display text-3xl font-semibold text-c1'
-// "Hamilton 3º", ou só "3º" nos palpites antigos, sem nome.
-const place = (f: FerrariPlace, nameOf: (id?: number | null) => string) =>
-  `${f.driver ? `${nameOf(f.driver)} ` : ''}${f.position === DNF ? 'fora' : `${f.position}º`}`
 
 // Página dinâmica: lê a sessão (cookies) e o relógio a cada visita, porque o prazo não pode atrasar.
 export default async function PoolPage() {
@@ -153,7 +150,7 @@ export default async function PoolPage() {
                 </h2>
                 <p className="mb-4 font-sans text-sm text-c5">
                   {last.outcome
-                    ? `Resultado: ${last.outcome.podium.map(nameOf).join(', ')}. Largou em 1º: ${nameOf(last.outcome.pole)}. Ferraris: ${last.outcome.ferraris.map((f) => place(f, nameOf)).join(' e ')}.`
+                    ? `Resultado: ${last.outcome.podium.map(nameOf).join(', ')}. Largou em 1º: ${nameOf(last.outcome.pole)}. Ferraris: ${last.outcome.ferraris.map((f) => ferrariText(f, nameOf)).join(' e ')}.`
                     : 'Palpites fechados. Os pontos saem na manhã seguinte à corrida.'}
                 </p>
                 <ul className="flex flex-col gap-2">
@@ -277,7 +274,7 @@ function EntryItem({ entry, me, nameOf }: { entry: Entry; me: boolean; nameOf: (
           {me && <span className="text-c5"> (você)</span>} <PrimaOraBadge number={entry.founder} short />
         </p>
         <p className="text-c5">
-          {pick.podium.map(nameOf).join(', ')} · larga em 1º: {nameOf(pick.pole)} · Ferraris: {pick.ferraris.map((f) => place(f, nameOf)).join(' e ')}
+          {pick.podium.map(nameOf).join(', ')} · larga em 1º: {nameOf(pick.pole)} · Ferraris: {pick.ferraris.map((f) => ferrariText(f, nameOf)).join(' e ')}
         </p>
       </div>
       {score && (

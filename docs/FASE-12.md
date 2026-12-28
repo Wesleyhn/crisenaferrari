@@ -176,3 +176,29 @@ Conta nova cai em `/boas-vindas`: piloto, nickname e palpite, um passo por vez, 
   chega tarde. Por isso o proxy manda quem não tem cookie de login para `/entrar`. A página confere a sessão de novo.
 - **`Promise.all`** em Minha conta: buscas independentes saem juntas, e a espera é a da mais lenta.
 - Salvar o perfil ou o palpite não traz o molde de volta: `refresh()` troca os dados mantendo a página na tela.
+
+## Home de fim de semana de corrida
+
+De quinta até a quarta seguinte, o alto da home pessoal muda. Só vale para a F1.
+
+| Quando | O que aparece |
+| --- | --- |
+| Quinta até 3 h depois da largada | Programação, contagem para a próxima sessão e a situação do palpite |
+| Depois disso, até quarta | Os pontos no GP, com o palpite ao lado do resultado |
+| Fora desses dias | O cartão "Próxima corrida", como antes |
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/f1/weekend.ts` | A regra: que GP é, em que fase está e o que vem agora (testes em `weekend.test.ts`) |
+| `src/components/home/mine/RaceWeekend.tsx` | Os dois cartões |
+| `src/components/RefreshIn.tsx` | Busca a página de novo quando uma sessão começa ou termina |
+
+- **O relógio entra como parâmetro**: `weekendOf(races, now)` não pergunta a hora, recebe. Por isso dá para testar
+  "domingo, durante a corrida" em qualquer dia do ano.
+- **Fuso**: o servidor da Vercel vive em UTC. A quinta que vale é a de Brasília, então a conta desconta 3 horas antes
+  de separar os dias. O treino de sexta na Austrália acontece na noite de quinta aqui, e entra certo.
+- **`router.refresh()`** pede a página de novo ao servidor e troca só o que mudou: nada de tela branca nem de molde.
+  O servidor manda *quanto falta*, não a hora, porque o relógio do celular pode estar errado.
+- **Um pedido só**: até a corrida, o aviso do alto não cobra o palpite, porque o cartão do fim de semana já cobra.
+- **Os pontos chegam na manhã seguinte**, quando o robô baixa o resultado oficial. Até lá, o cartão avisa.
+- Conta bloqueada vê a programação e o resultado, sem a parte do bolão.

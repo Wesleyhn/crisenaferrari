@@ -9,6 +9,7 @@ import Countdown from '@/components/f1/Countdown'
 import ResultsTable from '@/components/f1/ResultsTable'
 import { countryFlag, countryPt, formatDayLong, formatTime } from '@/lib/f1/format'
 import { findNextRace, getAllRaceSlugs, getRaceBySlug, getRaceResults, getSeasonRaces } from '@/lib/f1/queries'
+import { sessionsOf } from '@/lib/f1/weekend'
 import { getPostsAbout } from '@/lib/payload'
 
 type Props = { params: Promise<{ slug: string }> }
@@ -43,18 +44,7 @@ export default async function GpPage({ params }: Props) {
   const next = seasonRaces[index + 1]
   const isNextRace = findNextRace(seasonRaces)?.id === race.id
 
-  // Sessões do fim de semana em ordem cronológica (as que existem neste GP).
-  const sessions = [
-    { label: 'Treino livre 1', at: race.sessions?.fp1 },
-    { label: 'Treino livre 2', at: race.sessions?.fp2 },
-    { label: 'Treino livre 3', at: race.sessions?.fp3 },
-    { label: 'Classificação da sprint', at: race.sessions?.sprintQualifying },
-    { label: 'Sprint', at: race.sessions?.sprint },
-    { label: 'Classificação', at: race.sessions?.qualifying },
-    { label: 'Corrida', at: race.raceStart },
-  ]
-    .filter((s): s is { label: string; at: string } => Boolean(s.at))
-    .sort((a, b) => a.at.localeCompare(b.at))
+  const sessions = sessionsOf(race)
 
   return (
     <div className="flex min-h-dvh flex-col bg-b1">

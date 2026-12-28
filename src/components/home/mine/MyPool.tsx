@@ -7,7 +7,7 @@ import { getAllDrivers, getCurrentSeason } from '@/lib/f1/queries'
 import { getMyPool, teamOf } from '@/lib/my-home'
 import { payload } from '@/lib/payload'
 import { getDuel } from '@/lib/pool/queries'
-import { DNF, MAX_POINTS, closesAt } from '@/lib/pool/score'
+import { MAX_POINTS, closesAt, ferrariText } from '@/lib/pool/score'
 import type { Fan } from '@/payload-types'
 
 const TOP = 3 // torcidas no cartão, mais a da pessoa se ela estiver fora
@@ -61,7 +61,7 @@ export default async function MyPool({ fan }: { fan: Fan }) {
               <dd className="text-c1">{nameOf(mine.pole)}</dd>
               <dt className="text-c5">Ferraris</dt>
               <dd className="text-c1">
-                {mine.ferraris.map((f) => `${f.driver ? `${nameOf(f.driver)} ` : ''}${f.position === DNF ? 'fora' : `${f.position}º`}`).join(', ')}
+                {mine.ferraris.map((f) => ferrariText(f, nameOf)).join(', ')}
               </dd>
             </dl>
           )}
