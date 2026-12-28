@@ -35,6 +35,8 @@ modera depois, no painel.
 - **Apagar com respostas deixa o lugar.** O texto e o autor somem do banco, mas fica "Comentário
   removido", para a resposta dos outros continuar fazendo sentido. Vale também ao apagar a conta.
 - **A equipe oculta, mas não edita**: ninguém põe palavras na boca do torcedor.
+- **O campo já mostra o seu capacete e o seu nickname**, no formato de um comentário pronto. Eles vêm em `me`, na
+  resposta de `/api/comentarios`.
 - **No máximo 5 comentários em 5 minutos** por pessoa, contra enxurrada.
 - **Texto puro.** O React escapa tudo: HTML colado aparece como texto e nunca roda (XSS).
 

@@ -13,6 +13,8 @@ import { deleteComment, flagComment, postComment } from './actions'
 const linkClass = 'text-c5 underline transition-colors hover:text-c1 disabled:opacity-40'
 const FAILED = { error: 'Não deu certo. Confira a internet e tente de novo.' }
 
+type Me = NonNullable<CommentsResponse['me']>
+
 const relative = new Intl.RelativeTimeFormat('pt-BR', { numeric: 'auto' })
 function timeAgo(iso: string) {
   const minutes = Math.round((Date.now() - new Date(iso).getTime()) / 60_000)
@@ -47,8 +49,8 @@ export default function Comments({ postId, slug }: { postId: number; slug: strin
     void load()
   }, [load])
 
-  const canWrite = Boolean(data?.me?.nickname && !data.me.blocked)
-  const itemProps = { canAct: canWrite, onReply: setReplyTo, reload: load }
+  const me = data?.me?.nickname && !data.me.blocked ? data.me : null // null = não pode comentar
+  const itemProps = { canAct: Boolean(me), onReply: setReplyTo, reload: load }
 
   return (
     <section id="comentarios" aria-labelledby="titulo-comentarios" className="mx-auto mt-16 max-w-3xl scroll-mt-24 border-t border-b3 pt-10 font-sans">
@@ -64,12 +66,19 @@ export default function Comments({ postId, slug }: { postId: number; slug: strin
           </button>
         </p>
       )}
-      {!data && !failed && <p className="text-sm text-c5">Carregando…</p>}
+      {/* Molde no formato do campo: quando a resposta chega, nada pula. */}
+      {!data && !failed && (
+        <div role="status" className="flex gap-3">
+          <span className="sr-only">Carregando os comentários</span>
+          <span className="size-10 shrink-0 rounded-full bg-b3 motion-safe:animate-pulse" />
+          <span className="h-32 flex-1 rounded-2xl bg-b3 motion-safe:animate-pulse" />
+        </div>
+      )}
 
       {data && (
         <>
-          {canWrite ? (
-            <CommentForm postId={postId} parent={null} label={`Comentar como @${data.me!.nickname}`} onSent={load} />
+          {me ? (
+            <CommentForm postId={postId} parent={null} me={me} onSent={load} />
           ) : (
             <Invite me={data.me} slug={slug} />
           )}
@@ -86,11 +95,11 @@ export default function Comments({ postId, slug }: { postId: number; slug: strin
                       {thread.replies.map((reply) => (
                         <Item key={reply.id} comment={reply} thread={thread.id} {...itemProps} />
                       ))}
-                      {replyTo === thread.id && canWrite && (
+                      {replyTo === thread.id && me && (
                         <CommentForm
                           postId={postId}
                           parent={thread.id}
-                          label="Sua resposta"
+                          me={me}
                           autoFocus
                           onCancel={() => setReplyTo(null)}
                           onSent={async () => {
@@ -139,17 +148,18 @@ function Invite({ me, slug }: { me: CommentsResponse['me']; slug: string }) {
   )
 }
 
+// Tem o formato de um comentário pronto: a pessoa já vê como vai aparecer.
 function CommentForm({
   postId,
   parent,
-  label,
+  me,
   autoFocus,
   onSent,
   onCancel,
 }: {
   postId: number
   parent: number | null
-  label: string
+  me: Me
   autoFocus?: boolean
   onSent: () => Promise<void>
   onCancel?: () => void
@@ -172,38 +182,54 @@ function CommentForm({
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
-      <label htmlFor={id} className="text-sm text-c5">
-        {label}
-      </label>
-      <textarea
-        id={id}
-        value={text}
-        onChange={(e) => setText(e.target.value)}
-        required
-        autoFocus={autoFocus}
-        maxLength={COMMENT_MAX}
-        rows={parent ? 3 : 4}
-        className="w-full rounded-xl border border-b4 bg-b2 px-4 py-3 text-base text-c1 focus:border-c5 focus:outline-none"
-      />
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
-        <button type="submit" disabled={pending || !text.trim()} className="h-11 rounded-xl bg-P4 px-6 font-medium text-c1 transition-opacity disabled:opacity-40">
-          {pending ? 'Enviando…' : parent ? 'Responder' : 'Comentar'}
-        </button>
-        {onCancel && (
-          <button type="button" onClick={onCancel} className={linkClass}>
-            Cancelar
-          </button>
-        )}
-        {text.length > COMMENT_MAX - 200 && (
-          <span className="font-mono text-xs text-c5">
-            {text.length}/{COMMENT_MAX}
-          </span>
-        )}
+    <form onSubmit={submit} className="flex gap-3">
+      <HelmetAvatar avatar={me.avatar} className="size-10 shrink-0" />
+      <div className="min-w-0 flex-1">
+        <div className="rounded-2xl border border-b4 bg-b2 transition-colors focus-within:border-c5">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 px-4 pt-3 text-sm text-c5">
+            <span className="font-medium break-all text-c1">@{me.nickname}</span>
+            <PrimaOraBadge number={me.founder} short />
+            {!me.avatar && !text && (
+              <Link href="/conta#capacete" prefetch={false} className={linkClass}>
+                Escolher capacete
+              </Link>
+            )}
+          </p>
+          <label htmlFor={id} className="sr-only">
+            {parent ? 'Sua resposta' : 'Seu comentário'}
+          </label>
+          {/* field-sizing: o campo cresce com o texto. Navegador antigo ignora e mostra a barra de rolagem. */}
+          <textarea
+            id={id}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            required
+            autoFocus={autoFocus}
+            maxLength={COMMENT_MAX}
+            rows={2}
+            placeholder={parent ? 'Escreva sua resposta' : 'Puxe a resenha'}
+            className="field-sizing-content block max-h-80 min-h-18 w-full resize-none bg-transparent px-4 py-2 text-base text-c1 placeholder:text-c5 focus:outline-none"
+          />
+          <div className="flex items-center justify-end gap-x-4 px-3 pb-3 text-sm">
+            {text.length > COMMENT_MAX - 200 && (
+              <span className="mr-auto pl-1 font-mono text-xs text-c5">
+                {text.length}/{COMMENT_MAX}
+              </span>
+            )}
+            {onCancel && (
+              <button type="button" onClick={onCancel} className={`${linkClass} h-11 px-1`}>
+                Cancelar
+              </button>
+            )}
+            <button type="submit" disabled={pending || !text.trim()} className="h-11 rounded-xl bg-P4 px-6 font-medium text-c1 transition-opacity disabled:opacity-40">
+              {pending ? 'Enviando…' : parent ? 'Responder' : 'Comentar'}
+            </button>
+          </div>
+        </div>
+        <p aria-live="polite" className="mt-2 text-sm text-P4 empty:hidden">
+          {error}
+        </p>
       </div>
-      <p aria-live="polite" className="text-sm text-P4 empty:hidden">
-        {error}
-      </p>
     </form>
   )
 }

@@ -8,7 +8,8 @@ import { payload } from '@/lib/payload'
 const headers = { 'Cache-Control': 'private, no-store' }
 
 export type CommentsResponse = Awaited<ReturnType<typeof getComments>> & {
-  me: { nickname: string | null; blocked: boolean } | null // null = visitante
+  // Você, para o campo de comentar já mostrar o seu capacete e o seu nickname. null = visitante.
+  me: { nickname: string | null; blocked: boolean; avatar: string | null; founder: number | null } | null
 }
 
 export async function GET(request: NextRequest) {
@@ -28,7 +29,9 @@ export async function GET(request: NextRequest) {
   return NextResponse.json(
     {
       ...(await getComments(p, postId, fan?.id ?? null)),
-      me: user ? { nickname: fan?.handle ?? null, blocked: Boolean(fan?.blocked) } : null,
+      me: user
+        ? { nickname: fan?.handle ?? null, blocked: Boolean(fan?.blocked), avatar: fan?.avatar ?? null, founder: fan?.founderNumber ?? null }
+        : null,
     } satisfies CommentsResponse,
     { headers },
   )
