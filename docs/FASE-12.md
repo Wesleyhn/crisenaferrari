@@ -137,3 +137,24 @@ torcedores ganham um número, um selo e um capacete só deles. É grátis e não
 - **Um aviso só** (`src/lib/home-notice.ts`, com testes): piloto, palpite, capacete novo, equipe, nesta ordem.
 - **`cache()` do React**: o aviso e o cartão do bolão pedem os mesmos dados, e a busca acontece uma vez por visita.
 - Bloco novo: envolva em `<Block id what skeleton>` em `inicio/page.tsx` e some uma linha em `SECTIONS`.
+
+## Primeiro acesso guiado
+
+Conta nova cai em `/boas-vindas`: piloto, nickname e palpite, um passo por vez, e termina na home já preenchida.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/welcome.ts` | Qual é o próximo passo (testes em `welcome.test.ts`) |
+| `src/lib/welcome-db.ts` | O que a conta já fez e se há GP com palpites abertos |
+| `src/app/(site)/boas-vindas/` | A página, os formulários de cada passo e as Server Actions |
+| `src/app/auth/callback/route.ts` | Manda para lá quem entra sem piloto escolhido |
+
+- **Nada guarda o progresso**: o passo sai dos próprios dados (tem piloto? tem nickname? já palpitou?). Saiu sem
+  escolher o piloto? O próximo login volta para cá. Já tinha piloto? Vai para a home, e o aviso do alto lembra o resto.
+- Quem entrou por um link que pede uma página (`?next=/bolao`) vai para ela, não para o primeiro acesso.
+- **O passo fica no endereço** (`?passo=2`), então o botão Voltar do navegador funciona.
+- **Cada passo grava só o seu campo.** O formulário de Minha conta grava tudo de uma vez; aqui isso apagaria o resto.
+- Pular é permitido. Sem nickname não há palpite, então quem pula o passo 2 vai direto para a home.
+- Sem GP aberto, são só dois passos.
+- **Mesmo formulário, outra ação**: `PickForm` recebe `submit`. No bolão ele salva e fica; aqui, salva e vai para a home.
+- `redirect()` funciona lançando um erro: dentro de um `try`, o `catch` o engoliria.

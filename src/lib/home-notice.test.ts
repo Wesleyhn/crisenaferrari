@@ -19,7 +19,7 @@ test('tudo em dia (ou conta bloqueada): nenhum aviso', () => {
 
 test('o mais importante vem primeiro: piloto, palpite, capacete, equipe', () => {
   const all = { hasDriver: false, race: { ...base.race!, picked: false }, newHelmet: 'Bahrein', team: { name: 'Ferrari', chosen: false } }
-  assert.equal(href(all), '/conta#pilotos')
+  assert.equal(href(all), '/boas-vindas')
   assert.equal(href({ ...all, hasDriver: true }), '/bolao')
   assert.equal(href({ ...all, hasDriver: true, race: base.race }), '/conta#capacete')
   assert.equal(href({ ...all, hasDriver: true, race: base.race, newHelmet: null }), '/conta#pilotos')

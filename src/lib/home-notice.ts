@@ -13,7 +13,7 @@ export type NoticeInput = {
 export function homeNotice(o: NoticeInput): Notice | null {
   if (o.blocked) return null
   if (!o.hasDriver) {
-    return { text: 'Escolha o seu piloto principal', detail: 'Os números dele aparecem aqui, e você ganha o capacete.', href: '/conta#pilotos', action: 'Escolher piloto' }
+    return { text: 'Escolha o seu piloto principal', detail: 'Os números dele aparecem aqui, e você ganha o capacete.', href: '/boas-vindas', action: 'Escolher piloto' }
   }
   if (o.race && !o.race.picked) {
     // Sem nickname não dá para palpitar: ele é o nome no ranking.

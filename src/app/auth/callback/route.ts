@@ -1,6 +1,7 @@
 import type { EmailOtpType } from '@supabase/supabase-js'
 import { NextResponse, type NextRequest } from 'next/server'
 import { ensureFan, safeNext, toAuthUser } from '@/lib/fans'
+import { PATH } from '@/lib/welcome'
 import { createClient } from '@/lib/supabase/server'
 
 // Para onde o torcedor volta depois de entrar. Chega aqui de dois jeitos:
@@ -34,7 +35,7 @@ export async function GET(request: NextRequest) {
   const fan = await ensureFan(toAuthUser(data.user)) // primeiro login: cria o perfil
 
   // Pediu uma página específica? Vai para ela. Se não: quem ainda não escolheu o
-  // piloto completa o perfil em /conta; quem já escolheu vai direto para a home.
-  const next = requestedNext ? safeNext(requestedNext) : fan.favoriteDriver ? '/' : '/conta'
+  // piloto faz o primeiro acesso guiado; quem já escolheu vai direto para a home.
+  const next = requestedNext ? safeNext(requestedNext) : fan.favoriteDriver ? '/' : PATH
   return NextResponse.redirect(new URL(next, request.url))
 }

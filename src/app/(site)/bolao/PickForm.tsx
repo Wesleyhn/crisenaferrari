@@ -5,14 +5,15 @@ import type { PickState } from '@/lib/pool/save'
 import { DNF, LAST_POSITION, type Pick } from '@/lib/pool/score'
 import { submitPick } from './actions'
 
-type Props = { raceId: number; drivers: { id: number; label: string }[]; ferraris: { id: number; name: string }[]; pick: Pick | null }
+type Props = { raceId: number; drivers: { id: number; label: string }[]; ferraris: { id: number; name: string }[]; pick: Pick | null; submit?: typeof submitPick }
 
 const selectClass = 'h-12 w-full rounded-xl border border-b4 bg-b2 px-4 text-c1 focus:border-c5 focus:outline-none'
 const legendClass = 'mb-2 text-sm text-c5'
 const positions = Array.from({ length: LAST_POSITION }, (_, i) => i + 1)
 
-export default function PickForm({ raceId, drivers, ferraris, pick }: Props) {
-  const [state, action, pending] = useActionState<PickState, FormData>(submitPick, {})
+// submit: no primeiro acesso (/boas-vindas), salvar também leva para a home.
+export default function PickForm({ raceId, drivers, ferraris, pick, submit = submitPick }: Props) {
+  const [state, action, pending] = useActionState<PickState, FormData>(submit, {})
 
   // Palpite antigo, sem nomes: os campos das Ferraris começam vazios e a página explica.
   const unnamed = pick?.ferraris.some((f) => f.driver === null) ? pick.ferraris : null

@@ -9,6 +9,7 @@ import { MAX_OTHER_DRIVERS } from '@/lib/fan-limits'
 import { teamLocked } from '@/lib/driver-lock'
 import { deleteFanAccount, ensureFan, getAuthUser } from '@/lib/fans'
 import { cleanNickname, nicknameProblem } from '@/lib/nickname'
+import { nicknameTaken, takenMessage } from '@/lib/nickname-db'
 import { payload } from '@/lib/payload'
 import { createClient } from '@/lib/supabase/server'
 
@@ -38,10 +39,8 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
   const problem = nicknameProblem(handle)
   // Quem já tem um nickname fora das regras atuais pode continuar com ele.
   if (problem && handle !== fan.handle) return { error: problem }
-  const isTaken = async () =>
-    (await p.count({ collection: 'fans', where: { handle: { equals: handle }, id: { not_equals: fan.id } } })).totalDocs > 0
-  const taken = { error: `@${handle} já tem dono. Escolha outro nickname.` }
-  if (await isTaken()) return taken
+  const taken = { error: takenMessage(handle) }
+  if (await nicknameTaken(p, handle, fan.id)) return taken
 
   // Os ids dos pilotos vêm do navegador: conferimos se existem mesmo, sem repetir.
   const toId = (value: FormDataEntryValue | null) => (value ? Number(value) : null)
@@ -122,7 +121,7 @@ export async function updateProfile(_prev: ProfileState, formData: FormData): Pr
     })
   } catch (err) {
     // Duas pessoas pediram o mesmo nickname no mesmo instante: o banco só aceita a primeira.
-    if (await isTaken()) return taken
+    if (await nicknameTaken(p, handle, fan.id)) return taken
     throw err
   }
   // Continua em Minha conta: refresh() redesenha a página com o que ficou gravado.
