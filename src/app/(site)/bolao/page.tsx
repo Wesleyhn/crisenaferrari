@@ -18,6 +18,7 @@ import { MIN_PLAYERS } from '@/lib/pool/duel'
 import { getDuel, getPool, type Entry, type RankRow } from '@/lib/pool/queries'
 import { POINTS, POOL_HOOK, POOL_INVITE, closesAt, ferrariText } from '@/lib/pool/score'
 import PickForm from './PickForm'
+import SharePick from './SharePick'
 
 export const metadata: Metadata = {
   title: 'Bolão',
@@ -43,7 +44,7 @@ export default async function PoolPage() {
   const fan = user ? await ensureFan(user) : null
   const [season, drivers] = await Promise.all([getCurrentSeason(), getAllDrivers()])
   const p = await payload()
-  const [{ open, mine, ranking, last }, duel] = await Promise.all([getPool(p, season, fan?.id ?? null), getDuel(p, season)])
+  const [{ open, mine, mineDoc, ranking, last }, duel] = await Promise.all([getPool(p, season, fan?.id ?? null), getDuel(p, season)])
   // A torcida de quem está vendo: a equipe escolhida ou, sem escolha, a do piloto principal.
   const favorite = fan?.favoriteDriver && typeof fan.favoriteDriver === 'object' ? fan.favoriteDriver.id : fan?.favoriteDriver
   const myTeam = asTeam(fan?.favoriteTeam)?.id ?? asTeam(drivers.find((d) => d.id === favorite)?.team)?.id ?? null
@@ -118,8 +119,11 @@ export default async function PoolPage() {
                       </Link>
                     </div>
                   ) : (
-                    // key: GP novo = formulário novo, sem sobrar escolha do anterior.
-                    <PickForm key={open.id} raceId={open.id} drivers={options} ferraris={ferraris} pick={mine} />
+                    <>
+                      {/* key: GP novo = formulário novo, sem sobrar escolha do anterior. */}
+                      <PickForm key={open.id} raceId={open.id} drivers={options} ferraris={ferraris} pick={mine} />
+                      {mineDoc && <SharePick doc={mineDoc} race={open.name} />}
+                    </>
                   )}
                 </>
               ) : (

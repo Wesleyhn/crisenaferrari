@@ -7,6 +7,7 @@ import Footer from '@/components/Footer'
 import Header from '@/components/Header'
 import PostsSection from '@/components/PostsSection'
 import SectionNav from '@/components/SectionNav'
+import Share from '@/components/Share'
 import PostTopics from '@/components/f1/PostTopics'
 import { siteUrl } from '@/lib/newsletter/token'
 import {
@@ -24,7 +25,6 @@ import Comments from './Comments'
 import Poll from './Poll'
 import Reactions from './Reactions'
 import ReadingBar from './ReadingBar'
-import Share from './Share'
 
 // [slug] entre colchetes é uma rota dinâmica: /blog/qualquer-coisa cai aqui,
 // e o valor chega em `params.slug`.

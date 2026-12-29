@@ -279,3 +279,21 @@ no fim do texto, antes das reações. O resultado aparece depois do voto, no tot
 - **Link direto para a enquete**: o endereço do post com `#enquete` no fim.
 - **Convite do bolão**: `POOL_HOOK` e `POOL_INVITE` (`src/lib/pool/score.ts`), usados na página, na home e na prévia.
 - **Prévia do link do bolão**: `src/app/(site)/bolao/opengraph-image.tsx` mostra o GP aberto e o capacete dele.
+
+## Compartilhar o palpite
+
+Quem já palpitou vê "Desafie a sua torcida" na página do bolão: WhatsApp, X, copiar o link ou baixar a imagem.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/pool/share.ts` | Monta e confere o link secreto (testes em `share.test.ts`) |
+| `src/lib/pool/shared-pick.ts` | Busca o palpite do link, só com o que pode ser público |
+| `src/app/(site)/palpite/[token]/page.tsx` | A página que o link abre, com o convite |
+| `src/app/(site)/palpite/[token]/imagem/route.tsx` | O cartão em PNG |
+
+- **Palpite aberto é segredo**, menos para quem recebe o link. O endereço leva uma assinatura (HMAC) feita com o
+  `PAYLOAD_SECRET`: trocar o número não abre o palpite de outra pessoa. É a mesma ideia do descadastro da newsletter.
+- **Nada novo no banco**: a assinatura é calculada na hora. Se o `PAYLOAD_SECRET` mudar, os links antigos param.
+- **`?v=` no fim do link**: o X e o WhatsApp guardam a prévia de cada endereço. Trocou o palpite, muda o endereço, e a
+  prévia sai nova. Um link antigo também mostra o palpite atual.
+- **`ScrollToHash`**: numa página com `loading.tsx`, o navegador procura o `#trecho` antes de ele existir.

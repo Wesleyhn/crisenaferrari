@@ -9,7 +9,7 @@ import { closesAt, outcomeFrom, rank, scorePick, type Pick, type Score } from '.
 
 const idOf = (v: number | { id: number }) => (typeof v === 'object' ? v.id : v)
 
-const toPick = (d: Prediction): Pick => ({
+export const toPick = (d: Prediction): Pick => ({
   podium: [idOf(d.first), idOf(d.second), idOf(d.third)],
   pole: idOf(d.pole),
   ferraris: [
@@ -109,6 +109,7 @@ export async function getPool(p: Payload, season: number, fanId: number | null, 
   return {
     open,
     mine: mine?.docs[0] ? toPick(mine.docs[0]) : null,
+    mineDoc: mine?.docs[0] ? { id: mine.docs[0].id, updatedAt: mine.docs[0].updatedAt } : null, // para o link de compartilhar
     ranking: rank([...totals.values()].sort(byName)) as RankRow[],
     last: last
       ? {

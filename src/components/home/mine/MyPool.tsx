@@ -86,12 +86,19 @@ export default async function MyPool({ fan }: { fan: Fan }) {
             ))}
           </dl>
 
-          <Link
-            href={open && !fan.handle ? '/conta#nickname' : '/bolao'}
-            className={`${button} ${open && !mine ? 'bg-P4 transition-opacity hover:opacity-90' : 'border border-b4 transition-colors hover:border-c5'}`}
-          >
-            {!open ? 'Ver o bolão' : !fan.handle ? 'Escolher nickname para jogar' : mine ? 'Ver ou trocar o palpite' : 'Dar o meu palpite'}
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <Link
+              href={open && !fan.handle ? '/conta#nickname' : '/bolao'}
+              className={`${button} ${open && !mine ? 'bg-P4 transition-opacity hover:opacity-90' : 'border border-b4 transition-colors hover:border-c5'}`}
+            >
+              {!open ? 'Ver o bolão' : !fan.handle ? 'Escolher nickname para jogar' : mine ? 'Ver ou trocar o palpite' : 'Dar o meu palpite'}
+            </Link>
+            {open && mine && (
+              <Link href="/bolao#compartilhar" className="py-2 text-sm text-c1 underline transition-colors hover:text-P4">
+                Compartilhar
+              </Link>
+            )}
+          </div>
         </div>
 
         {teams.length > 0 && (

@@ -10,7 +10,7 @@ export const metadata: Metadata = {
 }
 
 // Atualize a data sempre que mudar o texto (a LGPD pede transparência sobre mudanças).
-const UPDATED_AT = '28 de dezembro de 2026'
+const UPDATED_AT = '29 de dezembro de 2026'
 // Canal para pedidos sobre dados pessoais (LGPD, art. 18).
 const CONTACT = { label: 'mensagem direta no Instagram @criseferrari', href: 'https://www.instagram.com/criseferrari/' }
 
@@ -44,7 +44,8 @@ const sections: { title: string; body: React.ReactNode }[] = [
           </li>
           <li>
             <strong>Seus palpites no bolão</strong>, se você jogar. Enquanto um GP está aberto, eles só entram na
-            soma do gráfico de palpites mais feitos, sem nomes. Depois que fecha, aparecem na página do bolão com seu
+            soma do gráfico de palpites mais feitos, sem nomes. A exceção é você compartilhar o seu: quem tiver o link vê
+            o palpite, seu nickname e seu avatar, mesmo antes do prazo. Depois que fecha, aparecem na página do bolão com seu
             nickname, seu avatar e seus pontos.
           </li>
           <li>
