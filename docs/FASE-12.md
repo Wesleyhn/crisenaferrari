@@ -270,3 +270,12 @@ no fim do texto, antes das reações. O resultado aparece depois do voto, no tot
   torcida mostrada também sai: senão, bastaria subtrair do total para descobrir como eles votaram.
 - **Resultado só depois do voto**: o servidor nem manda os números antes. Esconder só na tela não esconderia de verdade.
 - **Validação num lugar só**: `pollProblem` confere a enquete inteira ao publicar. Um rascunho pode ficar pela metade.
+
+## Convites que não perdem ninguém no caminho
+
+- **Conta criada por um post ou pelo bolão** passa antes pela escolha do piloto, só esse passo, e volta para onde
+  estava. Sem piloto, o voto e o palpite não entram em nenhuma torcida. `returnTo` (`src/lib/welcome.ts`) diz quais
+  endereços valem; `src/app/auth/callback/route.ts` decide o destino.
+- **Link direto para a enquete**: o endereço do post com `#enquete` no fim.
+- **Convite do bolão**: `POOL_HOOK` e `POOL_INVITE` (`src/lib/pool/score.ts`), usados na página, na home e na prévia.
+- **Prévia do link do bolão**: `src/app/(site)/bolao/opengraph-image.tsx` mostra o GP aberto e o capacete dele.

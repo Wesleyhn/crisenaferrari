@@ -8,7 +8,7 @@ import { cleanNickname, nicknameProblem } from '@/lib/nickname'
 import { nicknameTaken, takenMessage } from '@/lib/nickname-db'
 import { payload } from '@/lib/payload'
 import type { PickState } from '@/lib/pool/save'
-import { PATH, nextStep, stepHref } from '@/lib/welcome'
+import { PATH, nextStep, returnTo, stepHref } from '@/lib/welcome'
 import { getWelcome } from '@/lib/welcome-db'
 import type { Fan } from '@/payload-types'
 import { submitPick } from '../bolao/actions'
@@ -41,7 +41,8 @@ export async function saveDriver(_prev: StepState, form: FormData): Promise<Step
   if (!docs[0] || !helmet) return { error: 'Piloto inválido.' }
 
   const current = fan.favoriteDriver && typeof fan.favoriteDriver === 'object' ? fan.favoriteDriver : null
-  if (current?.id === id) return goAfter(1, fan)
+  const back = returnTo(form.get('next'))
+  if (current?.id === id) return back ? redirect(back) : goAfter(1, fan)
   // Depois do 1º GP, trocar gasta a troca do ano. A pergunta "tem certeza?" fica em Minha conta.
   if ((await getDriverLock(p, fan, current)).status !== 'free') return { error: 'A temporada já começou: para trocar de piloto principal, use Minha conta.' }
 
@@ -53,7 +54,7 @@ export async function saveDriver(_prev: StepState, form: FormData): Promise<Step
     id: fan.id,
     data: { favoriteDriver: id, otherDrivers: others, ...(!keeps && { avatar: helmet }) },
   })
-  return goAfter(1, saved)
+  return back ? redirect(back) : goAfter(1, saved)
 }
 
 export async function saveNickname(_prev: StepState, form: FormData): Promise<StepState> {

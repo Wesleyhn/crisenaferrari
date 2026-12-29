@@ -7,7 +7,8 @@ import { saveDriver, type StepState } from './actions'
 export type DriverCard = { id: number; name: string; helmet: string; color: string }
 
 // Cada piloto é um rádio escondido dentro de um cartão: funciona com o teclado e com leitor de tela.
-export default function DriverStep({ drivers, value }: { drivers: DriverCard[]; value: number | null }) {
+// next: para onde voltar depois de escolher (vazio = o próximo passo).
+export default function DriverStep({ drivers, value, next }: { drivers: DriverCard[]; value: number | null; next: string | null }) {
   const [state, action, pending] = useActionState<StepState, FormData>(saveDriver, {})
   const [chosen, setChosen] = useState(value)
   const name = drivers.find((d) => d.id === chosen)?.name
@@ -20,6 +21,7 @@ export default function DriverStep({ drivers, value }: { drivers: DriverCard[]; 
         startTransition(() => action(data))
       }}
     >
+      {next && <input type="hidden" name="next" value={next} />}
       <fieldset>
         <legend className="sr-only">Piloto principal</legend>
         <div className="grid grid-cols-6 gap-3 max-lg:grid-cols-4 max-sm:grid-cols-3 max-sm:gap-2">

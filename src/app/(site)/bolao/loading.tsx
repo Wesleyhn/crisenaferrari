@@ -1,7 +1,7 @@
 import Header from '@/components/Header'
 import { Heartbeat, bar } from '@/components/home/mine/Skeletons'
 import PageIntro from '@/components/PageIntro'
-import { MAX_POINTS } from '@/lib/pool/score'
+import { POOL_HOOK, POOL_INVITE } from '@/lib/pool/score'
 
 const card = 'rounded-2xl border border-b4 bg-b2 p-6 max-md:p-4'
 const Field = ({ className = '' }: { className?: string }) => (
@@ -18,7 +18,7 @@ export default function Loading() {
       <Header />
       <main className="container m-auto flex-1 px-4 py-12 max-md:py-8">
         <PageIntro eyebrow="Temporada" title="Bolão.">
-          Palpite no pódio, em quem larga em 1º e em onde chegam as Ferraris. Até {MAX_POINTS} pontos por GP.
+          <strong className="font-medium text-c1">{POOL_HOOK}</strong> {POOL_INVITE}
         </PageIntro>
         <p role="status" className="sr-only">
           Carregando o bolão…

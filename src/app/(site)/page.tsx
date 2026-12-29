@@ -89,7 +89,7 @@ export default async function Home() {
             A paixão nos move.
           </h1>
           <p className="fade-in stagger-3 font-sans text-sm text-c5">
-            O corno do ADM 2 ainda está desenvolvendo esse site. Aguardem novidades.
+            A casa de quem sofre com a Ferrari, com a porta aberta para as outras torcidas. Crie sua conta grátis, escolha seu piloto e entre na disputa.
           </p>
           {/* O convite do grupo fica em Minha conta: só entra quem tem conta no site. */}
           <div className="fade-in stagger-4 mt-8 flex flex-wrap items-center gap-x-6 gap-y-4">

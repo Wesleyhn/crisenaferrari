@@ -48,9 +48,9 @@ export default function Poll({ postId, slug, question, options }: Props) {
 
   const results = changing ? null : data?.results
   return (
-    <section aria-labelledby="enquete" className="mt-10 rounded-2xl border border-b4 bg-b2 p-6 font-sans max-md:p-5">
+    <section id="enquete" aria-labelledby="titulo-enquete" className="mt-10 scroll-mt-20 rounded-2xl border border-b4 bg-b2 p-6 font-sans max-md:p-5">
       <p className="text-xs tracking-widest text-c5 uppercase">Enquete</p>
-      <h2 id="enquete" className="mt-2 font-display text-3xl font-semibold text-balance text-c1 max-md:text-2xl">
+      <h2 id="titulo-enquete" className="mt-2 font-display text-3xl font-semibold text-balance text-c1 max-md:text-2xl">
         {question}
       </h2>
 
@@ -90,7 +90,7 @@ export default function Poll({ postId, slug, question, options }: Props) {
         )}
       </div>
       <div role="status" className="mt-2 text-sm text-c5 empty:hidden">
-        {invite ? <AccountInvite slug={slug} action="Votar" /> : error}
+        {invite ? <AccountInvite slug={slug} action="Votar" anchor="enquete" /> : error}
       </div>
     </section>
   )

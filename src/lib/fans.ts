@@ -77,7 +77,8 @@ export async function deleteFanAccount(authId: string) {
 // nunca "https://outro-site" ou "//outro-site": isso evita o golpe do "open redirect",
 // em que um link nosso levaria a vítima para uma página falsa.
 export function safeNext(next: string | null | undefined, fallback = '/conta') {
-  if (!next || !next.startsWith('/') || next.startsWith('//') || next.startsWith('/\\')) return fallback
+  // Barra invertida e tabulação também não: o navegador lê "/\site" e "/<tab>/site" como "//site".
+  if (!next || !next.startsWith('/') || next.startsWith('//') || /[\\\u0000-\u001f]/.test(next)) return fallback
   return next
 }
 

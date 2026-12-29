@@ -16,12 +16,14 @@ import { ferrariLineup } from '@/lib/pool/lineup'
 import { getPopularPicks } from '@/lib/pool/popular-query'
 import { MIN_PLAYERS } from '@/lib/pool/duel'
 import { getDuel, getPool, type Entry, type RankRow } from '@/lib/pool/queries'
-import { MAX_POINTS, POINTS, closesAt, ferrariText } from '@/lib/pool/score'
+import { POINTS, POOL_HOOK, POOL_INVITE, closesAt, ferrariText } from '@/lib/pool/score'
 import PickForm from './PickForm'
 
 export const metadata: Metadata = {
   title: 'Bolão',
-  description: 'Palpite no pódio, em quem larga em 1º e na posição das Ferraris em cada GP e dispute o ranking.',
+  description: POOL_INVITE,
+  // A imagem vem de opengraph-image.tsx, ao lado deste arquivo.
+  openGraph: { type: 'website', locale: 'pt_BR', siteName: 'Crise na Ferrari', title: POOL_HOOK, description: POOL_INVITE },
 }
 
 const rules = [
@@ -61,7 +63,7 @@ export default async function PoolPage() {
       <Header still />
       <main className="container m-auto flex-1 px-4 py-12 max-md:py-8">
         <PageIntro eyebrow={`Temporada ${open?.season ?? season}`} title="Bolão." still>
-          Palpite no pódio, em quem larga em 1º e em onde chegam as Ferraris. Até {MAX_POINTS} pontos por GP.
+          <strong className="font-medium text-c1">{POOL_HOOK}</strong> {POOL_INVITE}
         </PageIntro>
 
         <div className="grid items-start gap-10 lg:grid-cols-[3fr_2fr]">
@@ -96,7 +98,7 @@ export default async function PoolPage() {
                   )}
                   {!fan ? (
                     <div className="font-sans">
-                      <p className="mb-4 text-c5">Para jogar, entre com a sua conta de torcedor. É grátis.</p>
+                      <p className="mb-4 text-c5">Ferrarista ou rival, todo mundo palpita sobre a Ferrari e pontua para a própria torcida. Para jogar, entre com a sua conta. É grátis.</p>
                       <div className="flex flex-wrap gap-3">
                         <Link href="/entrar?modo=criar&next=/bolao" className="flex h-12 items-center rounded-xl bg-P4 px-6 font-medium text-c1">
                           Criar conta

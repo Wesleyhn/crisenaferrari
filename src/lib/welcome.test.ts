@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { currentStep, nextStep, stepHref, type Welcome } from './welcome.ts'
+import { currentStep, nextStep, returnTo, stepHref, type Welcome } from './welcome.ts'
 
 const fresh: Welcome = { hasDriver: false, hasNickname: false, canPick: true, picked: false }
 
@@ -27,4 +27,9 @@ test('passo do endereço: vale se fizer sentido; senão, o que falta', () => {
   assert.equal(currentStep('9', { ...fresh, hasDriver: true }), 2)
   assert.equal(stepHref(null), '/')
   assert.equal(stepHref(2), '/boas-vindas?passo=2')
+})
+
+test('só volta para um post ou para o bolão', () => {
+  for (const ok of ['/blog/a-ferrari-bateu', '/blog/a-ferrari-bateu#enquete', '/bolao']) assert.equal(returnTo(ok), ok)
+  for (const no of [null, '', '/conta', '/parceiro/x', '//site.com', '/blog/../conta', '/blog/x?y=1', '/bolao.site.com', 'https://site.com/bolao']) assert.equal(returnTo(no), null)
 })

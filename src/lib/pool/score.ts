@@ -15,6 +15,11 @@ export const POINTS = {
 
 export const MAX_POINTS = POINTS.podiumExact * 3 + POINTS.pole + POINTS.ferrariExact * 2
 
+// O convite, igual na página, no molde de carregamento e na prévia do link. A Ferrari está no palpite de todos,
+// inclusive no de quem torce para outra equipe: é a graça do bolão daqui.
+export const POOL_HOOK = 'Você entende mais que a estratégia da Ferrari?'
+export const POOL_INVITE = `Palpite no pódio, em quem larga em 1º e no tamanho da crise: onde chegam as duas Ferraris. Até ${MAX_POINTS} pontos por GP, torça você para quem torcer.`
+
 // Posição 0 = "não termina a corrida".
 export const DNF = 0
 export const LAST_POSITION = 22 // 11 equipes, 2 carros cada

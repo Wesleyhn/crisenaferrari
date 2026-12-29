@@ -9,7 +9,7 @@ import { payload } from '@/lib/payload'
 import { getPopularPicks } from '@/lib/pool/popular-query'
 import { getDuel } from '@/lib/pool/queries'
 import { findOpenRace } from '@/lib/pool/save'
-import { MAX_POINTS, closesAt } from '@/lib/pool/score'
+import { MAX_POINTS, POOL_HOOK, closesAt } from '@/lib/pool/score'
 
 // Convite para o bolão na home: qual GP está aberto, até quando e os palpites mais feitos.
 // O gráfico só aparece com palpites suficientes (MIN_PICKS), como na página do bolão.
@@ -28,14 +28,14 @@ export default async function PoolCard() {
           <span>
             <span className="flex items-center gap-3 font-sans text-xs tracking-widest text-c5 uppercase">
               <span className="size-2 rounded-full bg-P4" aria-hidden="true" />
-              Bolão {race ? '· palpites abertos' : ''}
+              Bolão {race ? `· ${race.name} aberto` : ''}
             </span>
             <span className="mt-2 block font-display text-4xl font-bold text-c1 max-md:text-3xl">
-              {race ? `Dê o seu palpite: ${race.name}` : 'Você entende mais que a estratégia da Ferrari?'}
+              {POOL_HOOK}
             </span>
             <span className="mt-1 block font-sans text-sm text-c5">
               {race
-                ? `Até ${formatDayLong(closesAt(race))}, ${formatTime(closesAt(race))} (Brasília). Vale até ${MAX_POINTS} pontos.`
+                ? `Ferrarista ou rival, dê o seu palpite no pódio e no tamanho da crise até ${formatDayLong(closesAt(race))}, ${formatTime(closesAt(race))} (Brasília). Vale até ${MAX_POINTS} pontos.`
                 : 'Palpite no pódio e na posição das Ferraris. Abre com o próximo GP; veja como funciona.'}
             </span>
             {edition && (

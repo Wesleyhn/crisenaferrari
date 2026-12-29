@@ -11,7 +11,7 @@ import { ensureFan, getAuthUser } from '@/lib/fans'
 import { payload } from '@/lib/payload'
 import { ferrariLineup } from '@/lib/pool/lineup'
 import { MAX_POINTS, closesAt } from '@/lib/pool/score'
-import { PATH, currentStep, nextStep, stepHref, type Step } from '@/lib/welcome'
+import { PATH, currentStep, nextStep, returnTo, stepHref, type Step } from '@/lib/welcome'
 import { getWelcome } from '@/lib/welcome-db'
 import PickForm from '../bolao/PickForm'
 import DriverStep from './DriverStep'
@@ -28,12 +28,15 @@ const TITLES: Record<Step, string> = {
 
 // O primeiro acesso, em até três passos. Quem escolhe o destino de uma conta nova é /auth/callback.
 // Quem já fez tudo e abre este endereço vai para a home.
-export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ passo?: string }> }) {
+export default async function WelcomePage({ searchParams }: { searchParams: Promise<{ passo?: string; next?: string }> }) {
   const user = await getAuthUser()
   if (!user) redirect(`/entrar?next=${PATH}`)
-  const [fan, drivers, { passo }] = await Promise.all([ensureFan(user), getAllDrivers(), searchParams])
+  const [fan, drivers, { passo, next }] = await Promise.all([ensureFan(user), getAllDrivers(), searchParams])
   const { race, state } = await getWelcome(await payload(), fan)
-  const step = fan.blocked ? null : currentStep(passo, state)
+  // Veio de um post ou do bolão: só o piloto, e de volta para lá.
+  const back = returnTo(next)
+  if (back && (fan.blocked || state.hasDriver)) redirect(back)
+  const step = fan.blocked ? null : back ? 1 : currentStep(passo, state)
   if (!step) redirect('/')
 
   const total = state.canPick ? 3 : 2
@@ -49,19 +52,22 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
       <Header />
       <main className="container m-auto flex-1 px-4 py-10 font-sans max-md:py-6">
         <p className="text-xs tracking-widest text-c5 uppercase">
-          Passo {step} de {total}
+          {back ? 'Falta só isto' : `Passo ${step} de ${total}`}
         </p>
-        <div className="mt-3 flex gap-2" aria-hidden="true">
-          {Array.from({ length: total }, (_, i) => (
-            <span key={i} className={`h-1 w-16 rounded-full ${i < step ? 'bg-P4' : 'bg-b4'}`} />
-          ))}
-        </div>
+        {!back && (
+          <div className="mt-3 flex gap-2" aria-hidden="true">
+            {Array.from({ length: total }, (_, i) => (
+              <span key={i} className={`h-1 w-16 rounded-full ${i < step ? 'bg-P4' : 'bg-b4'}`} />
+            ))}
+          </div>
+        )}
 
         {/* key: a entrada suave se repete a cada passo */}
         <div key={step} className="motion-safe:animate-menu-in">
           <h1 className="mt-6 font-display text-6xl leading-none font-bold text-balance text-c1 max-md:text-4xl">{TITLES[step]}</h1>
           <div className="mt-4 mb-8 max-w-2xl text-c5">
-            {step === 1 && <p>Os números dele aparecem na sua página inicial, e o capacete dele vira o seu avatar. A equipe dele é a sua torcida no bolão; em Minha conta dá para mudar e seguir mais pilotos.</p>}
+            {back && <p>A equipe dele é a sua torcida no bolão e nas enquetes, e o capacete dele vira o seu avatar. Depois você volta para onde estava; em Minha conta dá para mudar.</p>}
+            {step === 1 && !back && <p>Os números dele aparecem na sua página inicial, e o capacete dele vira o seu avatar. A equipe dele é a sua torcida no bolão; em Minha conta dá para mudar e seguir mais pilotos.</p>}
             {step === 2 && <p>O nickname é o seu nome no bolão, nos comentários e no seu perfil. O seu nome de verdade e o seu e-mail nunca aparecem para os outros.</p>}
             {step === 3 && race && (
               <>
@@ -83,7 +89,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
             )}
           </div>
 
-          {step === 1 && <DriverStep drivers={grid} value={main} />}
+          {step === 1 && <DriverStep drivers={grid} value={main} next={back} />}
           {step === 2 && <NicknameStep value={fan.handle ?? ''} />}
           {step === 3 && race && (
             <div className="max-w-2xl">
@@ -107,7 +113,7 @@ export default async function WelcomePage({ searchParams }: { searchParams: Prom
               Voltar
             </Link>
           )}
-          <Link href={stepHref(nextStep(step, state))} className="underline transition-colors hover:text-c1">
+          <Link href={back ?? stepHref(nextStep(step, state))} className="underline transition-colors hover:text-c1">
             {step === 3 ? 'Deixar para depois' : 'Pular por enquanto'}
           </Link>
         </p>

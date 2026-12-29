@@ -61,7 +61,7 @@ export default function PickForm({ raceId, drivers, ferraris, pick, submit = sub
       </fieldset>
 
       <fieldset>
-        <legend className={legendClass}>Onde chegam as Ferraris</legend>
+        <legend className={legendClass}>O tamanho da crise: onde chegam as Ferraris</legend>
         <div className="grid grid-cols-2 gap-3">
           {ferraris.map((d) => (
             <label key={d.id} className="flex flex-col gap-1 text-xs text-c5">
