@@ -19,6 +19,7 @@ import { DeleteAccountForm, ProfileForm } from '../AccountForms'
 import { signOut } from '../actions'
 import Card from '../Card'
 import GroupAccess from '../GroupAccess'
+import InstallApp from '../InstallApp'
 import PrimaOra from '../PrimaOra'
 import PublicProfile from '../PublicProfile'
 
@@ -62,6 +63,7 @@ export default async function AccountPage() {
     ...(fan.blocked ? [] : [{ id: 'grupo', label: 'Grupo do WhatsApp' }]),
     ...(fan.founderNumber && !fan.blocked ? [{ id: 'prima-ora', label: 'Prima Ora' }] : []),
     ...(fan.blocked ? [] : [{ id: 'compartilhar', label: 'Perfil para compartilhar' }]),
+    { id: 'app', label: 'Instalar o app' },
     { id: 'seguranca', label: 'Senha e conta' },
   ]
 
@@ -163,6 +165,10 @@ export default async function AccountPage() {
                 <PublicProfile nickname={fan.handle ?? null} active={Boolean(fan.publicProfileAt)} />
               </Card>
             )}
+
+            <Card id="app" title="Instalar o app">
+              <InstallApp />
+            </Card>
 
             <Card id="seguranca" title="Senha e conta">
               <Link

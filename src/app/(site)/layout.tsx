@@ -1,5 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import type { Metadata, Viewport } from 'next'
+import PwaSetup from '@/components/PwaSetup'
 import { fontVariables } from '../fonts'
 import './globals.css'
 
@@ -23,6 +24,8 @@ export const metadata: Metadata = {
     apple: '/apple-touch-icon.png',
   },
   manifest: '/site.webmanifest',
+  // Instalado no iPhone: o nome embaixo do ícone e a barra do relógio preta, como o fundo do site.
+  appleWebApp: { capable: true, title: 'Crise na Ferrari', statusBarStyle: 'black' },
   openGraph: {
     type: 'website',
     locale: 'pt_BR',
@@ -52,6 +55,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="pt-BR" className={fontVariables}>
       <body>
         {children}
+        <PwaSetup />
         {/* Contagem de visitas da Vercel: sem cookies e sem identificar ninguém
             (cada visitante vira um código que muda todo dia). Só funciona no site
             publicado; no seu computador não conta nada. Os números ficam na aba
