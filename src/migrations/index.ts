@@ -26,6 +26,7 @@ import * as migration_20261227_173528_link_seta from './20261227_173528_link_set
 import * as migration_20261228_225435_em_resumo from './20261228_225435_em_resumo';
 import * as migration_20261228_230947_reacoes from './20261228_230947_reacoes';
 import * as migration_20261228_233106_enquete from './20261228_233106_enquete';
+import * as migration_20261229_131249_ligas from './20261229_131249_ligas';
 
 export const migrations = [
   {
@@ -166,6 +167,11 @@ export const migrations = [
   {
     up: migration_20261228_233106_enquete.up,
     down: migration_20261228_233106_enquete.down,
-    name: '20261228_233106_enquete'
+    name: '20261228_233106_enquete',
+  },
+  {
+    up: migration_20261229_131249_ligas.up,
+    down: migration_20261229_131249_ligas.down,
+    name: '20261229_131249_ligas'
   },
 ];

@@ -74,6 +74,8 @@ export interface Config {
     reactions: Reaction;
     'poll-votes': PollVote;
     predictions: Prediction;
+    leagues: League;
+    'league-members': LeagueMember;
     partners: Partner;
     'partner-claims': PartnerClaim;
     races: Race;
@@ -99,6 +101,8 @@ export interface Config {
     reactions: ReactionsSelect<false> | ReactionsSelect<true>;
     'poll-votes': PollVotesSelect<false> | PollVotesSelect<true>;
     predictions: PredictionsSelect<false> | PredictionsSelect<true>;
+    leagues: LeaguesSelect<false> | LeaguesSelect<true>;
+    'league-members': LeagueMembersSelect<false> | LeagueMembersSelect<true>;
     partners: PartnersSelect<false> | PartnersSelect<true>;
     'partner-claims': PartnerClaimsSelect<false> | PartnerClaimsSelect<true>;
     races: RacesSelect<false> | RacesSelect<true>;
@@ -648,6 +652,10 @@ export interface Fan {
    */
   blocked?: boolean | null;
   /**
+   * Até esta data, a pessoa pode criar ligas no bolão. Vazio = não é assinante. As ligas que ela já criou continuam depois do prazo.
+   */
+  subscriberUntil?: string | null;
+  /**
    * Selo dos 100 primeiros. O site dá o número sozinho, pela ordem de chegada.
    */
   founderNumber?: number | null;
@@ -734,6 +742,32 @@ export interface Prediction {
   ferrariBestDriver?: (number | null) | Driver;
   ferrariOther: number;
   ferrariOtherDriver?: (number | null) | Driver;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Ligas do bolão, criadas pelos torcedores. Apagar uma liga não apaga palpites nem pontos de ninguém.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leagues".
+ */
+export interface League {
+  id: number;
+  name: string;
+  code: string;
+  owner: number | Fan;
+  members?: number | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "league-members".
+ */
+export interface LeagueMember {
+  id: number;
+  league: number | League;
+  fan: number | Fan;
   updatedAt: string;
   createdAt: string;
 }
@@ -908,6 +942,14 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'predictions';
         value: number | Prediction;
+      } | null)
+    | ({
+        relationTo: 'leagues';
+        value: number | League;
+      } | null)
+    | ({
+        relationTo: 'league-members';
+        value: number | LeagueMember;
       } | null)
     | ({
         relationTo: 'partners';
@@ -1092,6 +1134,7 @@ export interface FansSelect<T extends boolean = true> {
   fanSince?: T;
   helmets?: T;
   blocked?: T;
+  subscriberUntil?: T;
   founderNumber?: T;
   founderPublicAt?: T;
   publicProfileAt?: T;
@@ -1153,6 +1196,28 @@ export interface PredictionsSelect<T extends boolean = true> {
   ferrariBestDriver?: T;
   ferrariOther?: T;
   ferrariOtherDriver?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "leagues_select".
+ */
+export interface LeaguesSelect<T extends boolean = true> {
+  name?: T;
+  code?: T;
+  owner?: T;
+  members?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "league-members_select".
+ */
+export interface LeagueMembersSelect<T extends boolean = true> {
+  league?: T;
+  fan?: T;
   updatedAt?: T;
   createdAt?: T;
 }

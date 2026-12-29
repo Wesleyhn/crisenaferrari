@@ -29,7 +29,7 @@ test('passo do endereço: vale se fizer sentido; senão, o que falta', () => {
   assert.equal(stepHref(2), '/boas-vindas?passo=2')
 })
 
-test('só volta para um post ou para o bolão', () => {
-  for (const ok of ['/blog/a-ferrari-bateu', '/blog/a-ferrari-bateu#enquete', '/bolao']) assert.equal(returnTo(ok), ok)
-  for (const no of [null, '', '/conta', '/parceiro/x', '//site.com', '/blog/../conta', '/blog/x?y=1', '/bolao.site.com', 'https://site.com/bolao']) assert.equal(returnTo(no), null)
+test('só volta para um post, para o bolão ou para uma liga', () => {
+  for (const ok of ['/blog/a-ferrari-bateu', '/blog/a-ferrari-bateu#enquete', '/bolao', '/bolao#ligas', '/liga/abcdefgh29']) assert.equal(returnTo(ok), ok)
+  for (const no of [null, '', '/conta', '/parceiro/x', '//site.com', '/blog/../conta', '/blog/x?y=1', '/bolao.site.com', '/liga/abc', '/liga/abcdefgh29/x', 'https://site.com/bolao']) assert.equal(returnTo(no), null)
 })

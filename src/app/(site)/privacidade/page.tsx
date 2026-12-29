@@ -49,6 +49,12 @@ const sections: { title: string; body: React.ReactNode }[] = [
             nickname, seu avatar e seus pontos.
           </li>
           <li>
+            <strong>As ligas do bolão em que você está</strong>, se criar uma ou aceitar um convite. Se você for assinante, guardamos também até quando. Quem está na mesma liga
+            vê seu nickname, seu avatar, seus pontos e se você já palpitou no GP aberto (não o que palpitou). Quem abre o link
+            do convite vê o nome da liga, quantas pessoas há e o nickname de quem cuida dela. A equipe do site vê o nome da
+            liga, quem cuida e o total de pessoas. Você pode sair quando quiser.
+          </li>
+          <li>
             <strong>Seus comentários no blog</strong>, se você comentar. Aparecem para todo mundo, na hora, com seu
             nickname, seu avatar e a data. Você pode apagar os seus quando quiser. A equipe pode ocultar comentários.
           </li>

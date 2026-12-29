@@ -17,6 +17,7 @@ import { getPopularPicks } from '@/lib/pool/popular-query'
 import { MIN_PLAYERS } from '@/lib/pool/duel'
 import { getDuel, getPool, type Entry, type RankRow } from '@/lib/pool/queries'
 import { POINTS, POOL_HOOK, POOL_INVITE, closesAt, ferrariText } from '@/lib/pool/score'
+import Leagues from './Leagues'
 import PickForm from './PickForm'
 import SharePick from './SharePick'
 
@@ -146,6 +147,8 @@ export default async function PoolPage() {
                 </>
               )}
             </section>
+
+            <Leagues fan={fan} ranking={ranking} />
 
             {popular && <PopularPicks data={popular} />}
 

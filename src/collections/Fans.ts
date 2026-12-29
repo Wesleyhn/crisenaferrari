@@ -1,9 +1,10 @@
 import type { CollectionConfig } from 'payload'
-import { isAdmin, loggedIn } from '../access'
+import { isAdmin, isAdminField, loggedIn } from '../access'
 import { EDITIONS, WEC_CAR_NUMBERS, avatarOptions } from '../lib/avatars'
 import { lostAvatar } from '../lib/collection'
 import { removeAllFrom } from '../lib/comments/save'
 import { MAX_OTHER_DRIVERS } from '../lib/fan-limits'
+import { leaveAllLeagues } from '../lib/leagues/db'
 import { cleanNickname, nicknameProblem } from '../lib/nickname'
 
 // Perfil dos torcedores que criam conta no site.
@@ -38,6 +39,7 @@ export const Fans: CollectionConfig = {
       },
     ],
     // Conta apagada (pelo torcedor em /conta ou por um ADM): os palpites, os comentários, as reações, os votos e os resgates de parceria vão junto (LGPD).
+    // Das ligas a pessoa sai; a que ela cuidava passa para outro membro.
     // `req` faz todas as exclusões na mesma transação: ou apaga tudo, ou nada.
     beforeDelete: [
       async ({ req, id }) => {
@@ -45,6 +47,7 @@ export const Fans: CollectionConfig = {
         await req.payload.delete({ collection: 'partner-claims', where: { fan: { equals: id } }, req })
         await req.payload.delete({ collection: 'poll-votes', where: { fan: { equals: id } }, req })
         await req.payload.delete({ collection: 'reactions', where: { fan: { equals: id } }, req })
+        await leaveAllLeagues(req.payload, Number(id), req)
         await removeAllFrom(req.payload, Number(id), req)
       },
     ],
@@ -144,6 +147,17 @@ export const Fans: CollectionConfig = {
       admin: {
         position: 'sidebar',
         description: 'Torcedor bloqueado não consegue editar o perfil nem participa do bolão, e os comentários dele somem do site.',
+      },
+    },
+    {
+      name: 'subscriberUntil',
+      label: 'Assinante até',
+      type: 'date', // a regra fica em lib/subscriber.ts
+      access: { update: isAdminField },
+      admin: {
+        position: 'sidebar',
+        date: { pickerAppearance: 'dayAndTime' },
+        description: 'Até esta data, a pessoa pode criar ligas no bolão. Vazio = não é assinante. As ligas que ela já criou continuam depois do prazo.',
       },
     },
     {

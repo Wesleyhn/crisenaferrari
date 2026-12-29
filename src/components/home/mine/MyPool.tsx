@@ -4,10 +4,12 @@ import HelmetAvatar from '@/components/HelmetAvatar'
 import { editionForRace } from '@/lib/avatars'
 import { countryFlag, formatDayLong, formatTime } from '@/lib/f1/format'
 import { getAllDrivers, getCurrentSeason } from '@/lib/f1/queries'
+import { leaguesOf } from '@/lib/leagues/db'
 import { getMyPool, teamOf } from '@/lib/my-home'
 import { payload } from '@/lib/payload'
 import { getDuel } from '@/lib/pool/queries'
 import { MAX_POINTS, closesAt, ferrariText } from '@/lib/pool/score'
+import { isSubscriber } from '@/lib/subscriber'
 import type { Fan } from '@/payload-types'
 
 const TOP = 3 // torcidas no cartão, mais a da pessoa se ela estiver fora
@@ -16,10 +18,11 @@ const button = 'flex h-11 items-center self-start rounded-xl px-5 text-sm font-m
 // O bolão pela visão de quem está logado: o palpite, os pontos, a posição e a torcida da pessoa.
 export default async function MyPool({ fan }: { fan: Fan }) {
   if (fan.blocked) return null
-  const [{ open, mine, ranking, last }, duel, drivers] = await Promise.all([
+  const [{ open, mine, ranking, last }, duel, drivers, leagues] = await Promise.all([
     getMyPool(fan.id),
     getCurrentSeason().then(async (season) => getDuel(await payload(), season)),
     getAllDrivers(),
+    payload().then((p) => leaguesOf(p, fan.id)),
   ])
   const nameOf = (id?: number | null) => drivers.find((d) => d.id === id)?.lastName ?? '–'
   const row = ranking.find((r) => r.fanId === fan.id)
@@ -96,6 +99,11 @@ export default async function MyPool({ fan }: { fan: Fan }) {
             {open && mine && (
               <Link href="/bolao#compartilhar" className="py-2 text-sm text-c1 underline transition-colors hover:text-P4">
                 Compartilhar
+              </Link>
+            )}
+            {(leagues.length > 0 || isSubscriber(fan)) && (
+              <Link href="/bolao#ligas" className="py-2 text-sm text-c1 underline transition-colors hover:text-P4">
+                {leagues.length > 0 ? 'Suas ligas' : 'Criar uma liga'}
               </Link>
             )}
           </div>

@@ -123,6 +123,18 @@ export async function getPool(p: Payload, season: number, fanId: number | null, 
   }
 }
 
+// Quem já palpitou num GP, entre estas pessoas. Só o "já palpitou": o palpite em si não sai daqui.
+export async function whoPicked(p: Payload, raceId: number, fanIds: number[]) {
+  const { docs } = await p.find({
+    collection: 'predictions',
+    where: { and: [{ race: { equals: raceId } }, { fan: { in: fanIds } }] },
+    pagination: false,
+    depth: 0,
+    select: { fan: true },
+  })
+  return new Set(docs.map((d) => idOf(d.fan)))
+}
+
 // O duelo de torcidas da temporada. Inclui palpites de GP aberto, mas só para contar gente: sem resultado, não há pontos.
 // Trocou de torcida: os palpites da pessoa vão junto.
 export async function getDuel(p: Payload, season: number) {

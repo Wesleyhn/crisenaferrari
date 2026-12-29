@@ -297,3 +297,31 @@ Quem já palpitou vê "Desafie a sua torcida" na página do bolão: WhatsApp, X,
 - **`?v=` no fim do link**: o X e o WhatsApp guardam a prévia de cada endereço. Trocou o palpite, muda o endereço, e a
   prévia sai nova. Um link antigo também mostra o palpite atual.
 - **`ScrollToHash`**: numa página com `loading.tsx`, o navegador procura o `#trecho` antes de ele existir.
+
+## Ligas do bolão
+
+Um grupo de amigos com a própria classificação. A liga não muda o jogo: usa os mesmos palpites e pontos do ranking geral.
+
+| Arquivo | Papel |
+| --- | --- |
+| `src/lib/leagues/rules.ts` | Nome, código do convite e classificação (testes em `rules.test.ts`) |
+| `src/lib/leagues/db.ts` | Criar, entrar, sair e cuidar da liga, com a conferência de quem pode o quê |
+| `src/collections/Leagues.ts` | As duas tabelas: `leagues` e `league_members` |
+| `src/app/(site)/liga/[code]/page.tsx` | O convite (de fora) e a classificação (de dentro) |
+| `src/app/(site)/bolao/Leagues.tsx` | "Suas ligas", na página do bolão |
+
+- **Relação de muitos para muitos**: uma pessoa está em várias ligas, e uma liga tem várias pessoas. Por isso existe a tabela
+  do meio, `league_members`, com uma linha por par. O índice único (liga + torcedor) impede entrar duas vezes, mesmo com
+  dois toques no botão.
+- **O link é a chave**: o código tem 10 letras sorteadas com `crypto.randomInt`, e não `Math.random`, que dá para prever.
+  Vazou? Quem cuida da liga troca o link, e o antigo para na hora.
+- **Autenticação não é autorização**: a ação confere quem é a pessoa (sessão) e depois se ela cuida daquela liga (`owned`).
+  Esconder o botão na tela não protege nada.
+- **Pontos não ficam na liga**: `standings` filtra o ranking geral e refaz as posições. Se a FIA mudar o resultado, tudo se ajusta.
+- **Ninguém fica preso**: quem cuida sai ou apaga a conta, e a liga passa para o membro mais antigo. Sem membros, ela acaba.
+- **Privacidade**: de fora, só o nome da liga, o total de pessoas e quem convidou. De dentro, aparece quem já palpitou,
+  mas o palpite só depois do prazo.
+- **Só assinante cria** (`src/lib/subscriber.ts`); entrar por convite é de todos. A assinatura é uma data na ficha do torcedor
+  ("Assinante até"), que um ADM marca no painel. Uma data, e não um sim/não, vence sozinha. Quando houver pagamento, ele grava
+  esse mesmo campo, e o resto do site não muda.
+- **Limites**: 10 ligas por pessoa e 100 pessoas por liga.

@@ -10,10 +10,10 @@ export type Step = 1 | 2 | 3
 
 export const PATH = '/boas-vindas'
 
-// Quem criou a conta para votar ou palpitar escolhe só o piloto (é ele que diz a torcida) e volta para onde estava.
+// Quem criou a conta para votar, palpitar ou entrar numa liga escolhe só o piloto (é ele que diz a torcida) e volta para onde estava.
 // Só estes endereços valem: qualquer outro devolve null e segue o caminho normal.
 export const returnTo = (next: unknown): string | null =>
-  typeof next === 'string' && /^\/(blog\/[a-z0-9-]+|bolao)(#[a-z-]+)?$/.test(next) ? next : null
+  typeof next === 'string' && /^\/(blog\/[a-z0-9-]+|bolao|liga\/[a-z0-9]{10})(#[a-z-]+)?$/.test(next) ? next : null
 
 const pending = (step: Step, w: Welcome) =>
   // Sem nickname não dá para palpitar: quem pulou o passo 2 não vai para o 3.

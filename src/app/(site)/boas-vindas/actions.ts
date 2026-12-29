@@ -4,8 +4,8 @@ import { redirect } from 'next/navigation'
 import { DEFAULT_AVATAR, helmetOf, isDriverHelmet } from '@/lib/avatars'
 import { getDriverLock } from '@/lib/collection-db'
 import { ensureFan, getAuthUser } from '@/lib/fans'
-import { cleanNickname, nicknameProblem } from '@/lib/nickname'
-import { nicknameTaken, takenMessage } from '@/lib/nickname-db'
+import { cleanNickname } from '@/lib/nickname'
+import { setNickname } from '@/lib/nickname-db'
 import { payload } from '@/lib/payload'
 import type { PickState } from '@/lib/pool/save'
 import { PATH, nextStep, returnTo, stepHref } from '@/lib/welcome'
@@ -62,19 +62,8 @@ export async function saveNickname(_prev: StepState, form: FormData): Promise<St
   if (fan.blocked) return { error: 'Sua conta está bloqueada. Fale com os ADMs.' }
   const handle = cleanNickname(form.get('nickname'))
   if (handle === fan.handle) return goAfter(2, fan)
-  const problem = nicknameProblem(handle)
-  if (problem) return { error: problem }
-
-  const p = await payload()
-  if (await nicknameTaken(p, handle, fan.id)) return { error: takenMessage(handle) }
-  let saved: Fan
-  try {
-    saved = await p.update({ collection: 'fans', id: fan.id, data: { handle } })
-  } catch (err) {
-    // Duas pessoas pediram o mesmo nickname no mesmo instante: o banco só aceita a primeira.
-    if (await nicknameTaken(p, handle, fan.id)) return { error: takenMessage(handle) }
-    throw err
-  }
+  const { fan: saved, error } = await setNickname(await payload(), fan.id, handle)
+  if (!saved) return { error }
   return goAfter(2, saved)
 }
 
