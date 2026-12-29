@@ -10,6 +10,21 @@ const layer = (l: ArtLayer, i: number) => (
   <path key={i} d={l.d} fill={l.fill ?? 'none'} stroke={l.stroke} strokeWidth={l.width} strokeLinecap="round" strokeLinejoin="round" opacity={l.opacity} />
 )
 
+// Anel em degradê sem <defs>: 24 faixas de cor, cada uma com um arco de cada lado, do alto à direita até embaixo.
+const STEPS = 24
+const point = (t: number) => `${(64 + 61.5 * Math.cos(t)).toFixed(2)} ${(64 + 61.5 * Math.sin(t)).toFixed(2)}`
+const arc = (from: number, to: number) => `M${point(from)}A61.5 61.5 0 0 1 ${point(to)}`
+const RING_ARCS = Array.from({ length: STEPS }, (_, i) => {
+  const start = -0.97 // onde a primeira cor é mais forte
+  const [from, to] = [(i / STEPS) * Math.PI - 0.01, ((i + 1) / STEPS) * Math.PI + 0.01] // sobra um pouco: sem frestas
+  return { d: arc(start + from, start + to) + arc(start - to, start - from), mix: (1 - Math.cos(((i + 0.5) / STEPS) * Math.PI)) / 2 }
+})
+const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16))
+const blend = (a: string, b: string, t: number) => {
+  const end = channels(b)
+  return `rgb(${channels(a).map((v, i) => Math.round(v + (end[i] - v) * t)).join(',')})`
+}
+
 // Capacete de corrida visto de lado, num círculo. Só SVG (sem estado): funciona no servidor e no navegador.
 // Cada peça é uma camada, de baixo para cima. Luz e sombra são branco e preto transparentes, então servem para
 // todas as cores e não precisam de <defs> com id (que se repetiria com vários capacetes na mesma página).
@@ -27,6 +42,7 @@ export default function HelmetAvatar({ avatar, className = 'size-12', title }: P
     >
       <circle cx="64" cy="64" r="64" fill="#2b2b31" />
       <circle cx="64" cy="64" r={a.ring ? 61.5 : 63} fill="none" stroke={a.ring ?? '#45454d'} strokeWidth={a.ring ? 5 : 2} />
+      {a.ring && a.ringTo && RING_ARCS.map((r, i) => <path key={i} d={r.d} fill="none" stroke={blend(a.ring!, a.ringTo!, r.mix)} strokeWidth="5" />)}
       <g transform="translate(9.5 10.5) scale(.84)">
         {/* entrada de ar no topo */}
         <path d="M54 13 62 7c1-1 2-1 3-1l16 4c2 1 3 2 4 4l3 6z" fill={INK} stroke={INK} strokeWidth="3" strokeLinejoin="round" />
