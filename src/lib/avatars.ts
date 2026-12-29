@@ -36,6 +36,7 @@ export const AVATARS = {
   toro: { label: 'Toro in Crisi', shell: '#172c6b', stripe: '#e0142d', visor: '#f2b705', ring: '#ffc906', scoop: '#ffc906', strip: '#fff0a8', edition: { partner: true } },
   acca: { label: 'Acca Verdeoro', shell: '#f5f5ee', stripe: '#e10600', visor: '#2a2a30', ring: '#f5f5ee', scoop: '#e10600', strip: '#e10600', edition: { partner: true } },
   seta: { label: 'Seta Rossa', shell: '#f7f3ea', stripe: '#c4152f', visor: '#5a2a2c', ring: '#dc9f88', scoop: '#c4152f', strip: '#dc9f88', edition: { partner: true } },
+  brasiliano: { label: 'Toro Brasiliano', shell: '#04102f', stripe: '#ff1f3d', visor: '#1c2550', ring: '#7a8cff', scoop: '#ffdc1a', strip: '#ffdc1a', edition: { partner: true } },
   hamilton: { label: 'Hamilton', shell: '#f7e600', stripe: '#d91720', visor: '#2a2a30', ring: '#f7e600', strip: '#d91720', driver: 'hamilton' },
   leclerc: { label: 'Leclerc', shell: '#d91720', stripe: '#f5f5ee', visor: '#2a2a30', ring: '#8fd0f5', scoop: '#fff', strip: '#8fd0f5', driver: 'leclerc' },
   antonelli: { label: 'Antonelli', shell: '#f5f5ee', stripe: '#009246', visor: '#2a2a30', ring: '#5cc4f2', strip: '#d91720', driver: 'antonelli' },
