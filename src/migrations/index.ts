@@ -28,6 +28,7 @@ import * as migration_20261228_230947_reacoes from './20261228_230947_reacoes';
 import * as migration_20261228_233106_enquete from './20261228_233106_enquete';
 import * as migration_20261229_131249_ligas from './20261229_131249_ligas';
 import * as migration_20261229_135038_capacete_brasiliano from './20261229_135038_capacete_brasiliano';
+import * as migration_20261229_175715_capacete_cuore from './20261229_175715_capacete_cuore';
 
 export const migrations = [
   {
@@ -178,6 +179,11 @@ export const migrations = [
   {
     up: migration_20261229_135038_capacete_brasiliano.up,
     down: migration_20261229_135038_capacete_brasiliano.down,
-    name: '20261229_135038_capacete_brasiliano'
+    name: '20261229_135038_capacete_brasiliano',
+  },
+  {
+    up: migration_20261229_175715_capacete_cuore.up,
+    down: migration_20261229_175715_capacete_cuore.down,
+    name: '20261229_175715_capacete_cuore'
   },
 ];
