@@ -11,6 +11,7 @@ const nav = [
   { href: '/calendario', label: 'Calendário' },
   { href: '/classificacao', label: 'Classificação' },
   { href: '/pilotos', label: 'Pilotos' },
+  { href: '/telemetria', label: 'Telemetria' },
   { href: '/wec', label: 'WEC' },
   { href: '/bolao', label: 'Bolão' },
   { href: '/blog', label: 'Blog' },

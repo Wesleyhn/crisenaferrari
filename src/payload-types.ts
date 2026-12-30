@@ -84,6 +84,7 @@ export interface Config {
     teams: Team;
     'driver-standings': DriverStanding;
     'team-standings': TeamStanding;
+    'telemetry-laps': TelemetryLap;
     'wec-events': WecEvent;
     'wec-cars': WecCar;
     users: User;
@@ -111,6 +112,7 @@ export interface Config {
     teams: TeamsSelect<false> | TeamsSelect<true>;
     'driver-standings': DriverStandingsSelect<false> | DriverStandingsSelect<true>;
     'team-standings': TeamStandingsSelect<false> | TeamStandingsSelect<true>;
+    'telemetry-laps': TelemetryLapsSelect<false> | TelemetryLapsSelect<true>;
     'wec-events': WecEventsSelect<false> | WecEventsSelect<true>;
     'wec-cars': WecCarsSelect<false> | WecCarsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -895,6 +897,45 @@ export interface TeamStanding {
   createdAt: string;
 }
 /**
+ * Preenchido pelo robô de telemetria (OpenF1, uso não comercial). Mudanças à mão podem ser sobrescritas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "telemetry-laps".
+ */
+export interface TelemetryLap {
+  id: number;
+  /**
+   * Temporada-etapa-sigla do piloto, ex.: 2026-15-LEC.
+   */
+  apiId: string;
+  race: number | Race;
+  driver: number | Driver;
+  teamName?: string | null;
+  position?: number | null;
+  /**
+   * 1, 2 ou 3 (Q1, Q2 ou Q3).
+   */
+  phase?: number | null;
+  lapTime: number;
+  sector1: number;
+  sector2: number;
+  sector3: number;
+  /**
+   * Velocidade, acelerador e freio em pontos iguais da volta (ver src/lib/telemetry/trace.ts).
+   */
+  trace:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -985,6 +1026,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'team-standings';
         value: number | TeamStanding;
+      } | null)
+    | ({
+        relationTo: 'telemetry-laps';
+        value: number | TelemetryLap;
       } | null)
     | ({
         relationTo: 'wec-events';
@@ -1380,6 +1425,25 @@ export interface TeamStandingsSelect<T extends boolean = true> {
   points?: T;
   wins?: T;
   team?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "telemetry-laps_select".
+ */
+export interface TelemetryLapsSelect<T extends boolean = true> {
+  apiId?: T;
+  race?: T;
+  driver?: T;
+  teamName?: T;
+  position?: T;
+  phase?: T;
+  lapTime?: T;
+  sector1?: T;
+  sector2?: T;
+  sector3?: T;
+  trace?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -17,6 +17,7 @@
     "ci": "npm run migrate && npm run build",
     "f1:sync": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/sync-f1.ts",
     "f1:calendario": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/f1-calendario.ts",
+    "f1:telemetria": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/sync-telemetria.ts",
     "wec:sync": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/sync-wec.ts",
     "wec:calendario": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/wec-calendario.ts",
     "newsletter:teste": "cross-env NODE_OPTIONS=--no-deprecation payload run src/scripts/newsletter-teste.ts"
