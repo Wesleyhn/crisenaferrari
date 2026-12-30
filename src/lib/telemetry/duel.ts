@@ -52,9 +52,11 @@ export function describeDuel(a: Timed, b: Timed): string {
 
 const inSectors = (list: Sector[]) => (list.length === 1 ? `no setor ${list[0].number}` : `nos setores ${list.map((s) => s.number).join(' e ')}`)
 
-// ---------- Endereço: /telemetria/2026-italia/leclerc-x-hamilton ----------
+// ---------- Endereço: /telemetria/2026-italia/leclerc-x-hamilton (e /corrida no fim, para o ritmo de corrida) ----------
 
-export const duelPath = (race: string, a: string, b: string) => `/telemetria/${race}/${a}-x-${b}`
+export type View = 'volta' | 'corrida'
+
+export const duelPath = (race: string, a: string, b: string, view: View = 'volta') => `/telemetria/${race}/${a}-x-${b}${view === 'corrida' ? '/corrida' : ''}`
 
 export function parseDuel(slug: string): [string, string] | null {
   const parts = slug.split('-x-')
@@ -68,4 +70,13 @@ export function defaultDuel<T extends { teamName?: string | null }>(laps: T[]): 
   const others = laps.filter((l) => l.teamName !== 'Ferrari')
   const pair = [...ferraris, ...others].slice(0, 2)
   return [pair[0], pair[1]]
+}
+
+// Trocou de GP e um dos dois não correu lá: mantém quem correu, contra o outro da dupla padrão.
+export function fallbackDuel<T extends { teamName?: string | null }>(entries: T[], a?: T, b?: T): [T, T] {
+  const pair = defaultDuel(entries)!
+  const kept = a ?? b
+  if (!kept) return pair
+  const rival = pair.find((e) => e !== kept)!
+  return a ? [kept, rival] : [rival, kept]
 }

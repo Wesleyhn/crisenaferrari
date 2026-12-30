@@ -1,7 +1,7 @@
 import type { Metadata } from 'next'
 import { notFound, redirect } from 'next/navigation'
 import DuelView from '@/components/telemetry/DuelView'
-import { defaultDuel, describeDuel, duelPath, parseDuel } from '@/lib/telemetry/duel'
+import { describeDuel, duelPath, fallbackDuel, parseDuel } from '@/lib/telemetry/duel'
 import { getDuel, timed } from '@/lib/telemetry/queries'
 
 type Props = { params: Promise<{ slug: string; duelo: string }> }
@@ -39,10 +39,6 @@ export default async function DuelPage(props: Props) {
   const { race, laps, a, b } = duel
   if (a && b) return <DuelView race={race} laps={laps} a={a} b={b} />
 
-  // Trocou de GP e um dos dois não marcou tempo lá: mantém quem correu, contra o outro da dupla padrão.
-  const pair = defaultDuel(laps)!
-  const kept = a ?? b
-  const rival = pair.find((l) => l.id !== kept?.id)!
-  const [x, y] = kept ? (a ? [kept, rival] : [rival, kept]) : pair
+  const [x, y] = fallbackDuel(laps, a, b)
   redirect(duelPath(race.slug, x.driver.slug, y.driver.slug))
 }

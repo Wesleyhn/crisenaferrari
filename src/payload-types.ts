@@ -85,6 +85,7 @@ export interface Config {
     'driver-standings': DriverStanding;
     'team-standings': TeamStanding;
     'telemetry-laps': TelemetryLap;
+    'race-paces': RacePace;
     'wec-events': WecEvent;
     'wec-cars': WecCar;
     users: User;
@@ -113,6 +114,7 @@ export interface Config {
     'driver-standings': DriverStandingsSelect<false> | DriverStandingsSelect<true>;
     'team-standings': TeamStandingsSelect<false> | TeamStandingsSelect<true>;
     'telemetry-laps': TelemetryLapsSelect<false> | TelemetryLapsSelect<true>;
+    'race-paces': RacePacesSelect<false> | RacePacesSelect<true>;
     'wec-events': WecEventsSelect<false> | WecEventsSelect<true>;
     'wec-cars': WecCarsSelect<false> | WecCarsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -936,6 +938,55 @@ export interface TelemetryLap {
   createdAt: string;
 }
 /**
+ * Preenchido pelo robô de telemetria (OpenF1, uso não comercial). Mudanças à mão podem ser sobrescritas.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "race-paces".
+ */
+export interface RacePace {
+  id: number;
+  /**
+   * Temporada-etapa-sigla do piloto, ex.: 2026-15-LEC.
+   */
+  apiId: string;
+  race: number | Race;
+  driver: number | Driver;
+  teamName?: string | null;
+  position?: number | null;
+  /**
+   * dnf (abandonou), dsq (desclassificado) ou vazio (terminou).
+   */
+  status?: string | null;
+  /**
+   * Tempo, pneu, boxes e safety car de cada volta (ver src/lib/telemetry/pace.ts).
+   */
+  laps:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  bestLap?: number | null;
+  bestLapNumber?: number | null;
+  /**
+   * No mesmo formato da telemetria da classificação.
+   */
+  trace?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
@@ -1030,6 +1081,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'telemetry-laps';
         value: number | TelemetryLap;
+      } | null)
+    | ({
+        relationTo: 'race-paces';
+        value: number | RacePace;
       } | null)
     | ({
         relationTo: 'wec-events';
@@ -1443,6 +1498,24 @@ export interface TelemetryLapsSelect<T extends boolean = true> {
   sector1?: T;
   sector2?: T;
   sector3?: T;
+  trace?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "race-paces_select".
+ */
+export interface RacePacesSelect<T extends boolean = true> {
+  apiId?: T;
+  race?: T;
+  driver?: T;
+  teamName?: T;
+  position?: T;
+  status?: T;
+  laps?: T;
+  bestLap?: T;
+  bestLapNumber?: T;
   trace?: T;
   updatedAt?: T;
   createdAt?: T;

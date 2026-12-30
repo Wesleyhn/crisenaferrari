@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { defaultDuel, describeDuel, duelPath, formatGap, formatLap, parseDuel, sectorsOf } from './duel.ts'
-import { brakeZones, buildTrace, POINTS, type Sample } from './trace.ts'
+import { brakeZones, buildTrace, checkedTrace, POINTS, referenceSpeed, similarity, type Sample } from './trace.ts'
 
 const lec = { name: 'Leclerc', lapTime: 82004, sector1: 26982, sector2: 27941, sector3: 27081 }
 const ham = { name: 'Hamilton', lapTime: 82011, sector1: 26925, sector2: 27867, sector3: 27219 }
@@ -72,4 +72,24 @@ test('traço: sem medições suficientes, ou com um buraco, não desenha', () =>
 test('zonas de freada', () => {
   assert.deepEqual(brakeZones([0, 1, 1, 0, 1]), [[1, 2], [4, 4]])
   assert.deepEqual(brakeZones([0, 0]), [])
+})
+
+// Uma pista inventada, medida de 4 segundos antes a 4 segundos depois da volta.
+const track = (t: number) => 200 + 90 * Math.sin(t / 3) + 40 * Math.sin(t / 1.7)
+const measured = (clock = 0): Sample[] => Array.from({ length: 352 }, (_, i) => ({ t: -4 + i * 0.25, speed: track(-4 + i * 0.25 - clock), throttle: 100, brake: 0 }))
+const good = buildTrace(measured(), 80, 20, 20)!
+
+test('conferência: a referência ignora o carro com defeito', () => {
+  const broken = { ...good, speed: good.speed.map(() => 50) }
+  assert.deepEqual(referenceSpeed([good, broken, good, good, good]), good.speed)
+  assert.equal(referenceSpeed([good, good]), null)
+})
+
+test('conferência: volta boa passa igual, relógio errado é acertado, embaralhada é recusada', () => {
+  assert.deepEqual(checkedTrace(measured(), 80, 20, 20, good.speed), good)
+  const late = measured(-2)
+  assert.ok(similarity(buildTrace(late, 80, 20, 20)!.speed, good.speed) < 0.9)
+  assert.ok(similarity(checkedTrace(late, 80, 20, 20, good.speed)!.speed, good.speed) > 0.99)
+  const mixed = measured().map((s, i, all) => ({ ...s, speed: all[(i * 37) % all.length].speed }))
+  assert.equal(checkedTrace(mixed, 80, 20, 20, good.speed), null)
 })

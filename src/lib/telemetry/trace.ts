@@ -61,6 +61,51 @@ export function buildTrace(samples: Sample[], lapSeconds: number, s1: number, s2
   }
 }
 
+// ---------- Conferência ----------
+// Em alguns GPs de 2026 a fonte manda a telemetria com defeito, de dois jeitos: com o relógio adiantado ou atrasado
+// alguns segundos (dá para acertar) ou embaralhada (não dá). Para descobrir, comparamos cada volta com a referência
+// da pista: em cada ponto, a velocidade do meio entre todos os carros. Um carro com defeito não mexe nela.
+
+export function referenceSpeed(traces: Trace[]): number[] | null {
+  if (traces.length < 5) return null
+  return Array.from({ length: POINTS }, (_, i) => traces.map((t) => t.speed[i]).sort((a, b) => a - b)[traces.length >> 1])
+}
+
+// O quanto dois desenhos se parecem (correlação de Pearson): 1 é o mesmo desenho, 0 é nenhuma relação.
+export function similarity(speed: number[], reference: number[]): number {
+  const mean = (list: number[]) => list.reduce((sum, v) => sum + v, 0) / list.length
+  const [ma, mb] = [mean(speed), mean(reference)]
+  let both = 0
+  let a = 0
+  let b = 0
+  speed.forEach((v, i) => {
+    both += (v - ma) * (reference[i] - mb)
+    a += (v - ma) ** 2
+    b += (reference[i] - mb) ** 2
+  })
+  return a > 0 && b > 0 ? both / Math.sqrt(a * b) : 0
+}
+
+export const CLOCK_SLACK = 4 // segundos de folga, antes e depois da volta, para procurar o relógio certo
+const GOOD = 0.95 // daqui para cima não mexemos: acertar uma volta boa apagaria diferenças de verdade
+const USABLE = 0.9 // daqui para baixo, mesmo com o relógio acertado, a volta não é confiável
+
+// null: não há volta confiável para desenhar.
+export function checkedTrace(samples: Sample[], lapSeconds: number, s1: number, s2: number, reference: number[]): Trace | null {
+  const at = (offset: number) => {
+    const trace = buildTrace(samples.map((s) => ({ ...s, t: s.t - offset })), lapSeconds, s1, s2)
+    return { trace, score: trace ? similarity(trace.speed, reference) : -1 }
+  }
+  let best = at(0)
+  if (best.score < GOOD) {
+    for (let offset = -CLOCK_SLACK; offset <= CLOCK_SLACK; offset += 0.25) {
+      const tried = at(offset)
+      if (tried.score > best.score) best = tried
+    }
+  }
+  return best.score >= USABLE ? best.trace : null
+}
+
 // Pedaços da volta com o pé no freio: [início, fim], em índices.
 export function brakeZones(brake: number[]): [number, number][] {
   const zones: [number, number][] = []

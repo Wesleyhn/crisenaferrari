@@ -34,8 +34,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ slu
           ))}
         </div>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} fill="none">
-          <path d={path(b.trace.speed)} stroke={colors.b} strokeWidth="3" strokeDasharray="7 5" />
-          <path d={path(a.trace.speed)} stroke={colors.a} strokeWidth="3" />
+          {a.trace && b.trace && <path d={path(b.trace.speed)} stroke={colors.b} strokeWidth="3" strokeDasharray="7 5" />}
+          {a.trace && b.trace && <path d={path(a.trace.speed)} stroke={colors.a} strokeWidth="3" />}
         </svg>
         <div style={{ display: 'flex', justifyContent: 'space-between' }}>
           {sectorsOf(timed(a), timed(b)).map((s) => (

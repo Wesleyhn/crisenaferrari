@@ -31,6 +31,7 @@ import * as migration_20261229_135038_capacete_brasiliano from './20261229_13503
 import * as migration_20261229_175715_capacete_cuore from './20261229_175715_capacete_cuore';
 import * as migration_20261229_183606_capacete_rubino from './20261229_183606_capacete_rubino';
 import * as migration_20261230_102800_telemetria from './20261230_102800_telemetria';
+import * as migration_20261230_124025_ritmo_de_corrida from './20261230_124025_ritmo_de_corrida';
 
 export const migrations = [
   {
@@ -196,6 +197,11 @@ export const migrations = [
   {
     up: migration_20261230_102800_telemetria.up,
     down: migration_20261230_102800_telemetria.down,
-    name: '20261230_102800_telemetria'
+    name: '20261230_102800_telemetria',
+  },
+  {
+    up: migration_20261230_124025_ritmo_de_corrida.up,
+    down: migration_20261230_124025_ritmo_de_corrida.down,
+    name: '20261230_124025_ritmo_de_corrida'
   },
 ];

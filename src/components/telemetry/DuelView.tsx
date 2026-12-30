@@ -1,21 +1,16 @@
-import Footer from '@/components/Footer'
-import Header from '@/components/Header'
-import PageIntro from '@/components/PageIntro'
 import Share from '@/components/Share'
 import { shareButton } from '@/components/share-button'
-import { countryFlag } from '@/lib/f1/format'
 import { cornersOf } from '@/lib/telemetry/corners'
 import { describeDuel, duelPath, formatGap, formatLap, sectorsOf } from '@/lib/telemetry/duel'
-import { getTelemetryRaces, timed, type Lap } from '@/lib/telemetry/queries'
+import { timed, type Lap } from '@/lib/telemetry/queries'
 import type { Race } from '@/payload-types'
-import DuelPicker from './DuelPicker'
 import LapChart from './LapChart'
+import TelemetryShell from './TelemetryShell'
 
 const h2 = 'font-display text-3xl font-semibold text-c1'
 
 // A comparação inteira. Usada em /telemetria (o duelo do momento) e em /telemetria/<gp>/<duelo>.
-export default async function DuelView({ race, laps, a, b }: { race: Race; laps: Lap[]; a: Lap; b: Lap }) {
-  const races = await getTelemetryRaces()
+export default function DuelView({ race, laps, a, b }: { race: Race; laps: Lap[]; a: Lap; b: Lap }) {
   const sectors = sectorsOf(timed(a), timed(b))
   const names = { a: a.driver.lastName, b: b.driver.lastName }
   const path = duelPath(race.slug, a.driver.slug, b.driver.slug)
@@ -23,21 +18,15 @@ export default async function DuelView({ race, laps, a, b }: { race: Race; laps:
   const samePhase = a.phase === b.phase
 
   return (
-    <div className="flex min-h-dvh flex-col bg-b1">
-      <Header />
-      <main className="container m-auto flex-1 px-4 py-12 max-md:py-8">
-        <PageIntro eyebrow="Telemetria" title="Raio-X da volta">
-          <p className="max-w-2xl">A volta mais rápida de dois pilotos na classificação, lado a lado, para ver onde um ganhou do outro.</p>
-        </PageIntro>
-
-        <DuelPicker
-          race={race.slug}
-          a={a.driver.slug}
-          b={b.driver.slug}
-          races={races.map((r) => ({ value: r.slug, label: `${countryFlag(r.country)} ${r.name} ${r.season}` }))}
-          drivers={laps.map((l) => ({ value: l.driver.slug, label: `${l.driver.fullName}${l.position ? ` (${l.position}º)` : ''}` }))}
-        />
-
+    <TelemetryShell
+      view="volta"
+      title="Raio-X da volta"
+      intro="A volta mais rápida de dois pilotos na classificação, lado a lado, para ver onde um ganhou do outro."
+      race={race}
+      entries={laps}
+      a={a}
+      b={b}
+    >
         <section aria-labelledby="resumo" className="mt-10">
           <h2 id="resumo" className="font-sans text-sm text-c5">
             {names.a} × {names.b} · {race.name} {race.season}
@@ -80,17 +69,22 @@ export default async function DuelView({ race, laps, a, b }: { race: Race; laps:
 
         <section aria-labelledby="grafico" className="mt-12">
           <h2 id="grafico" className={h2}>Velocidade ao longo da volta</h2>
-          <p className="mt-1 font-sans text-sm text-c5">Em km/h, da linha de chegada até ela de novo.</p>
-          <div className="mt-4">
-            <LapChart
-              key={path}
-              a={{ name: names.a, trace: a.trace }}
-              b={{ name: names.b, trace: b.trace }}
-              corners={cornersOf(race.circuitName)}
-            />
-          </div>
+          {a.trace && b.trace ? (
+            <>
+              <p className="mt-1 font-sans text-sm text-c5">Em km/h, da linha de chegada até ela de novo.</p>
+              <div className="mt-4">
+                <LapChart key={path} a={{ name: names.a, trace: a.trace }} b={{ name: names.b, trace: b.trace }} corners={cornersOf(race.circuitName)} />
+              </div>
+            </>
+          ) : (
+            <p className="mt-2 max-w-2xl font-sans text-c5">
+              A fonte dos dados falhou na volta de {[a, b].filter((l) => !l.trace).map((l) => l.driver.lastName).join(' e de ')}, e preferimos não mostrar um
+              gráfico errado. Os tempos e os setores acima são os oficiais e continuam valendo.
+            </p>
+          )}
         </section>
 
+        {a.trace && b.trace && (
         <section aria-labelledby="como-ler" className="mt-12 rounded-2xl border border-b4 bg-b2 p-6 font-sans max-md:p-4">
           <h2 id="como-ler" className={h2}>Como ler este gráfico</h2>
           <ul className="mt-4 grid gap-5 text-sm leading-relaxed text-c5 md:grid-cols-2">
@@ -108,6 +102,7 @@ export default async function DuelView({ race, laps, a, b }: { race: Race; laps:
             </li>
           </ul>
         </section>
+        )}
 
         <section aria-labelledby="compartilhar" className="mt-12">
           <h2 id="compartilhar" className={h2}>Leve para a resenha</h2>
@@ -118,20 +113,6 @@ export default async function DuelView({ race, laps, a, b }: { race: Race; laps:
           </Share>
         </section>
 
-        <p className="mt-12 max-w-3xl border-t border-b3 pt-6 font-sans text-xs leading-relaxed text-c5">
-          Os tempos são os oficiais da classificação. A velocidade é medida cerca de quatro vezes por segundo, e os pontos entre as medições são
-          estimados: use o gráfico para comparar o jeito de pilotar, e os setores para contar os milésimos. Dados da{' '}
-          <a href="https://openf1.org" target="_blank" rel="noopener noreferrer" className="underline hover:text-c1">
-            OpenF1
-          </a>
-          , adaptados, sob a licença{' '}
-          <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/deed.pt-br" target="_blank" rel="noopener noreferrer" className="underline hover:text-c1">
-            CC BY-NC-SA 4.0
-          </a>
-          . Este site não é oficial e não tem ligação com a Fórmula 1 nem com as equipes.
-        </p>
-      </main>
-      <Footer />
-    </div>
+    </TelemetryShell>
   )
 }

@@ -16,7 +16,7 @@ import { Posts } from './collections/Posts'
 import { Predictions } from './collections/Predictions'
 import { PollVotes } from './collections/PollVotes'
 import { Reactions } from './collections/Reactions'
-import { Drivers, DriverStandings, Races, Results, Teams, TeamStandings, TelemetryLaps } from './collections/f1'
+import { Drivers, DriverStandings, RacePaces, Races, Results, Teams, TeamStandings, TelemetryLaps } from './collections/f1'
 import { Users } from './collections/Users'
 import { WecCars, WecEvents } from './collections/wec'
 
@@ -56,7 +56,7 @@ export default buildConfig({
   },
 
   // A ordem aqui é a ordem do menu lateral: Blog → Comunidade → Dados da F1 → Dados do WEC → Equipe do site.
-  collections: [Posts, Media, Fans, Comments, Reactions, PollVotes, Predictions, Leagues, LeagueMembers, Partners, PartnerClaims, Races, Results, Drivers, Teams, DriverStandings, TeamStandings, TelemetryLaps, WecEvents, WecCars, Users],
+  collections: [Posts, Media, Fans, Comments, Reactions, PollVotes, Predictions, Leagues, LeagueMembers, Partners, PartnerClaims, Races, Results, Drivers, Teams, DriverStandings, TeamStandings, TelemetryLaps, RacePaces, WecEvents, WecCars, Users],
   editor: lexicalEditor(),
 
   db: postgresAdapter({

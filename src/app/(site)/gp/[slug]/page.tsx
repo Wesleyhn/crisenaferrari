@@ -12,7 +12,7 @@ import { findNextRace, getAllRaceSlugs, getRaceBySlug, getRaceResults, getSeason
 import { sessionsOf } from '@/lib/f1/weekend'
 import { getPostsAbout } from '@/lib/payload'
 import { defaultDuel, duelPath } from '@/lib/telemetry/duel'
-import { getRaceLaps } from '@/lib/telemetry/queries'
+import { getRaceLaps, getRacePaces } from '@/lib/telemetry/queries'
 
 type Props = { params: Promise<{ slug: string }> }
 
@@ -36,11 +36,12 @@ export default async function GpPage({ params }: Props) {
   const race = await getRaceBySlug((await params).slug)
   if (!race) notFound()
 
-  const [results, seasonRaces, posts, laps] = await Promise.all([
+  const [results, seasonRaces, posts, laps, paces] = await Promise.all([
     getRaceResults(race.id),
     getSeasonRaces(race.season),
     getPostsAbout('races', race.id),
     getRaceLaps(race.id),
+    getRacePaces(race.id),
   ])
   const index = seasonRaces.findIndex((r) => r.id === race.id)
   const prev = seasonRaces[index - 1]
@@ -48,7 +49,12 @@ export default async function GpPage({ params }: Props) {
   const isNextRace = findNextRace(seasonRaces)?.id === race.id
 
   const sessions = sessionsOf(race)
-  const duel = defaultDuel(laps)
+  const lapDuel = defaultDuel(laps)
+  const paceDuel = defaultDuel(paces)
+  const duels = [
+    ...(lapDuel ? [{ view: 'volta' as const, title: 'Raio-X da volta', where: 'na classificação', a: lapDuel[0].driver, b: lapDuel[1].driver }] : []),
+    ...(paceDuel ? [{ view: 'corrida' as const, title: 'Ritmo de corrida', where: 'volta a volta', a: paceDuel[0].driver, b: paceDuel[1].driver }] : []),
+  ]
 
   return (
     <div className="flex min-h-dvh flex-col bg-b1">
@@ -94,19 +100,24 @@ export default async function GpPage({ params }: Props) {
               ))}
             </ol>
             <p className="mt-2 font-sans text-xs text-c5">Horários de Brasília.</p>
-            {duel && (
-              <Link
-                href={duelPath(race.slug, duel[0].driver.slug, duel[1].driver.slug)}
-                className="group mt-6 flex items-center justify-between gap-4 rounded-xl border border-b4 bg-b2 p-4 font-sans transition-colors hover:border-c5"
-              >
-                <span>
-                  <span className="block text-sm text-c5">Raio-X da volta</span>
-                  <span className="block font-medium text-c1">
-                    {duel[0].driver.lastName} × {duel[1].driver.lastName} na classificação
-                  </span>
-                </span>
-                <span aria-hidden="true" className="text-c1 transition-transform group-hover:translate-x-1">→</span>
-              </Link>
+            {duels.length > 0 && (
+              <div className="mt-6 flex flex-col gap-3">
+                {duels.map((d) => (
+                  <Link
+                    key={d.view}
+                    href={duelPath(race.slug, d.a.slug, d.b.slug, d.view)}
+                    className="group flex items-center justify-between gap-4 rounded-xl border border-b4 bg-b2 p-4 font-sans transition-colors hover:border-c5"
+                  >
+                    <span>
+                      <span className="block text-sm text-c5">{d.title}</span>
+                      <span className="block font-medium text-c1">
+                        {d.a.lastName} × {d.b.lastName} {d.where}
+                      </span>
+                    </span>
+                    <span aria-hidden="true" className="text-c1 transition-transform group-hover:translate-x-1">→</span>
+                  </Link>
+                ))}
+              </div>
             )}
           </section>
 
